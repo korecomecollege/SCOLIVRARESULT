@@ -12,7 +12,7 @@
 - Teacher result drafts and submissions; school-admin approval and publication.
 - Score validation, assignment checks, school ownership checks and role restrictions.
 - Dashboard entry point at `/dashboard.html`, with role-aware platform-owner, school-admin and teacher views.
-- Node's built-in test runner and baseline static security/tenant-isolation checks.
+- School- and platform-level audit history for sensitive administrative and academic mutations.\n- Node's built-in test runner and baseline static security/tenant-isolation checks.
 
 ## Local setup
 
@@ -33,7 +33,7 @@
 - `PATCH /api/platform/owner/schools/:id/approve` — approve a pending school.
 - `GET /api/platform/owner/subscriptions` — subscription history.
 - `POST /api/platform/owner/schools/:id/subscriptions/activate` — manually activate or renew an approved school. Billing cycles are four months (termly) or twelve months (annual). Amounts are stored as minor currency units (kobo). Verify payment independently before activation; no payment gateway is connected.
-- `PATCH /api/platform/owner/schools/:id/suspend` — suspend access without deleting records.
+- `PATCH /api/platform/owner/schools/:id/suspend` — suspend access without deleting records.\n- `GET /api/platform/owner/audit` — platform-owner audit history.
 
 ## School API
 
@@ -43,7 +43,7 @@ All `/api/school` routes require an authenticated user, approved school and acti
 - Classes and subjects: `GET/POST /classes`, `GET/POST /subjects`.
 - Students: `GET/POST /students`.
 - Teachers and assignments: `GET/POST /teachers`, `POST /assignments`, `GET /my-assignments`.
-- Results: `GET/POST /results`; teachers can save drafts or submit results. School administrators can approve submitted records and publish approved records.
+- Results: `GET/POST /results`; teachers can save drafts or submit results. School administrators can approve submitted records and publish approved records.\n- Audit: `GET /audit` (school administrators only) returns the latest 300 events for that school.
 - Teacher result entry verifies that the teacher is assigned to the selected class and subject, and that the student and academic session belong to the same school.
 - CA and exam scores must be between 0 and 100; their combined score cannot exceed 100. Both scores are required for submission.
 - Submitted results cannot be overwritten through the teacher endpoint.
@@ -56,7 +56,7 @@ Sign in at `/login.html`. Successful login redirects to `/dashboard.html`.
 - School administrator: session, class, subject, student and teacher setup; teacher assignment; result approval and publication.
 - Teacher: assigned classes/subjects, student result entry and draft/submission workflow.
 
-The dashboard is an initial operational interface. Printable result sheets, parent PIN delivery, bulk import, payment-gateway integration and comprehensive audit-event coverage are not implemented yet.
+The dashboard is an initial operational interface. Printable result sheets, parent PIN delivery, bulk import and payment-gateway integration are not implemented yet. Audit logging currently covers key platform approval/subscription actions and school setup/result workflow mutations; audit writes are best-effort and require production monitoring.
 
 ## Security and data boundaries
 
