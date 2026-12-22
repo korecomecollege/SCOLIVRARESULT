@@ -1,57 +1,71 @@
 # SCOLIVRA
 
-**Simplifying Academic Excellence** — a multi-school academic results management platform.
+**Simplifying Academic Excellence** — a multi-school, results-first academic management platform.
 
-## Current foundation (v0.1.0)
-- Independent Node.js/Express application; no dependency on the Korecome production service.
-- School registration with unique school slug and pending platform-owner approval.
-- School administrator account created in pending state; approval activates the account.
-- Email/password authentication using bcrypt and signed, expiring JWTs.
-- Platform-owner-only school listing and approval endpoints.
-- Dedicated tenant-aware schema for schools, users, subscriptions, sessions, classes, subjects, students, teacher assignments, results and audit logs.
-- Subscription status is separate from school approval. Expiry must never delete school records.
-- Helmet, restricted CORS, JSON size limit and API rate limiting.
+## Implemented foundation
 
-## Setup
-1. Create a new, dedicated MySQL-compatible database for SCOLIVRA. Do not reuse the Korecome database or credentials.
-2. Copy .env.example to .env and set database connection values plus a random JWT_SECRET of at least 32 characters.
-3. Install dependencies with npm install.
-4. Run database/schema.sql once against the new SCOLIVRA database.
-5. Create the first platform-owner account using the secure bootstrap procedure (to be added before production use). Do not expose credentials in source control.
-6. Start locally with npm run dev; check /api/health.
+- Independent Node.js/Express application with a dedicated MySQL-compatible database.
+- School registration with unique tenant slug and platform-owner approval.
+- bcrypt password hashing and expiring JWT authentication.
+- Platform-owner school approval, subscription history, manual subscription activation/renewal and suspension.
+- School-scoped sessions, classes, subjects, students, teacher accounts and teacher assignments.
+- Teacher result drafts and submissions; school-admin approval and publication.
+- Score validation, assignment checks, school ownership checks and role restrictions.
+- Dashboard entry point at `/dashboard.html`, with role-aware platform-owner, school-admin and teacher views.
+- Node's built-in test runner and baseline static security/tenant-isolation checks.
 
-## API routes currently present
-- POST /api/platform/register — submit a school registration.
-- POST /api/platform/login — authenticate an active account.
-- GET /api/platform/me — return the authenticated account.
-- GET /api/platform/owner/schools — platform-owner school listing.
-- PATCH /api/platform/owner/schools/:id/approve — approve a pending school and activate its school-admin account.\n\n### School workspace (`/api/school`, authenticated + approved + active subscription)\n- GET/POST `/sessions`; PATCH `/sessions/:id/activate` (school admin writes).\n- GET/POST `/classes` and `/subjects` (school admin writes).\n- GET/POST `/students` (school admin writes; class ownership validated).\n- GET/POST `/teachers` (school admin only; teacher passwords hashed).\n- GET/POST `/assignments` (school admin creates assignments; teacher/class/subject ownership validated).\n- GET `/my-assignments` (teacher's own assignments).\n\nAuthentication now reloads the account, school approval and subscription dates from the database on every request. School workspace requests are denied when the subscription is not active or has expired; no records are deleted.
+## Local setup
 
+1. Create a **new, dedicated** MySQL-compatible database for SCOLIVRA. Never reuse Korecome's production database or credentials.
+2. Copy `.env.example` to `.env` and configure database connection values and a random `JWT_SECRET` of at least 32 characters.
+3. Run `npm install`.
+4. Run `database/schema.sql` once against the dedicated SCOLIVRA database.
+5. Create the first platform-owner account using `npm run create-platform-owner`. Set `OWNER_NAME`, `OWNER_EMAIL` and `OWNER_PASSWORD` securely in the environment; never commit these values.
+6. Start with `npm run dev` and check `/api/health`.
+7. Run baseline checks with `npm test`.
 
-### Platform owner subscription controls
-- GET `/api/platform/owner/subscriptions` lists subscription history.
-- POST `/api/platform/owner/schools/:id/subscriptions/activate` activates or renews an approved school for four months (termly) or twelve months (annual). `amountMinor` is stored in minor currency units (kobo). No payment gateway is connected; activation is manual after independent payment verification.
-- PATCH `/api/platform/owner/schools/:id/suspend` suspends access without deleting records.
+## Platform-owner API
 
-### Dashboard
-- `/dashboard.html` routes platform owners to school/subscription administration and school users to their role-limited workspace. Login redirects to the dashboard.
+- `POST /api/platform/register` — register a school and pending school-admin account.
+- `POST /api/platform/login` — authenticate an active account.
+- `GET /api/platform/me` — authenticated account details.
+- `GET /api/platform/owner/schools` — list schools.
+- `PATCH /api/platform/owner/schools/:id/approve` — approve a pending school.
+- `GET /api/platform/owner/subscriptions` — subscription history.
+- `POST /api/platform/owner/schools/:id/subscriptions/activate` — manually activate or renew an approved school. Billing cycles are four months (termly) or twelve months (annual). Amounts are stored as minor currency units (kobo). Verify payment independently before activation; no payment gateway is connected.
+- `PATCH /api/platform/owner/schools/:id/suspend` — suspend access without deleting records.
 
+## School API
 
-### Result workflow (/api/school, active approved school subscription)
-- Teachers: GET /results (own records), POST /results (save draft or submit with submit: true).
-- Teacher result entry requires a matching teacher/class/subject assignment and a student in that assigned class.
-- School administrators: GET /results (school records), PATCH /results/:id/approve (submitted to approved), PATCH /results/:id/publish (approved to published).
-- Scores are validated between 0 and 100; CA + exam cannot exceed 100. Submitted records cannot be overwritten through the teacher endpoint.
-- Results are unique per school, student, subject, session and term.
+All `/api/school` routes require an authenticated user, approved school and active, unexpired subscription.
 
-## Current development boundary
-The result API is implemented, but a complete browser dashboard, printable result sheets, parent PIN delivery, bulk import, audit-event coverage and automated integration tests are still pending. Review all routes and run tests against a disposable SCOLIVRA database before accepting production traffic.
+- Sessions: `GET/POST /sessions`; `PATCH /sessions/:id/activate`.
+- Classes and subjects: `GET/POST /classes`, `GET/POST /subjects`.
+- Students: `GET/POST /students`.
+- Teachers and assignments: `GET/POST /teachers`, `POST /assignments`, `GET /my-assignments`.
+- Results: `GET/POST /results`; teachers can save drafts or submit results. School administrators can approve submitted records and publish approved records.
+- Teacher result entry verifies that the teacher is assigned to the selected class and subject, and that the student and academic session belong to the same school.
+- CA and exam scores must be between 0 and 100; their combined score cannot exceed 100. Both scores are required for submission.
+- Submitted results cannot be overwritten through the teacher endpoint.
 
-## Important implementation status
-This is the initial platform foundation, not a production-ready result portal. Student/result CRUD, tenant-scoped service layer, platform-owner bootstrap, subscription payment/renewal, role dashboards, audit-event writing, automated tests, migrations and deployment configuration remain to be implemented and reviewed. No real school data is included. Do not deploy with real users or accept payments until those stages are complete.
+## Dashboard
 
-## Tenant isolation rule
-Every school-owned record carries a school_id. All future data queries and mutations must derive that identifier from the verified session, never trust a client-supplied school ID, and verify that related records belong to the same school. Database constraints are additional safeguards, not a replacement for application authorization.
+Sign in at `/login.html`. Successful login redirects to `/dashboard.html`.
 
-## Data safety
-Never run this schema against the live Korecome database. SCOLIVRA must use its own database, credentials and deployment environment. Subscription expiry must disable operations without deleting historical student or result records.
+- Platform owner: school application review, subscription history, manual activation/renewal and suspension.
+- School administrator: session, class, subject, student and teacher setup; teacher assignment; result approval and publication.
+- Teacher: assigned classes/subjects, student result entry and draft/submission workflow.
+
+The dashboard is an initial operational interface. Printable result sheets, parent PIN delivery, bulk import, payment-gateway integration and comprehensive audit-event coverage are not implemented yet.
+
+## Security and data boundaries
+
+Every school-owned record is associated with a `school_id`. Server queries must derive tenant identity from the verified session and validate related records against that tenant; never trust a client-supplied school ID. Database constraints supplement, but do not replace, application authorization.
+
+Authentication reloads account, school approval and subscription state from the database. Expired or suspended subscriptions block school operations; they do not delete student, result or historical records. Platform-owner dashboard access does not expose student scores by default.
+
+## Production readiness
+
+This repository is under active development and is **not yet production-ready**. The baseline tests are not a substitute for integration tests against a disposable database, independent security review, migration strategy, backups, monitoring, payment verification and end-to-end acceptance testing. Do not accept real school data or payments until these are complete.
+
+SCOLIVRA must use its own database, secrets and deployment environment. Never run this schema or migrations against the live Korecome database.
