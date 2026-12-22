@@ -27,6 +27,15 @@
 - GET /api/platform/owner/schools — platform-owner school listing.
 - PATCH /api/platform/owner/schools/:id/approve — approve a pending school and activate its school-admin account.\n\n### School workspace (`/api/school`, authenticated + approved + active subscription)\n- GET/POST `/sessions`; PATCH `/sessions/:id/activate` (school admin writes).\n- GET/POST `/classes` and `/subjects` (school admin writes).\n- GET/POST `/students` (school admin writes; class ownership validated).\n- GET/POST `/teachers` (school admin only; teacher passwords hashed).\n- GET/POST `/assignments` (school admin creates assignments; teacher/class/subject ownership validated).\n- GET `/my-assignments` (teacher's own assignments).\n\nAuthentication now reloads the account, school approval and subscription dates from the database on every request. School workspace requests are denied when the subscription is not active or has expired; no records are deleted.
 
+
+### Platform owner subscription controls
+- GET `/api/platform/owner/subscriptions` lists subscription history.
+- POST `/api/platform/owner/schools/:id/subscriptions/activate` activates or renews an approved school for four months (termly) or twelve months (annual). `amountMinor` is stored in minor currency units (kobo). No payment gateway is connected; activation is manual after independent payment verification.
+- PATCH `/api/platform/owner/schools/:id/suspend` suspends access without deleting records.
+
+### Dashboard
+- `/dashboard.html` routes platform owners to school/subscription administration and school users to their role-limited workspace. Login redirects to the dashboard.
+
 ## Important implementation status
 This is the initial platform foundation, not a production-ready result portal. Student/result CRUD, tenant-scoped service layer, platform-owner bootstrap, subscription payment/renewal, role dashboards, audit-event writing, automated tests, migrations and deployment configuration remain to be implemented and reviewed. No real school data is included. Do not deploy with real users or accept payments until those stages are complete.
 
