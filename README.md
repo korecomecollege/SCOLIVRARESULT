@@ -25,7 +25,7 @@
 - POST /api/platform/login — authenticate an active account.
 - GET /api/platform/me — return the authenticated account.
 - GET /api/platform/owner/schools — platform-owner school listing.
-- PATCH /api/platform/owner/schools/:id/approve — approve a pending school and activate its school-admin account.
+- PATCH /api/platform/owner/schools/:id/approve — approve a pending school and activate its school-admin account.\n\n### School workspace (`/api/school`, authenticated + approved + active subscription)\n- GET/POST `/sessions`; PATCH `/sessions/:id/activate` (school admin writes).\n- GET/POST `/classes` and `/subjects` (school admin writes).\n- GET/POST `/students` (school admin writes; class ownership validated).\n- GET/POST `/teachers` (school admin only; teacher passwords hashed).\n- GET/POST `/assignments` (school admin creates assignments; teacher/class/subject ownership validated).\n- GET `/my-assignments` (teacher's own assignments).\n\nAuthentication now reloads the account, school approval and subscription dates from the database on every request. School workspace requests are denied when the subscription is not active or has expired; no records are deleted.
 
 ## Important implementation status
 This is the initial platform foundation, not a production-ready result portal. Student/result CRUD, tenant-scoped service layer, platform-owner bootstrap, subscription payment/renewal, role dashboards, audit-event writing, automated tests, migrations and deployment configuration remain to be implemented and reviewed. No real school data is included. Do not deploy with real users or accept payments until those stages are complete.
