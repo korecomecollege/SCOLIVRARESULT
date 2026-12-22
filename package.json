@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "create-platform-owner": "node scripts/create-platform-owner.js"
+    "create-platform-owner": "node scripts/create-platform-owner.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20"
