@@ -1,0 +1,5 @@
+const jwt=require('jsonwebtoken');
+function authenticate(req,res,next){const h=req.headers.authorization||'';const token=h.startsWith('Bearer ')?h.slice(7):null;if(!token)return res.status(401).json({error:'Authentication required'});try{req.user=jwt.verify(token,process.env.JWT_SECRET);next();}catch{return res.status(401).json({error:'Invalid or expired session'});}}
+function requireRole(...roles){return(req,res,next)=>roles.includes(req.user?.role)?next():res.status(403).json({error:'Insufficient permission'});}
+function requireActiveSchool(req,res,next){if(req.user?.role==='platform_owner')return next();if(!req.user?.schoolId)return res.status(403).json({error:'School context missing'});if(req.user.schoolStatus!=='approved')return res.status(403).json({error:'School approval is pending'});if(req.user.subscriptionStatus!=='active')return res.status(402).json({error:'School subscription is inactive. Records are retained; renew access to continue.'});next();}
+module.exports={authenticate,requireRole,requireActiveSchool};
