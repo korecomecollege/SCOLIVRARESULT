@@ -21,4 +21,38 @@ router.get('/teachers',admin,async(req,res,next)=>{try{const [rows]=await db.exe
 router.post('/teachers',admin,async(req,res,next)=>{try{const name=clean(req.body?.name),email=clean(req.body?.email).toLowerCase(),password=req.body?.temporaryPassword;if(!name||name.length>160||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof password!=='string'||password.length<10)return res.status(400).json({error:'Provide teacher name, valid email and temporary password of at least 10 characters'});const hash=await bcrypt.hash(password,12);const [r]=await db.execute("INSERT INTO users (school_id,full_name,email,password_hash,role,status) VALUES (?,?,?,?, 'teacher','active')",[req.user.schoolId,name,email,hash]);res.status(201).json({id:r.insertId,name,email,message:'Teacher account created. Share the temporary password securely.'});}catch(e){if(e.code==='ER_DUP_ENTRY')return res.status(409).json({error:'Email address is already in use'});next(e);}});
 router.get('/my-assignments',requireRole('teacher'),async(req,res,next)=>{try{const [rows]=await db.execute('SELECT ta.id,cl.id AS class_id,cl.name AS class_name,su.id AS subject_id,su.name AS subject_name FROM teacher_assignments ta JOIN classes cl ON cl.id=ta.class_id AND cl.school_id=ta.school_id JOIN subjects su ON su.id=ta.subject_id AND su.school_id=ta.school_id WHERE ta.school_id=? AND ta.teacher_id=? ORDER BY cl.name,su.name',[req.user.schoolId,req.user.userId]);res.json({assignments:rows});}catch(e){next(e);}});
 router.post('/assignments',admin,async(req,res,next)=>{try{const teacherId=id(req.body?.teacherId),classId=id(req.body?.classId),subjectId=id(req.body?.subjectId);if(!teacherId||!classId||!subjectId)return res.status(400).json({error:'Teacher, class and subject are required'});const [t]=await db.execute("SELECT id FROM users WHERE id=? AND school_id=? AND role='teacher' AND status='active'",[teacherId,req.user.schoolId]);if(!t.length||!await belongs('classes',classId,req.user.schoolId)||!await belongs('subjects',subjectId,req.user.schoolId))return res.status(400).json({error:'Teacher, class and subject must all belong to this school'});const [r]=await db.execute('INSERT INTO teacher_assignments (school_id,teacher_id,class_id,subject_id) VALUES (?,?,?,?)',[req.user.schoolId,teacherId,classId,subjectId]);res.status(201).json({id:r.insertId,message:'Teacher assignment created'});}catch(e){if(e.code==='ER_DUP_ENTRY')return res.status(409).json({error:'This assignment already exists'});next(e);}});
+
+const score=v=>v===null||v===undefined||v===''?null:(Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100?Number(v):NaN);
+async function assigned(req,studentId,subjectId){
+ const [rows]=await db.execute('SELECT st.id FROM students st JOIN teacher_assignments ta ON ta.school_id=st.school_id AND ta.class_id=st.class_id WHERE st.id=? AND st.school_id=? AND st.status=\'active\' AND ta.teacher_id=? AND ta.subject_id=?',[studentId,req.user.schoolId,req.user.userId,subjectId]);
+ return rows.length>0;
+}
+router.get('/results',async(req,res,next)=>{try{
+ const sessionId=req.query.sessionId?id(req.query.sessionId):null,term=clean(req.query.term).toLowerCase();
+ if(term&&!['first','second','third'].includes(term))return res.status(400).json({error:'Invalid term'});
+ const args=[req.user.schoolId];let where='r.school_id=?';
+ if(sessionId){where+=' AND r.session_id=?';args.push(sessionId);}
+ if(term){where+=' AND r.term=?';args.push(term);}
+ if(req.user.role==='teacher'){where+=' AND r.submitted_by=?';args.push(req.user.userId);}
+ const [rows]=await db.execute(`SELECT r.id,r.student_id,st.admission_number,st.first_name,st.last_name,r.subject_id,su.name AS subject_name,r.session_id,ac.name AS session_name,r.term,r.ca_score,r.exam_score,r.total_score,r.status FROM results r JOIN students st ON st.id=r.student_id AND st.school_id=r.school_id JOIN subjects su ON su.id=r.subject_id AND su.school_id=r.school_id JOIN academic_sessions ac ON ac.id=r.session_id AND ac.school_id=r.school_id WHERE ${where} ORDER BY st.last_name,st.first_name,su.name LIMIT 2000`,args);
+ res.json({results:rows});
+}catch(e){next(e);}});
+router.post('/results',requireRole('teacher'),async(req,res,next)=>{try{
+ const b=req.body||{},studentId=id(b.studentId),subjectId=id(b.subjectId),sessionId=id(b.sessionId),term=clean(b.term).toLowerCase(),ca=score(b.caScore),exam=score(b.examScore),submit=b.submit===true;
+ if(!studentId||!subjectId||!sessionId||!['first','second','third'].includes(term)||Number.isNaN(ca)||Number.isNaN(exam))return res.status(400).json({error:'Provide valid student, subject, session, term and scores between 0 and 100'});
+ if(submit&&(ca===null||exam===null))return res.status(400).json({error:'Both CA and exam scores are required before submission'});
+ if(ca!==null&&exam!==null&&ca+exam>100)return res.status(400).json({error:'Combined CA and exam score cannot exceed 100'});
+ if(!await assigned(req,studentId,subjectId))return res.status(403).json({error:'You are not assigned to this student’s class and subject'});
+ const [sessions]=await db.execute('SELECT id FROM academic_sessions WHERE id=? AND school_id=?',[sessionId,req.user.schoolId]);
+ if(!sessions.length)return res.status(400).json({error:'Academic session does not belong to this school'});
+ const total=ca!==null&&exam!==null?ca+exam:null,status=submit?'submitted':'draft';
+ const [existing]=await db.execute('SELECT id,status FROM results WHERE school_id=? AND student_id=? AND subject_id=? AND session_id=? AND term=?',[req.user.schoolId,studentId,subjectId,sessionId,term]);
+ if(existing.length&&existing[0].status!=='draft')return res.status(409).json({error:'This result has already been submitted and cannot be overwritten'});
+ if(existing.length){await db.execute('UPDATE results SET ca_score=?,exam_score=?,total_score=?,status=?,submitted_by=? WHERE id=? AND school_id=?',[ca,exam,total,status,req.user.userId,existing[0].id,req.user.schoolId]);return res.json({id:existing[0].id,status,message:submit?'Result submitted for review':'Draft saved'});}
+ const [created]=await db.execute('INSERT INTO results (school_id,student_id,subject_id,session_id,term,ca_score,exam_score,total_score,status,submitted_by) VALUES (?,?,?,?,?,?,?,?,?,?)',[req.user.schoolId,studentId,subjectId,sessionId,term,ca,exam,total,status,req.user.userId]);
+ res.status(201).json({id:created.insertId,status,message:submit?'Result submitted for review':'Draft saved'});
+}catch(e){if(e.code==='ER_DUP_ENTRY')return res.status(409).json({error:'A result already exists for this student, subject, session and term'});next(e);}});
+router.patch('/results/:id/approve',admin,async(req,res,next)=>{try{const resultId=id(req.params.id);if(!resultId)return res.status(400).json({error:'Invalid result id'});const [r]=await db.execute("UPDATE results SET status='approved',approved_by=? WHERE id=? AND school_id=? AND status='submitted'",[req.user.userId,resultId,req.user.schoolId]);if(!r.affectedRows)return res.status(404).json({error:'Submitted result not found'});res.json({message:'Result approved'});}catch(e){next(e);}});
+router.patch('/results/:id/publish',admin,async(req,res,next)=>{try{const resultId=id(req.params.id);if(!resultId)return res.status(400).json({error:'Invalid result id'});const [r]=await db.execute("UPDATE results SET status='published',published_at=NOW() WHERE id=? AND school_id=? AND status='approved'",[resultId,req.user.schoolId]);if(!r.affectedRows)return res.status(409).json({error:'Only approved results can be published'});res.json({message:'Result published'});}catch(e){next(e);}});
+
 module.exports=router;
