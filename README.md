@@ -36,6 +36,17 @@
 ### Dashboard
 - `/dashboard.html` routes platform owners to school/subscription administration and school users to their role-limited workspace. Login redirects to the dashboard.
 
+
+### Result workflow (/api/school, active approved school subscription)
+- Teachers: GET /results (own records), POST /results (save draft or submit with submit: true).
+- Teacher result entry requires a matching teacher/class/subject assignment and a student in that assigned class.
+- School administrators: GET /results (school records), PATCH /results/:id/approve (submitted to approved), PATCH /results/:id/publish (approved to published).
+- Scores are validated between 0 and 100; CA + exam cannot exceed 100. Submitted records cannot be overwritten through the teacher endpoint.
+- Results are unique per school, student, subject, session and term.
+
+## Current development boundary
+The result API is implemented, but a complete browser dashboard, printable result sheets, parent PIN delivery, bulk import, audit-event coverage and automated integration tests are still pending. Review all routes and run tests against a disposable SCOLIVRA database before accepting production traffic.
+
 ## Important implementation status
 This is the initial platform foundation, not a production-ready result portal. Student/result CRUD, tenant-scoped service layer, platform-owner bootstrap, subscription payment/renewal, role dashboards, audit-event writing, automated tests, migrations and deployment configuration remain to be implemented and reviewed. No real school data is included. Do not deploy with real users or accept payments until those stages are complete.
 
