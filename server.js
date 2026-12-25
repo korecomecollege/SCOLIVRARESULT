@@ -16,7 +16,8 @@ if(process.env.PREVIEW_ONLY!=='true'){
   const school=require('./routes/school');
   if(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32)throw new Error('JWT_SECRET must be set to at least 32 characters');
   app.use(express.json({limit:'100kb'}));
-  app.use('/api',rateLimit({windowMs:15*60*1000,limit:120,standardHeaders:true,legacyHeaders:false}));\n  app.use('/api/platform/login',rateLimit({windowMs:15*60*1000,limit:8,standardHeaders:true,legacyHeaders:false,message:{error:'Too many sign-in attempts. Try again in 15 minutes.'}}));
+  app.use('/api',rateLimit({windowMs:15*60*1000,limit:120,standardHeaders:true,legacyHeaders:false}));
+  app.use('/api/platform/login',rateLimit({windowMs:15*60*1000,limit:8,standardHeaders:true,legacyHeaders:false,message:{error:'Too many sign-in attempts. Try again in 15 minutes.'}}));
   app.get('/api/health',(_req,res)=>res.json({ok:true,service:'SCOLIVRA API',version:'0.1.0'}));
   app.use('/api/platform',platform);
   app.use('/api/school',school);
