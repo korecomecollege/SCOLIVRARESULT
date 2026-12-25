@@ -195,4 +195,76 @@ router.post('/results',requireRole('teacher'),async(req,res,next)=>{try{
 router.patch('/results/:id/approve',admin,async(req,res,next)=>{try{const resultId=id(req.params.id);if(!resultId)return res.status(400).json({error:'Invalid result id'});const [r]=await db.execute("UPDATE results SET status='approved',approved_by=? WHERE id=? AND school_id=? AND status='submitted'",[req.user.userId,resultId,req.user.schoolId]);if(!r.affectedRows)return res.status(404).json({error:'Submitted result not found'});await audit(req,'result.approved','result',resultId);res.json({message:'Result approved'});}catch(e){next(e);}});
 router.patch('/results/:id/publish',admin,async(req,res,next)=>{try{const resultId=id(req.params.id);if(!resultId)return res.status(400).json({error:'Invalid result id'});const [r]=await db.execute("UPDATE results SET status='published',published_at=NOW() WHERE id=? AND school_id=? AND status='approved'",[resultId,req.user.schoolId]);if(!r.affectedRows)return res.status(409).json({error:'Only approved results can be published'});await audit(req,'result.published','result',resultId);res.json({message:'Result published'});}catch(e){next(e);}});
 
+
+// School finance: fee schedules, student charges, receipts and audited payment reversals.
+const money=v=>Number.isSafeInteger(Number(v))&&Number(v)>=0?Number(v):null;
+const validTerm=v=>['first','second','third'].includes(clean(v).toLowerCase());
+router.get('/finance/summary',admin,async(req,res,next)=>{try{
+ const sessionId=req.query.sessionId?id(req.query.sessionId):null,term=clean(req.query.term).toLowerCase();
+ if(req.query.term&&!validTerm(term))return res.status(400).json({error:'Invalid term'});
+ const args=[req.user.schoolId];let scope='c.school_id=?';
+ if(sessionId){scope+=' AND c.session_id=?';args.push(sessionId);}if(term){scope+=' AND c.term=?';args.push(term);}
+ const [[charges],[payments],[outstanding]] = await Promise.all([
+  db.execute("SELECT COUNT(*) AS charge_count,COALESCE(SUM(c.amount_minor),0) AS charged_minor FROM student_fee_charges c WHERE "+scope,args),
+  db.execute("SELECT COUNT(*) AS payment_count,COALESCE(SUM(p.amount_minor),0) AS collected_minor FROM fee_payments p JOIN student_fee_charges c ON c.id=p.charge_id AND c.school_id=p.school_id WHERE "+scope+" AND p.status='recorded'",args),
+  db.execute("SELECT COUNT(*) AS outstanding_count,COALESCE(SUM(c.amount_minor-COALESCE(p.paid_minor,0)),0) AS outstanding_minor FROM student_fee_charges c LEFT JOIN (SELECT school_id,charge_id,SUM(amount_minor) AS paid_minor FROM fee_payments WHERE status='recorded' GROUP BY school_id,charge_id) p ON p.school_id=c.school_id AND p.charge_id=c.id WHERE "+scope,args)
+ ]);
+ res.json({charges:charges[0],payments:payments[0],outstanding:outstanding[0]});
+}catch(e){next(e);}});
+router.get('/finance/fees',admin,async(req,res,next)=>{try{
+ const sessionId=id(req.query.sessionId);if(!sessionId)return res.status(400).json({error:'Academic session is required'});
+ const term=clean(req.query.term).toLowerCase();if(!validTerm(term))return res.status(400).json({error:'Select a valid term'});
+ const [rows]=await db.execute('SELECT f.id,f.class_id,cl.name AS class_name,f.session_id,s.name AS session_name,f.term,f.category_id,fc.name AS category_name,f.amount_minor,f.due_date FROM fee_structures f JOIN classes cl ON cl.id=f.class_id AND cl.school_id=f.school_id JOIN academic_sessions s ON s.id=f.session_id AND s.school_id=f.school_id JOIN fee_categories fc ON fc.id=f.category_id AND fc.school_id=f.school_id WHERE f.school_id=? AND f.session_id=? AND f.term=? ORDER BY cl.name,fc.name',[req.user.schoolId,sessionId,term]);
+ const [categories]=await db.execute('SELECT id,name FROM fee_categories WHERE school_id=? AND is_active=TRUE ORDER BY name',[req.user.schoolId]);
+ res.json({fees:rows,categories});
+}catch(e){next(e);}});
+router.post('/finance/categories',admin,async(req,res,next)=>{try{
+ const name=clean(req.body?.name);if(!name||name.length>100)return res.status(400).json({error:'Fee category name is required (maximum 100 characters)'});
+ const [r]=await db.execute('INSERT INTO fee_categories (school_id,name) VALUES (?,?)',[req.user.schoolId,name]);await audit(req,'finance.category.created','fee_category',r.insertId,{name});res.status(201).json({id:r.insertId,name});
+}catch(e){if(e.code==='ER_DUP_ENTRY')return res.status(409).json({error:'This fee category already exists'});next(e);}});
+router.post('/finance/fees',admin,async(req,res,next)=>{try{
+ const classId=id(req.body?.classId),sessionId=id(req.body?.sessionId),categoryId=id(req.body?.categoryId),term=clean(req.body?.term).toLowerCase(),amountMinor=money(req.body?.amountMinor),dueDate=clean(req.body?.dueDate)||null;
+ if(!classId||!sessionId||!categoryId||!validTerm(term)||amountMinor===null||amountMinor<1||amountMinor>100000000000|| (dueDate&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate)))return res.status(400).json({error:'Provide a class, session, category, term, positive amount in kobo and valid optional due date'});
+ const [valid]=await db.execute('SELECT (SELECT COUNT(*) FROM classes WHERE id=? AND school_id=?) AS class_ok,(SELECT COUNT(*) FROM academic_sessions WHERE id=? AND school_id=?) AS session_ok,(SELECT COUNT(*) FROM fee_categories WHERE id=? AND school_id=? AND is_active=TRUE) AS category_ok',[classId,req.user.schoolId,sessionId,req.user.schoolId,categoryId,req.user.schoolId]);
+ if(!valid[0].class_ok||!valid[0].session_ok||!valid[0].category_ok)return res.status(400).json({error:'Class, session and fee category must belong to this school'});
+ const [r]=await db.execute('INSERT INTO fee_structures (school_id,class_id,session_id,term,category_id,amount_minor,due_date,created_by) VALUES (?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE amount_minor=VALUES(amount_minor),due_date=VALUES(due_date),updated_at=CURRENT_TIMESTAMP',[req.user.schoolId,classId,sessionId,term,categoryId,amountMinor,dueDate,req.user.userId]);
+ await audit(req,'finance.fee_schedule.saved','fee_structure',r.insertId||null,{classId,sessionId,term,categoryId,amountMinor,dueDate});res.status(201).json({message:'Fee schedule saved. Generate student charges when ready.'});
+}catch(e){next(e);}});
+router.post('/finance/charges/generate',admin,async(req,res,next)=>{const classId=id(req.body?.classId),sessionId=id(req.body?.sessionId),term=clean(req.body?.term).toLowerCase();if(!classId||!sessionId||!validTerm(term))return res.status(400).json({error:'Select a class, academic session and valid term'});const conn=await db.getConnection();try{
+ await conn.beginTransaction();
+ const [classRows]=await conn.execute('SELECT id FROM classes WHERE id=? AND school_id=? FOR UPDATE',[classId,req.user.schoolId]);
+ const [sessionRows]=await conn.execute('SELECT id FROM academic_sessions WHERE id=? AND school_id=?',[sessionId,req.user.schoolId]);
+ if(!classRows.length||!sessionRows.length)throw Object.assign(new Error('Class and session must belong to this school'),{statusCode:400});
+ const [schedules]=await conn.execute('SELECT id,category_id,amount_minor,due_date FROM fee_structures WHERE school_id=? AND class_id=? AND session_id=? AND term=?',[req.user.schoolId,classId,sessionId,term]);
+ if(!schedules.length)throw Object.assign(new Error('Create at least one fee schedule for this class and term first'),{statusCode:400});
+ const [students]=await conn.execute("SELECT id FROM students WHERE school_id=? AND class_id=? AND status='active' ORDER BY id",[req.user.schoolId,classId]);
+ let created=0;
+ for(const student of students)for(const fee of schedules){const [r]=await conn.execute('INSERT IGNORE INTO student_fee_charges (school_id,student_id,class_id,session_id,term,category_id,amount_minor,due_date,created_by) VALUES (?,?,?,?,?,?,?,?,?)',[req.user.schoolId,student.id,classId,sessionId,term,fee.category_id,fee.amount_minor,fee.due_date,req.user.userId]);created+=r.affectedRows;}
+ await conn.commit();await audit(req,'finance.charges.generated','student_fee_charge',null,{classId,sessionId,term,students:students.length,created});res.status(201).json({message:'Student charges generated. Existing charges were not duplicated.',students:students.length,created});
+}catch(e){await conn.rollback();if(e.statusCode)return res.status(e.statusCode).json({error:e.message});next(e);}finally{conn.release();}});
+router.get('/finance/charges',admin,async(req,res,next)=>{try{
+ const sessionId=req.query.sessionId?id(req.query.sessionId):null,term=clean(req.query.term).toLowerCase(),classId=req.query.classId?id(req.query.classId):null;
+ if(req.query.term&&!validTerm(term))return res.status(400).json({error:'Invalid term'});
+ const args=[req.user.schoolId];let where='c.school_id=?';if(sessionId){where+=' AND c.session_id=?';args.push(sessionId);}if(term){where+=' AND c.term=?';args.push(term);}if(classId){where+=' AND c.class_id=?';args.push(classId);}
+ const [rows]=await db.execute("SELECT c.id,c.student_id,st.admission_number,st.first_name,st.last_name,cl.name AS class_name,s.name AS session_name,c.session_id,c.term,fc.name AS category_name,c.amount_minor,c.due_date,COALESCE(SUM(CASE WHEN p.status='recorded' THEN p.amount_minor ELSE 0 END),0) AS paid_minor,c.amount_minor-COALESCE(SUM(CASE WHEN p.status='recorded' THEN p.amount_minor ELSE 0 END),0) AS balance_minor FROM student_fee_charges c JOIN students st ON st.id=c.student_id AND st.school_id=c.school_id JOIN classes cl ON cl.id=c.class_id AND cl.school_id=c.school_id JOIN academic_sessions s ON s.id=c.session_id AND s.school_id=c.school_id JOIN fee_categories fc ON fc.id=c.category_id AND fc.school_id=c.school_id LEFT JOIN fee_payments p ON p.charge_id=c.id AND p.school_id=c.school_id WHERE "+where+" GROUP BY c.id,st.id,cl.id,s.id,fc.id ORDER BY cl.name,st.last_name,st.first_name,fc.name LIMIT 2000",args);
+ res.json({charges:rows});
+}catch(e){next(e);}});
+router.get('/finance/payments',admin,async(req,res,next)=>{try{
+ const chargeId=req.query.chargeId?id(req.query.chargeId):null,studentId=req.query.studentId?id(req.query.studentId):null;const args=[req.user.schoolId];let where='p.school_id=?';if(chargeId){where+=' AND p.charge_id=?';args.push(chargeId);}if(studentId){where+=' AND c.student_id=?';args.push(studentId);}
+ const [rows]=await db.execute('SELECT p.id,p.receipt_number,p.amount_minor,p.payment_date,p.channel,p.reference,p.notes,p.status,p.reversal_reason,p.created_at,u.full_name AS recorded_by,st.admission_number,st.first_name,st.last_name,fc.name AS category_name FROM fee_payments p JOIN student_fee_charges c ON c.id=p.charge_id AND c.school_id=p.school_id JOIN students st ON st.id=c.student_id AND st.school_id=c.school_id JOIN fee_categories fc ON fc.id=c.category_id AND fc.school_id=c.school_id LEFT JOIN users u ON u.id=p.recorded_by WHERE '+where+' ORDER BY p.payment_date DESC,p.id DESC LIMIT 500',args);res.json({payments:rows});
+}catch(e){next(e);}});
+router.post('/finance/payments',admin,async(req,res,next)=>{const chargeId=id(req.body?.chargeId),amountMinor=money(req.body?.amountMinor),paymentDate=clean(req.body?.paymentDate),channel=clean(req.body?.channel).toLowerCase(),reference=clean(req.body?.reference)||null,notes=clean(req.body?.notes)||null;
+ if(!chargeId||amountMinor===null||amountMinor<1||amountMinor>100000000000||!/^\\d{4}-\\d{2}-\\d{2}$/.test(paymentDate)||!['cash','bank_transfer','pos','cheque'].includes(channel)||reference?.length>120||notes?.length>500)return res.status(400).json({error:'Provide a valid charge, amount in kobo, payment date, payment channel and optional reference/notes'});
+ const conn=await db.getConnection();try{await conn.beginTransaction();
+ const [charges]=await conn.execute('SELECT id,amount_minor FROM student_fee_charges WHERE id=? AND school_id=? FOR UPDATE',[chargeId,req.user.schoolId]);if(!charges.length)throw Object.assign(new Error('Student charge not found'),{statusCode:404});
+ const [paid]=await conn.execute("SELECT COALESCE(SUM(amount_minor),0) AS paid_minor FROM fee_payments WHERE charge_id=? AND school_id=? AND status='recorded'",[chargeId,req.user.schoolId]);const balance=Number(charges[0].amount_minor)-Number(paid[0].paid_minor);if(amountMinor>balance)throw Object.assign(new Error('Payment exceeds the outstanding balance of '+balance+' kobo'),{statusCode:409});
+ const receipt='SCL-'+req.user.schoolId+'-'+Date.now()+'-'+require('crypto').randomBytes(3).toString('hex').toUpperCase();
+ const [r]=await conn.execute("INSERT INTO fee_payments (school_id,charge_id,receipt_number,amount_minor,payment_date,channel,reference,notes,status,recorded_by) VALUES (?,?,?,?,?,?,?,?,'recorded',?)",[req.user.schoolId,chargeId,receipt,amountMinor,paymentDate,channel,reference,notes,req.user.userId]);
+ await conn.commit();await audit(req,'finance.payment.recorded','fee_payment',r.insertId,{chargeId,amountMinor,paymentDate,channel,reference,receipt});res.status(201).json({message:'Payment recorded',paymentId:r.insertId,receiptNumber:receipt,balanceMinor:balance-amountMinor});
+ }catch(e){await conn.rollback();if(e.statusCode)return res.status(e.statusCode).json({error:e.message});if(e.code==='ER_DUP_ENTRY')return res.status(409).json({error:'Payment reference already exists for this school'});next(e);}finally{conn.release();}});
+router.post('/finance/payments/:id/reverse',admin,async(req,res,next)=>{const paymentId=id(req.params.id),reason=clean(req.body?.reason);if(!paymentId||reason.length<5||reason.length>500)return res.status(400).json({error:'A valid payment and reversal reason (5–500 characters) are required'});const conn=await db.getConnection();try{
+ await conn.beginTransaction();const [rows]=await conn.execute('SELECT id,charge_id,amount_minor,status FROM fee_payments WHERE id=? AND school_id=? FOR UPDATE',[paymentId,req.user.schoolId]);if(!rows.length)throw Object.assign(new Error('Payment not found'),{statusCode:404});if(rows[0].status!=='recorded')throw Object.assign(new Error('Only recorded payments can be reversed'),{statusCode:409});
+ await conn.execute("UPDATE fee_payments SET status='reversed',reversal_reason=?,reversed_by=?,reversed_at=NOW() WHERE id=? AND school_id=?",[reason,req.user.userId,paymentId,req.user.schoolId]);await conn.commit();await audit(req,'finance.payment.reversed','fee_payment',paymentId,{chargeId:rows[0].charge_id,amountMinor:Number(rows[0].amount_minor),reason});res.json({message:'Payment reversed. The charge balance has been recalculated from recorded payments.'});
+ }catch(e){await conn.rollback();if(e.statusCode)return res.status(e.statusCode).json({error:e.message});next(e);}finally{conn.release();}});
+
 module.exports=router;
