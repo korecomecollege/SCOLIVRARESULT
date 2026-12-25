@@ -267,4 +267,37 @@ router.post('/finance/payments/:id/reverse',admin,async(req,res,next)=>{const pa
  await conn.execute("UPDATE fee_payments SET status='reversed',reversal_reason=?,reversed_by=?,reversed_at=NOW() WHERE id=? AND school_id=?",[reason,req.user.userId,paymentId,req.user.schoolId]);await conn.commit();await audit(req,'finance.payment.reversed','fee_payment',paymentId,{chargeId:rows[0].charge_id,amountMinor:Number(rows[0].amount_minor),reason});res.json({message:'Payment reversed. The charge balance has been recalculated from recorded payments.'});
  }catch(e){await conn.rollback();if(e.statusCode)return res.status(e.statusCode).json({error:e.message});next(e);}finally{conn.release();}});
 
+
+router.get('/result-pins',admin,async(req,res,next)=>{try{
+ const [rows]=await db.execute("SELECT p.id,p.student_id,st.admission_number,st.first_name,st.last_name,ss.name AS session_name,p.term,p.max_uses,p.used_count,p.expires_at,p.revoked_at,p.last_used_at,p.created_at FROM result_access_pins p JOIN students st ON st.id=p.student_id AND st.school_id=p.school_id JOIN academic_sessions ss ON ss.id=p.session_id AND ss.school_id=p.school_id WHERE p.school_id=? ORDER BY p.created_at DESC LIMIT 300",[req.user.schoolId]);
+ res.json({pins:rows});
+}catch(e){next(e);}});
+router.post('/result-pins',admin,async(req,res,next)=>{
+ const b=req.body||{},studentId=id(b.studentId),sessionId=id(b.sessionId),term=clean(b.term).toLowerCase(),expiry=clean(b.expiresOn),maxUses=Number(b.maxUses||3);
+ if(!studentId||!sessionId||!['first','second','third'].includes(term)||!/^\d{4}-\d{2}-\d{2}$/.test(expiry)||!Number.isInteger(maxUses)||maxUses<1||maxUses>3)return res.status(400).json({error:'Provide a student, session, term, valid expiry date and usage limit from 1 to 3.'});
+ const expiresAt=new Date(expiry+'T23:59:59');
+ if(Number.isNaN(expiresAt.getTime())||expiresAt<=new Date()||expiresAt>new Date(Date.now()+366*24*60*60*1000))return res.status(400).json({error:'Expiry date must be in the future and within 12 months.'});
+ const conn=await db.getConnection();
+ try{
+  await conn.beginTransaction();
+  const [students]=await conn.execute("SELECT id FROM students WHERE id=? AND school_id=? AND status<>'inactive' FOR UPDATE",[studentId,req.user.schoolId]);
+  const [sessions]=await conn.execute('SELECT id FROM academic_sessions WHERE id=? AND school_id=?',[sessionId,req.user.schoolId]);
+  if(!students.length||!sessions.length){await conn.rollback();return res.status(404).json({error:'Student or academic session not found in this school.'});}
+  const [published]=await conn.execute("SELECT COUNT(*) AS total FROM results WHERE school_id=? AND student_id=? AND session_id=? AND term=? AND status='published'",[req.user.schoolId,studentId,sessionId,term]);
+  if(!Number(published[0].total)){await conn.rollback();return res.status(409).json({error:'Publish at least one subject result before issuing a parent access PIN.'});}
+  await conn.execute('UPDATE result_access_pins SET revoked_at=NOW() WHERE school_id=? AND student_id=? AND session_id=? AND term=? AND revoked_at IS NULL',[req.user.schoolId,studentId,sessionId,term]);
+  const plainPin=require('crypto').randomInt(100000,1000000).toString(),hash=await bcrypt.hash(plainPin,12);
+  const [created]=await conn.execute('INSERT INTO result_access_pins (school_id,student_id,session_id,term,pin_hash,max_uses,expires_at,created_by) VALUES (?,?,?,?,?,?,?,?)',[req.user.schoolId,studentId,sessionId,term,hash,maxUses,expiresAt,req.user.userId]);
+  await conn.commit();
+  await audit(req,'result.pin.issued','result_access_pin',created.insertId,{studentId,sessionId,term,maxUses,expiresOn:expiry});
+  res.status(201).json({message:'Parent result PIN issued. Copy it now; it will not be displayed again.',pin:plainPin,expiresOn:expiry,maxUses});
+ }catch(e){await conn.rollback();next(e);}finally{conn.release();}
+});
+router.patch('/result-pins/:id/revoke',admin,async(req,res,next)=>{try{
+ const pinId=id(req.params.id);if(!pinId)return res.status(400).json({error:'Invalid PIN record.'});
+ const [r]=await db.execute('UPDATE result_access_pins SET revoked_at=NOW() WHERE id=? AND school_id=? AND revoked_at IS NULL',[pinId,req.user.schoolId]);
+ if(!r.affectedRows)return res.status(404).json({error:'Active PIN record not found.'});
+ await audit(req,'result.pin.revoked','result_access_pin',pinId);res.json({message:'Parent result PIN revoked.'});
+}catch(e){next(e);}});
+
 module.exports=router;
