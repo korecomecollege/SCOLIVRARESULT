@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Preview the SCOLIVRA parent result-checking experience.">
+<meta name="description" content="Securely check a published student result using the access PIN issued by the school.">
 <title>Check a Result | SCOLIVRA</title><link rel="stylesheet" href="/result-check.css">
 </head>
 <body>
@@ -10,17 +10,17 @@
 <main>
 <section class="intro"><p class="eyebrow">PARENT & STUDENT ACCESS</p><h1>Academic progress,<br><em>within reach.</em></h1><p>Use the access details issued by your school to view a published result securely.</p></section>
 <section class="checker" aria-labelledby="checkTitle">
-<div class="demo-label">INTERACTIVE PREVIEW · SAMPLE DATA ONLY</div>
+
 <div id="accessPanel">
-<h2 id="checkTitle">Check a student result</h2><p class="muted">This preview demonstrates the planned parent experience. No real student record is accessed.</p>
+<h2 id="checkTitle">Check a student result</h2><p class="muted">Enter the school portal name and the access details issued by the school. Only published results can be viewed.</p>
 <form id="resultForm">
-<label>School<select name="school" required><option value="">Select school</option><option value="korecome">Korecome Comprehensive College (sample)</option></select></label>
+<label>School portal name<input name="schoolSlug" required maxlength="70" pattern="[a-z0-9]+([-][a-z0-9]+)*" placeholder="e.g. korecome"></label>
 <label>Admission number<input name="admission" required placeholder="e.g. KCC/26/001"></label>
 <label>Result access PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN"></label>
-<label>Academic session<select name="session" required><option value="">Select session</option><option>2026/2027</option><option>2025/2026</option></select></label>
+<label>Academic session<input name="sessionName" required maxlength="9" pattern="[0-9]{4}/[0-9]{4}" placeholder="e.g. 2026/2027"></label>
 <label>Term<select name="term" required><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label>
-<button class="primary" type="submit">View sample result</button><p id="feedback" role="status"></p>
-</form><p class="hint">Demo access: choose Korecome Comprehensive College, use admission number <b>KCC/26/001</b> and PIN <b>246810</b>.</p>
+<button class="primary" type="submit">View published result</button><p id="feedback" role="status"></p>
+</form><p class="hint">For security, each PIN is limited to the usage count and expiry date set by the school. Contact the school if your PIN is invalid or exhausted.</p>
 </div>
 <div id="report" hidden aria-live="polite"></div>
 </section>
