@@ -18,7 +18,7 @@
 <label>Admission number<input name="admission" required placeholder="e.g. KCC/26/001"></label>
 <label>Result access PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN"></label>
 <label>Academic session<input name="sessionName" required maxlength="9" pattern="[0-9]{4}/[0-9]{4}" placeholder="e.g. 2026/2027"></label>
-<label>Term<select name="term" required><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label>
+<label>Term<select name="term" required><option value="">Select term</option><option value="first">First Term</option><option value="second">Second Term</option><option value="third">Third Term</option></select></label>
 <button class="primary" type="submit">View published result</button><p id="feedback" role="status"></p>
 </form><p class="hint">For security, each PIN is limited to the usage count and expiry date set by the school. Contact the school if your PIN is invalid or exhausted.</p>
 </div>
