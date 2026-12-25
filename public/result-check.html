@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Preview the SCOLIVRA parent result-checking experience.">
+<title>Check a Result | SCOLIVRA</title><link rel="stylesheet" href="/result-check.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">SCOLIVRA<span>.</span></a><nav><a href="/">Home</a><a href="/login.html">School sign in</a></nav></header>
+<main>
+<section class="intro"><p class="eyebrow">PARENT & STUDENT ACCESS</p><h1>Academic progress,<br><em>within reach.</em></h1><p>Use the access details issued by your school to view a published result securely.</p></section>
+<section class="checker" aria-labelledby="checkTitle">
+<div class="demo-label">INTERACTIVE PREVIEW · SAMPLE DATA ONLY</div>
+<div id="accessPanel">
+<h2 id="checkTitle">Check a student result</h2><p class="muted">This preview demonstrates the planned parent experience. No real student record is accessed.</p>
+<form id="resultForm">
+<label>School<select name="school" required><option value="">Select school</option><option value="oakfield">Oakfield College (sample)</option><option value="bright">Bright Future Academy (sample)</option></select></label>
+<label>Admission number<input name="admission" required placeholder="e.g. OFC/26/014"></label>
+<label>Result access PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN"></label>
+<label>Academic session<select name="session" required><option value="">Select session</option><option>2026/2027</option><option>2025/2026</option></select></label>
+<label>Term<select name="term" required><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label>
+<button class="primary" type="submit">View sample result</button><p id="feedback" role="status"></p>
+</form><p class="hint">Demo access: choose Oakfield College, use admission number <b>OFC/26/014</b> and PIN <b>123456</b>.</p>
+</div>
+<div id="report" hidden aria-live="polite"></div>
+</section>
+</main>
+<footer>© <span id="year"></span> SCOLIVRA · Simplifying Academic Excellence</footer>
+<script src="/result-check.js"></script>
+</body></html>
