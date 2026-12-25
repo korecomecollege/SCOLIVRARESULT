@@ -59,3 +59,5 @@ test('school finance is administrator-only, tenant-scoped and keeps a reversible
  assert.match(d,/data-finance-reverse/);
  assert.doesNotMatch(s,/DELETE FROM fee_payments/);
 });
+
+test('progression history resolves the decision actor within the same school tenant',()=>{const r=read('routes/school.js');assert.match(r,/LEFT JOIN users u ON u\.id=p\.decided_by AND u\.school_id=p\.school_id WHERE p\.school_id=\?/);});
