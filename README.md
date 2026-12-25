@@ -24,7 +24,7 @@
 - `GET /api/platform/owner/schools` — list schools.
 - `PATCH /api/platform/owner/schools/:id/approve` — approve a pending school.
 - `GET /api/platform/owner/subscriptions` — subscription history.
-- `POST /api/platform/owner/schools/:id/subscriptions/activate` — manually activate or renew an approved school. Billing cycles are four months (termly) or twelve months (annual). Amounts are stored as minor currency units (kobo). Verify payment independently before activation; no payment gateway is connected.
+- `POST /api/platform/owner/schools/:id/subscriptions/activate` — manually activate or renew an approved school. Billing cycles are four months (termly) or twelve months (annual). Amounts are stored as minor currency units (kobo). A platform owner must independently verify the school's bank transfer and enter its payment reference before activation. Duplicate references are rejected. Each subscription retains its amount, currency, billing period, payment reference, approver and recorded date. No payment gateway is connected.
 - `PATCH /api/platform/owner/schools/:id/suspend` — suspend access without deleting records.\n- `PATCH /api/platform/owner/schools/:id/reactivate` — restore an approved school's status; school access returns only when its existing subscription has not expired. Otherwise, renew the subscription first.\n- `GET /api/platform/owner/audit` — platform-owner audit history.
 
 ## School API
