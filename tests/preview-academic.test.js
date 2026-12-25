@@ -4,3 +4,6 @@ test('school preview exposes assessment and grading configuration',()=>{assert.m
 test('assessment weights must total 100 before saving',()=>{assert.match(preview,/ca\+exam!==100/);assert.match(preview,/Assessment structure saved in preview/);});
 test('grade bands are checked for descending boundaries and used for result grades',()=>{assert.match(preview,/mins\.some/);assert.match(preview,/function gradeFor\(total\)/);assert.match(preview,/data\.gradeBands\.find/);});
 test('result register displays configured component maxima and computed grade',()=>{assert.match(preview,/CA \/ '\+data\.assessment\.ca/);assert.match(preview,/EXAM \/ '\+data\.assessment\.exam/);assert.match(preview,/gradeFor\(r\[5\]\)/);});
+
+test('teacher result entry is assignment-scoped and calculates class completeness before submission',()=>{assert.match(preview,/function assignedPairs\(\)/);assert.match(preview,/function teacherEntry\(\)/);assert.match(preview,/function saveTeacherEntries\(submit\)/);assert.match(preview,/Submission blocked:/);assert.match(preview,/saveEntryDrafts/);assert.match(preview,/submitEntryResults/);});
+test('administrator can review, approve and publish teacher-submitted preview records',()=>{assert.match(preview,/function entryReviewRows\(\)/);assert.match(preview,/data-entry-approve/);assert.match(preview,/data-entry-publish/);});
