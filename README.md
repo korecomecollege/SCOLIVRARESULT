@@ -66,3 +66,8 @@ SCOLIVRA must use its own database, secrets and deployment environment. Never ru
 ## Parent result-check preview
 
 Open `/result-check.html` to inspect the planned parent/student result-access journey. The interactive sample accepts Oakfield College, admission number `OFC/26/014`, and demo PIN `123456`. It renders a clearly watermarked sample report with subject scores, average, grades and comments, and supports browser print / Save as PDF. This is static demonstration data only: it does not authenticate a PIN, query student records, or expose real results. The production parent result-verification API, PIN issuance and usage controls, and school-specific report templates remain to be implemented before database integration.
+
+
+## Academic assessment and grading preview
+
+The school administrator preview includes a configurable assessment structure (continuous assessment and examination maxima, required to total 100), editable grade thresholds, performance descriptions, and grade calculation in the result register. These settings and sample records are held in browser memory only and reset on refresh. Production persistence, per-school/per-session grading policies, and server-side score validation will be completed during the database integration stage.
