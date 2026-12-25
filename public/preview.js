@@ -44,6 +44,7 @@ function loadSchoolWorkspace(slug){
  activeSchoolSlug=slug;
  let saved=null;try{saved=JSON.parse(localStorage.getItem(workspaceStorageKey(slug))||'null')}catch(_e){}
  const state=saved&&typeof saved==='object'?saved:JSON.parse(JSON.stringify(WORKSPACE_BASELINE));
+ if(!saved&&slug!=='korecome'){state.pins=[];const prefix=slug.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)||'SCH';state.students=state.students.map((st,i)=>[prefix+'/26/'+String(i+1).padStart(3,'0'),...st.slice(1)])}
  WORKSPACE_KEYS.forEach(k=>{if(state[k]!==undefined)data[k]=state[k]});
  try{
   const profile=JSON.parse(localStorage.getItem(SETTINGS_KEY+'.'+slug)||'null');
