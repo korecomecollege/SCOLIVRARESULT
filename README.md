@@ -71,3 +71,8 @@ Open `/result-check.html` to inspect the planned parent/student result-access jo
 ## Academic assessment and grading preview
 
 The school administrator preview includes a configurable assessment structure (continuous assessment and examination maxima, required to total 100), editable grade thresholds, performance descriptions, and grade calculation in the result register. These settings and sample records are held in browser memory only and reset on refresh. Production persistence, per-school/per-session grading policies, and server-side score validation will be completed during the database integration stage.
+
+
+## Teacher result-entry preview
+
+The teacher workspace now provides assignment-scoped class/subject result entry, CA and examination score validation against the configured maxima, automatic totals, per-student draft saving, a class completeness check and final class submission. Submission is blocked until every student in the selected class has both valid scores. The school administrator preview includes a review queue to approve and publish submitted teacher records. All of this uses in-memory sample data only; records reset on refresh and do not write to a database. The production API and database remain deferred to the final integration stage.
