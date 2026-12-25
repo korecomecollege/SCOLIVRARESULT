@@ -28,3 +28,68 @@ CREATE TABLE fee_categories (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY 
 CREATE TABLE fee_structures (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,school_id BIGINT UNSIGNED NOT NULL,class_id BIGINT UNSIGNED NOT NULL,session_id BIGINT UNSIGNED NOT NULL,term ENUM('first','second','third') NOT NULL,category_id BIGINT UNSIGNED NOT NULL,amount_minor BIGINT UNSIGNED NOT NULL,due_date DATE NULL,created_by BIGINT UNSIGNED NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,UNIQUE KEY uq_fee_structure(school_id,class_id,session_id,term,category_id),KEY idx_fee_structure_term(school_id,session_id,term),CONSTRAINT fk_fee_structure_school FOREIGN KEY(school_id) REFERENCES schools(id) ON DELETE RESTRICT,CONSTRAINT fk_fee_structure_class FOREIGN KEY(class_id) REFERENCES classes(id) ON DELETE RESTRICT,CONSTRAINT fk_fee_structure_session FOREIGN KEY(session_id) REFERENCES academic_sessions(id) ON DELETE RESTRICT,CONSTRAINT fk_fee_structure_category FOREIGN KEY(category_id) REFERENCES fee_categories(id) ON DELETE RESTRICT,CONSTRAINT fk_fee_structure_user FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,CHECK(amount_minor>0)) ENGINE=InnoDB;
 CREATE TABLE student_fee_charges (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,school_id BIGINT UNSIGNED NOT NULL,student_id BIGINT UNSIGNED NOT NULL,class_id BIGINT UNSIGNED NOT NULL,session_id BIGINT UNSIGNED NOT NULL,term ENUM('first','second','third') NOT NULL,category_id BIGINT UNSIGNED NOT NULL,amount_minor BIGINT UNSIGNED NOT NULL,due_date DATE NULL,created_by BIGINT UNSIGNED NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE KEY uq_student_fee_charge(school_id,student_id,session_id,term,category_id),KEY idx_student_fee_balance(school_id,session_id,term,student_id),CONSTRAINT fk_student_charge_school FOREIGN KEY(school_id) REFERENCES schools(id) ON DELETE RESTRICT,CONSTRAINT fk_student_charge_student FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE RESTRICT,CONSTRAINT fk_student_charge_class FOREIGN KEY(class_id) REFERENCES classes(id) ON DELETE RESTRICT,CONSTRAINT fk_student_charge_session FOREIGN KEY(session_id) REFERENCES academic_sessions(id) ON DELETE RESTRICT,CONSTRAINT fk_student_charge_category FOREIGN KEY(category_id) REFERENCES fee_categories(id) ON DELETE RESTRICT,CONSTRAINT fk_student_charge_user FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,CHECK(amount_minor>0)) ENGINE=InnoDB;
 CREATE TABLE fee_payments (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,school_id BIGINT UNSIGNED NOT NULL,charge_id BIGINT UNSIGNED NOT NULL,receipt_number VARCHAR(80) NOT NULL,amount_minor BIGINT UNSIGNED NOT NULL,payment_date DATE NOT NULL,channel ENUM('cash','bank_transfer','pos','cheque','online') NOT NULL,reference VARCHAR(120) NULL,notes VARCHAR(500) NULL,status ENUM('recorded','reversed') NOT NULL DEFAULT 'recorded',reversal_reason VARCHAR(500) NULL,recorded_by BIGINT UNSIGNED NULL,reversed_by BIGINT UNSIGNED NULL,reversed_at DATETIME NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE KEY uq_school_receipt(school_id,receipt_number),UNIQUE KEY uq_school_payment_reference(school_id,reference),KEY idx_fee_payment_charge(school_id,charge_id,status),KEY idx_fee_payment_date(school_id,payment_date),CONSTRAINT fk_fee_payment_school FOREIGN KEY(school_id) REFERENCES schools(id) ON DELETE RESTRICT,CONSTRAINT fk_fee_payment_charge FOREIGN KEY(charge_id) REFERENCES student_fee_charges(id) ON DELETE RESTRICT,CONSTRAINT fk_fee_payment_recorder FOREIGN KEY(recorded_by) REFERENCES users(id) ON DELETE SET NULL,CONSTRAINT fk_fee_payment_reverser FOREIGN KEY(reversed_by) REFERENCES users(id) ON DELETE SET NULL,CHECK(amount_minor>0)) ENGINE=InnoDB;
+
+
+-- Composite tenant keys and foreign keys.
+-- These constraints make cross-school references impossible even if an API query
+-- accidentally supplies a valid record ID belonging to another school.
+ALTER TABLE users ADD UNIQUE KEY uq_users_id_school(id,school_id);
+ALTER TABLE academic_sessions ADD UNIQUE KEY uq_sessions_id_school(id,school_id);
+ALTER TABLE classes ADD UNIQUE KEY uq_classes_id_school(id,school_id);
+ALTER TABLE subjects ADD UNIQUE KEY uq_subjects_id_school(id,school_id);
+ALTER TABLE students ADD UNIQUE KEY uq_students_id_school(id,school_id);
+ALTER TABLE fee_categories ADD UNIQUE KEY uq_fee_categories_id_school(id,school_id);
+ALTER TABLE student_fee_charges ADD UNIQUE KEY uq_student_charges_id_school(id,school_id);
+
+ALTER TABLE students
+ ADD CONSTRAINT fk_students_class_tenant FOREIGN KEY(class_id,school_id) REFERENCES classes(id,school_id);
+ALTER TABLE teacher_assignments
+ ADD CONSTRAINT fk_assign_teacher_tenant FOREIGN KEY(teacher_id,school_id) REFERENCES users(id,school_id),
+ ADD CONSTRAINT fk_assign_class_tenant FOREIGN KEY(class_id,school_id) REFERENCES classes(id,school_id),
+ ADD CONSTRAINT fk_assign_subject_tenant FOREIGN KEY(subject_id,school_id) REFERENCES subjects(id,school_id);
+ALTER TABLE result_access_pins
+ ADD CONSTRAINT fk_result_pin_student_tenant FOREIGN KEY(student_id,school_id) REFERENCES students(id,school_id),
+ ADD CONSTRAINT fk_result_pin_session_tenant FOREIGN KEY(session_id,school_id) REFERENCES academic_sessions(id,school_id),
+ ADD CONSTRAINT fk_result_pin_creator_tenant FOREIGN KEY(created_by,school_id) REFERENCES users(id,school_id);
+ALTER TABLE results
+ ADD CONSTRAINT fk_results_student_tenant FOREIGN KEY(student_id,school_id) REFERENCES students(id,school_id),
+ ADD CONSTRAINT fk_results_subject_tenant FOREIGN KEY(subject_id,school_id) REFERENCES subjects(id,school_id),
+ ADD CONSTRAINT fk_results_session_tenant FOREIGN KEY(session_id,school_id) REFERENCES academic_sessions(id,school_id),
+ ADD CONSTRAINT fk_results_submitter_tenant FOREIGN KEY(submitted_by,school_id) REFERENCES users(id,school_id),
+ ADD CONSTRAINT fk_results_approver_tenant FOREIGN KEY(approved_by,school_id) REFERENCES users(id,school_id);
+ALTER TABLE class_subject_settings
+ ADD CONSTRAINT fk_css_class_tenant FOREIGN KEY(class_id,school_id) REFERENCES classes(id,school_id),
+ ADD CONSTRAINT fk_css_subject_tenant FOREIGN KEY(subject_id,school_id) REFERENCES subjects(id,school_id);
+ALTER TABLE class_teachers
+ ADD CONSTRAINT fk_ct_class_tenant FOREIGN KEY(class_id,school_id) REFERENCES classes(id,school_id),
+ ADD CONSTRAINT fk_ct_teacher_tenant FOREIGN KEY(teacher_id,school_id) REFERENCES users(id,school_id);
+ALTER TABLE result_comments
+ ADD CONSTRAINT fk_rc_student_tenant FOREIGN KEY(student_id,school_id) REFERENCES students(id,school_id),
+ ADD CONSTRAINT fk_rc_session_tenant FOREIGN KEY(session_id,school_id) REFERENCES academic_sessions(id,school_id),
+ ADD CONSTRAINT fk_rc_user_tenant FOREIGN KEY(updated_by,school_id) REFERENCES users(id,school_id);
+ALTER TABLE student_enrollments
+ ADD CONSTRAINT fk_enrollment_student_tenant FOREIGN KEY(student_id,school_id) REFERENCES students(id,school_id),
+ ADD CONSTRAINT fk_enrollment_session_tenant FOREIGN KEY(session_id,school_id) REFERENCES academic_sessions(id,school_id),
+ ADD CONSTRAINT fk_enrollment_class_tenant FOREIGN KEY(class_id,school_id) REFERENCES classes(id,school_id);
+ALTER TABLE student_progression
+ ADD CONSTRAINT fk_progression_student_tenant FOREIGN KEY(student_id,school_id) REFERENCES students(id,school_id),
+ ADD CONSTRAINT fk_progression_from_session_tenant FOREIGN KEY(from_session_id,school_id) REFERENCES academic_sessions(id,school_id),
+ ADD CONSTRAINT fk_progression_to_session_tenant FOREIGN KEY(to_session_id,school_id) REFERENCES academic_sessions(id,school_id),
+ ADD CONSTRAINT fk_progression_from_class_tenant FOREIGN KEY(from_class_id,school_id) REFERENCES classes(id,school_id),
+ ADD CONSTRAINT fk_progression_to_class_tenant FOREIGN KEY(to_class_id,school_id) REFERENCES classes(id,school_id),
+ ADD CONSTRAINT fk_progression_user_tenant FOREIGN KEY(decided_by,school_id) REFERENCES users(id,school_id);
+ALTER TABLE fee_structures
+ ADD CONSTRAINT fk_fee_structure_class_tenant FOREIGN KEY(class_id,school_id) REFERENCES classes(id,school_id),
+ ADD CONSTRAINT fk_fee_structure_session_tenant FOREIGN KEY(session_id,school_id) REFERENCES academic_sessions(id,school_id),
+ ADD CONSTRAINT fk_fee_structure_category_tenant FOREIGN KEY(category_id,school_id) REFERENCES fee_categories(id,school_id),
+ ADD CONSTRAINT fk_fee_structure_user_tenant FOREIGN KEY(created_by,school_id) REFERENCES users(id,school_id);
+ALTER TABLE student_fee_charges
+ ADD CONSTRAINT fk_student_charge_student_tenant FOREIGN KEY(student_id,school_id) REFERENCES students(id,school_id),
+ ADD CONSTRAINT fk_student_charge_class_tenant FOREIGN KEY(class_id,school_id) REFERENCES classes(id,school_id),
+ ADD CONSTRAINT fk_student_charge_session_tenant FOREIGN KEY(session_id,school_id) REFERENCES academic_sessions(id,school_id),
+ ADD CONSTRAINT fk_student_charge_category_tenant FOREIGN KEY(category_id,school_id) REFERENCES fee_categories(id,school_id),
+ ADD CONSTRAINT fk_student_charge_user_tenant FOREIGN KEY(created_by,school_id) REFERENCES users(id,school_id);
+ALTER TABLE fee_payments
+ ADD CONSTRAINT fk_fee_payment_charge_tenant FOREIGN KEY(charge_id,school_id) REFERENCES student_fee_charges(id,school_id),
+ ADD CONSTRAINT fk_fee_payment_recorder_tenant FOREIGN KEY(recorded_by,school_id) REFERENCES users(id,school_id),
+ ADD CONSTRAINT fk_fee_payment_reverser_tenant FOREIGN KEY(reversed_by,school_id) REFERENCES users(id,school_id);
