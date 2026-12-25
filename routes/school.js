@@ -276,7 +276,7 @@ router.post('/result-pins',admin,async(req,res,next)=>{
  const b=req.body||{},studentId=id(b.studentId),sessionId=id(b.sessionId),term=clean(b.term).toLowerCase(),expiry=clean(b.expiresOn),maxUses=Number(b.maxUses||3);
  if(!studentId||!sessionId||!['first','second','third'].includes(term)||!/^\d{4}-\d{2}-\d{2}$/.test(expiry)||!Number.isInteger(maxUses)||maxUses<1||maxUses>3)return res.status(400).json({error:'Provide a student, session, term, valid expiry date and usage limit from 1 to 3.'});
  const expiresAt=new Date(expiry+'T23:59:59');
- if(Number.isNaN(expiresAt.getTime())||expiresAt<=new Date()||expiresAt>new Date(Date.now()+366*24*60*60*1000))return res.status(400).json({error:'Expiry date must be in the future and within 12 months.'});
+ if(Number.isNaN(expiresAt.getTime())||expiresAt.toISOString().slice(0,10)!==expiry||expiresAt<=new Date()||expiresAt>new Date(Date.now()+366*24*60*60*1000))return res.status(400).json({error:'Expiry date must be in the future and within 12 months.'});
  const conn=await db.getConnection();
  try{
   await conn.beginTransaction();
