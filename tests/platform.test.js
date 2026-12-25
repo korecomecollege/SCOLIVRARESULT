@@ -31,3 +31,27 @@ test('historical class-teacher comments use the class enrollment for the selecte
 
 test('progression candidate filtering uses the destination session, allowing students to progress from their prior enrollment',()=>{const r=read('routes/school.js'),d=read('public/dashboard.js');assert.match(r,/const sourceSessionId=id\(req\.query\.sessionId\),targetSessionId=id\(req\.query\.targetSessionId\)/);assert.match(r,/pg\.to_session_id=\?/);assert.match(r,/\[sourceSessionId,targetSessionId,req\.user\.schoolId\]/);assert.match(d,/progression\/candidates\?sessionId=.*targetSessionId=/);});
 test('graduated students retain access to historical reports and profile editing uses current placement',()=>{const r=read('routes/school.js');const report=r.slice(r.indexOf("router.get('/reports/:studentId'"),r.indexOf("router.get('/my-class'"));assert.doesNotMatch(report,/st\.status=\\'active\\'/);const edit=r.slice(r.indexOf("router.patch('/students/:id'"),r.indexOf("router.post('/students/import'"));assert.match(edit,/SELECT id,class_id FROM students WHERE id=\? AND school_id=\?/);});
+
+test('school finance is administrator-only, tenant-scoped and keeps a reversible payment ledger',()=>{
+ const s=read('routes/school.js'),schema=read('database/schema.sql'),d=read('public/dashboard.js');
+ assert.match(s,/router\.get\('\/finance\/summary',admin/);
+ assert.match(s,/router\.post\('\/finance\/fees',admin/);
+ assert.match(s,/router\.post\('\/finance\/charges\/generate',admin/);
+ assert.match(s,/router\.post\('\/finance\/payments',admin/);
+ assert.match(s,/router\.post\('\/finance\/payments\/:id\/reverse',admin/);
+ assert.match(s,/WHERE charge_id=\? AND school_id=\? AND status='recorded'/);
+ assert.match(s,/amountMinor>balance/);
+ assert.match(s,/FOR UPDATE/);
+ assert.match(s,/finance\.payment\.reversed/);
+ assert.match(s,/finance\.payment\.recorded/);
+ assert.match(schema,/CREATE TABLE fee_categories/);
+ assert.match(schema,/CREATE TABLE fee_structures/);
+ assert.match(schema,/CREATE TABLE student_fee_charges/);
+ assert.match(schema,/CREATE TABLE fee_payments/);
+ assert.match(schema,/UNIQUE KEY uq_school_receipt\(school_id,receipt_number\)/);
+ assert.match(schema,/status ENUM\('recorded','reversed'\)/);
+ assert.match(d,/function renderFinance\(\)/);
+ assert.match(d,/school\/finance\/charges\/generate/);
+ assert.match(d,/data-finance-reverse/);
+ assert.doesNotMatch(s,/DELETE FROM fee_payments/);
+});
