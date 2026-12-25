@@ -1,3 +1,7 @@
+-- IMPORTANT: This migration was partially executed against the existing scolivra_results database.
+-- DO NOT rerun this file from the beginning. Use
+-- database/migrations/20261225_recover_additive_multi_school_completion.sql
+-- to safely complete the missing composite indexes and student_progression table.
 -- SCOLIVRA additive completion migration for the existing dedicated scolivra_results database.
 -- Target: rebuild/multi-school-foundation
 -- Run ONCE, only after confirming the selected database is scolivra_results.
