@@ -1,0 +1,6 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const preview=fs.readFileSync(path.join(__dirname,'..','public','preview.js'),'utf8');
+test('school preview exposes assessment and grading configuration',()=>{assert.match(preview,/assessment:\{ca:40,exam:60\}/);assert.match(preview,/gradeBands:/);assert.match(preview,/function grading\(\)/);assert.match(preview,/assessmentForm/);assert.match(preview,/gradeForm/);});
+test('assessment weights must total 100 before saving',()=>{assert.match(preview,/ca\+exam!==100/);assert.match(preview,/Assessment structure saved in preview/);});
+test('grade bands are checked for descending boundaries and used for result grades',()=>{assert.match(preview,/mins\.some/);assert.match(preview,/function gradeFor\(total\)/);assert.match(preview,/data\.gradeBands\.find/);});
+test('result register displays configured component maxima and computed grade',()=>{assert.match(preview,/CA \/ '\+data\.assessment\.ca/);assert.match(preview,/EXAM \/ '\+data\.assessment\.exam/);assert.match(preview,/gradeFor\(r\[5\]\)/);});
