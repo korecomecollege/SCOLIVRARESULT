@@ -12,3 +12,6 @@ test('teacher result-entry tracker reports completed, draft and outstanding coun
 
 test('student report sheet includes published subject scores and academic comments',()=>{assert.match(preview,/function reportRecords\(student\)/);assert.match(preview,/function principalComment\(avg\)/);assert.match(preview,/function reports\(\)/);assert.match(preview,/CLASS TEACHER COMMENT/);assert.match(preview,/PRINCIPAL COMMENT/);});
 test('report centre filters teacher access and supports print or PDF output',()=>{assert.match(preview,/role==='teacher'\?new Set\(assignedPairs\(\)/);assert.match(preview,/reportSelectionForm/);assert.match(preview,/printReportBtn/);assert.match(preview,/window\.print\(\)/);});
+
+test('PIN access preview supports scoped issuance, usage limits, expiry and revocation',()=>{assert.match(preview,/function pinAccess\(\)/);assert.match(preview,/function issuePins\(v\)/);assert.match(preview,/maxUses/);assert.match(preview,/expires/);assert.match(preview,/data-pin-revoke/);assert.match(preview,/scope==='class'/);});
+test('PIN preview explicitly documents production hashing and server-side enforcement',()=>{assert.match(preview,/salted hashes/);assert.match(preview,/usage-counted atomically/);});
