@@ -6,6 +6,7 @@ const path=require('path');
 
 const app=express();
 app.disable('x-powered-by');
+app.set('trust proxy',1);
 app.use(helmet());
 app.use(cors({origin:process.env.APP_URL||'http://localhost:3000'}));
 app.use(express.static('public'));
