@@ -76,3 +76,8 @@ The school administrator preview includes a configurable assessment structure (c
 ## Teacher result-entry preview
 
 The teacher workspace now provides assignment-scoped class/subject result entry, CA and examination score validation against the configured maxima, automatic totals, per-student draft saving, a live class completeness tracker (complete scores, saved drafts, outstanding students and percentage progress) and final class submission. Submission is blocked until every student in the selected class has both valid scores. The school administrator preview includes a review queue to approve and publish submitted teacher records. All of this uses in-memory sample data only; records reset on refresh and do not write to a database. The production API and database remain deferred to the final integration stage.
+
+
+## Student report-sheet preview
+
+The administrator and teacher workspaces include a Report Sheets area. It selects a student, academic session and term; displays only published subject results; calculates the average and overall grade; and provides a class-teacher comment field plus an automatic principal comment based on the average. Teacher access is restricted to students in assigned classes. The print layout is formatted for A4 and the Print / Save as PDF action uses the browser print dialog. Sample comments and report selections are temporary in-memory preview data and reset on refresh. Production report aggregation, comment permissions, branding per school and PDF generation will be implemented and tested during final database integration.
