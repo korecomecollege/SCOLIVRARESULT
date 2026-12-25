@@ -100,3 +100,14 @@ This browser-local integration is strictly for interface testing. Local storage 
 ## School identity and branding preview
 
 The school administrator workspace includes a School Profile page for the school name, URL slug, official contact details, address, website, motto, principal identity/title, report footer, primary/accent colours and logo. Logo files are limited to PNG/JPG/WebP and 1 MB in the preview. Settings are stored in browser local storage under `scolivra.preview.schoolSettings` and reflected in the administrator report sheet and public parent result-check report on the same browser and origin. Reset restores demo defaults. This is a single-school browser preview, not tenant provisioning: a client-editable slug does not create a school URL or isolate tenants. Production must load each profile from the authenticated tenant, validate and store logos in managed object storage, and persist settings server-side. Database setup and integration remain deferred until the final pre-deployment stage.
+
+
+## School onboarding and tenant portal routing
+
+The public school registration form has two paths. Normal submissions call \`POST /api/platform/register\`, which creates a pending school and a pending school-administrator account using a bcrypt password hash. Demo registration (\`/?preview=1#register\`) stores only the school name, chosen slug and administrator contact in browser local storage; it never stores the submitted password or creates an account. Demo applications appear in the Platform Owner preview directory.
+
+The Platform Owner preview demonstrates the lifecycle: approve a pending application, activate a demonstration annual subscription, then open the school's \`/<slug>\` portal path. Demo approval and activation are local browser actions, not payment verification or real account provisioning.
+
+In the Express application, \`GET /:schoolSlug\` resolves a school portal only when the school is approved and its subscription is active and unexpired. \`GET /api/platform/public/schools/:slug\` returns only the public school name, slug and contact email for an active portal. The tenant shell is separate from the school workspace; sign-in still uses the authenticated account and school-scoped API middleware. Unknown, pending, suspended or expired school portals are not served.
+
+The preview tenant route uses local browser demo records. Database-backed tenant resolution and the public profile endpoint require the dedicated SCOLIVRA database at the final integration stage. This routing implementation does not connect to Korecome's database and does not provision a Vercel rewrite or custom domain by itself.
