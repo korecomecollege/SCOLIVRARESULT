@@ -81,3 +81,10 @@ The teacher workspace now provides assignment-scoped class/subject result entry,
 ## Student report-sheet preview
 
 The administrator and teacher workspaces include a Report Sheets area. It selects a student, academic session and term; displays only published subject results; calculates the average and overall grade; and provides a class-teacher comment field plus an automatic principal comment based on the average. Teacher access is restricted to students in assigned classes. The print layout is formatted for A4 and the Print / Save as PDF action uses the browser print dialog. Sample comments and report selections are temporary in-memory preview data and reset on refresh. Production report aggregation, comment permissions, branding per school and PDF generation will be implemented and tested during final database integration.
+
+
+## School result PIN management preview
+
+The school administrator preview includes a PIN Access area to issue a six-digit demonstration PIN for an individual student or every student in a selected class. Each record is bound to an academic session and term, has a configurable successful-use limit and expiry date, displays current use count and status, and can be revoked. Issuing a replacement for the same student and result period revokes the prior active preview PIN. All PIN records are in-memory demonstration data and reset on refresh; this is not a production authentication mechanism. The separate public result-check page still uses its own fixed sample credentials and is not yet connected to this register.
+
+Before production, PINs must be stored only as salted hashes, checked server-side with school/period scoping and rate limiting, and usage limits enforced atomically. Raw PINs must not be persisted in browser storage or exposed in a register. Database schema, migrations and integration remain deferred until the final pre-deployment stage.
