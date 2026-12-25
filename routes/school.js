@@ -69,11 +69,11 @@ router.post('/students/import',admin,async(req,res,next)=>{const rows=req.body?.
 
 
 router.get('/progression/candidates',admin,async(req,res,next)=>{try{
- const sourceSessionId=id(req.query.sessionId);
- if(!sourceSessionId)return res.status(400).json({error:'Select the academic session students are progressing from'});
- const [sessions]=await db.execute('SELECT id,name FROM academic_sessions WHERE id=? AND school_id=?',[sourceSessionId,req.user.schoolId]);
- if(!sessions.length)return res.status(404).json({error:'Source academic session not found'});
- const [students]=await db.execute("SELECT st.id,st.admission_number,st.first_name,st.last_name,st.other_names,COALESCE(en.class_id,st.class_id) AS class_id,cl.name AS class_name FROM students st LEFT JOIN student_enrollments en ON en.school_id=st.school_id AND en.student_id=st.id AND en.session_id=? LEFT JOIN classes cl ON cl.id=COALESCE(en.class_id,st.class_id) AND cl.school_id=st.school_id LEFT JOIN student_progression pg ON pg.school_id=st.school_id AND pg.student_id=st.id AND pg.to_session_id=? WHERE st.school_id=? AND st.status='active' AND st.class_id IS NOT NULL AND pg.id IS NULL ORDER BY cl.name,st.last_name,st.first_name LIMIT 500",[sourceSessionId,sourceSessionId,req.user.schoolId]);
+ const sourceSessionId=id(req.query.sessionId),targetSessionId=id(req.query.targetSessionId);
+ if(!sourceSessionId||!targetSessionId||sourceSessionId===targetSessionId)return res.status(400).json({error:'Select different source and destination academic sessions'});
+ const [sessions]=await db.execute('SELECT id,name FROM academic_sessions WHERE school_id=? AND id IN (?,?)',[req.user.schoolId,sourceSessionId,targetSessionId]);
+ if(sessions.length!==2)return res.status(404).json({error:'Both academic sessions must belong to this school'});const source=sessions.find(x=>Number(x.id)===sourceSessionId),target=sessions.find(x=>Number(x.id)===targetSessionId);if(Number(String(target.name).slice(0,4))<=Number(String(source.name).slice(0,4)))return res.status(400).json({error:'The destination session must be later than the source session'});
+ const [students]=await db.execute("SELECT st.id,st.admission_number,st.first_name,st.last_name,st.other_names,COALESCE(en.class_id,st.class_id) AS class_id,cl.name AS class_name FROM students st LEFT JOIN student_enrollments en ON en.school_id=st.school_id AND en.student_id=st.id AND en.session_id=? LEFT JOIN classes cl ON cl.id=COALESCE(en.class_id,st.class_id) AND cl.school_id=st.school_id LEFT JOIN student_progression pg ON pg.school_id=st.school_id AND pg.student_id=st.id AND pg.to_session_id=? WHERE st.school_id=? AND st.status='active' AND st.class_id IS NOT NULL AND pg.id IS NULL ORDER BY cl.name,st.last_name,st.first_name LIMIT 500",[sourceSessionId,targetSessionId,req.user.schoolId]);
  res.json({session:sessions[0],students});
 }catch(e){next(e);}});
 router.get('/progression/history/:studentId',admin,async(req,res,next)=>{try{
