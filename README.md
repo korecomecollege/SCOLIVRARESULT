@@ -137,3 +137,19 @@ The dedicated schema now defines school-specific CA/examination maxima, grading 
 School administrators can load eligible active students from a source academic session and apply individual decisions into a later destination session. Decisions are promoted, repeated, or graduated. Promotion requires a different class in the same school; repetition retains the student's class; graduation marks the student as graduated and preserves their last class placement. Bulk execution accepts up to 500 selected students and runs in one database transaction, so a failed decision rolls back the batch. Students already processed for the destination session are excluded from the candidate list.
 
 The `student_enrollments` table records each student's class placement and enrollment status by academic session. The `student_progression` table retains the source and destination sessions/classes, decision, optional note, administrator and timestamp. Historical report sheets resolve the student's class from the enrollment for the selected session rather than their current class. Results are never deleted or rewritten during progression. A student's progression history and session enrollment history are available from the student register. These schema changes have not been executed; database setup remains reserved for the final integration stage.
+
+
+## School finance module (implementation in progress)
+
+The school administrator workspace includes a finance area for:
+- School-defined fee categories and class/session/term fee schedules.
+- Generating student charges from a class fee schedule without duplicating existing charges.
+- Tracking each student's amount charged, payments received and outstanding balance.
+- Recording staff-entered payments with payment date, channel, optional transfer reference and a unique receipt number.
+- Partial payments, with server-side balance checks under a database transaction.
+- Payment history and audited reversals. A recorded payment is never deleted; reversal changes its status and recalculates the outstanding balance.
+- Finance records and queries scoped to the authenticated school. Teachers do not have access to finance routes.
+
+All amounts are stored as integer kobo (NGN minor units). The current payment channels are cash, bank transfer, POS and cheque. A gateway channel is reserved in the data model, but no Nigerian payment gateway, checkout, webhook or automatic bank-transfer verification is connected. Staff must verify transfers independently before recording them. Gateway integration will be a separate implementation and security review.
+
+The finance schema is appended to database/schema.sql and has **not** been executed. No database has been created or connected. Finance workflows still require database integration tests, browser acceptance testing, receipt-print layout, and independent security review before live school financial records are accepted.
