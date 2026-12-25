@@ -111,3 +111,9 @@ The Platform Owner preview demonstrates the lifecycle: approve a pending applica
 In the Express application, \`GET /:schoolSlug\` resolves a school portal only when the school is approved and its subscription is active and unexpired. \`GET /api/platform/public/schools/:slug\` returns only the public school name, slug and contact email for an active portal. The tenant shell is separate from the school workspace; sign-in still uses the authenticated account and school-scoped API middleware. Unknown, pending, suspended or expired school portals are not served.
 
 The preview tenant route uses local browser demo records. Database-backed tenant resolution and the public profile endpoint require the dedicated SCOLIVRA database at the final integration stage. This routing implementation does not connect to Korecome's database and does not provision a Vercel rewrite or custom domain by itself.
+
+## School-isolated operational preview
+
+The School Administrator and Teacher preview now includes a school workspace selector. Only schools marked approved with an active demo subscription are selectable. Each selected school receives a separate browser-local workspace for its academic structure, students, teachers, assignments, result records, grading settings, report comments, PIN records and school profile. New demo workspaces receive their own sample admission-number prefix and do not inherit Korecome's seeded PIN.
+
+This is a front-end demonstration boundary only. Browser local storage is editable and is not an authentication or security boundary; the sample data is not stored on a server and does not establish production tenant isolation. The production API must continue to derive the school identity from the authenticated account and scope every database query by that verified school. Do not use this preview for real student records or real result PINs.
