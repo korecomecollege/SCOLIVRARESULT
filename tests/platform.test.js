@@ -36,34 +36,12 @@ test('historical class-teacher comments use the class enrollment for the selecte
 test('progression candidate filtering uses the destination session, allowing students to progress from their prior enrollment',()=>{const r=read('routes/school.js'),d=read('public/dashboard.js');assert.match(r,/const sourceSessionId=id\(req\.query\.sessionId\),targetSessionId=id\(req\.query\.targetSessionId\)/);assert.match(r,/pg\.to_session_id=\?/);assert.match(r,/\[sourceSessionId,targetSessionId,req\.user\.schoolId\]/);assert.match(d,/progression\/candidates\?sessionId=.*targetSessionId=/);});
 test('graduated students retain access to historical reports and profile editing uses current placement',()=>{const r=read('routes/school.js');const report=r.slice(r.indexOf("router.get('/reports/:studentId'"),r.indexOf("router.get('/my-class'"));assert.doesNotMatch(report,/st\.status=\\'active\\'/);const edit=r.slice(r.indexOf("router.patch('/students/:id'"),r.indexOf("router.post('/students/import'"));assert.match(edit,/SELECT id,class_id FROM students WHERE id=\? AND school_id=\?/);});
 
-test('school finance is administrator-only, tenant-scoped and keeps a reversible payment ledger',()=>{
- const s=read('routes/school.js'),schema=read('database/schema.sql'),d=read('public/dashboard.js');
- assert.match(s,/router\.get\('\/finance\/summary',admin/);
- assert.match(s,/router\.post\('\/finance\/fees',admin/);
- assert.match(s,/router\.post\('\/finance\/charges\/generate',admin/);
- assert.match(s,/router\.post\('\/finance\/payments',admin/);
- assert.match(s,/router\.post\('\/finance\/payments\/:id\/reverse',admin/);
- assert.match(s,/WHERE charge_id=\? AND school_id=\? AND status='recorded'/);
- assert.match(s,/amountMinor>balance/);
- assert.match(s,/FOR UPDATE/);
- assert.match(s,/finance\.payment\.reversed/);
- assert.match(s,/finance\.payment\.recorded/);
- assert.match(schema,/CREATE TABLE fee_categories/);
- assert.match(schema,/CREATE TABLE fee_structures/);
- assert.match(schema,/CREATE TABLE student_fee_charges/);
- assert.match(schema,/CREATE TABLE fee_payments/);
- assert.match(schema,/UNIQUE KEY uq_school_receipt\(school_id,receipt_number\)/);
- assert.match(schema,/status ENUM\('recorded','reversed'\)/);
- assert.match(d,/function renderFinance\(\)/);
- assert.match(d,/school\/finance\/charges\/generate/);
- assert.match(d,/data-finance-reverse/);
- assert.doesNotMatch(s,/DELETE FROM fee_payments/);
-});
-
 test('progression history resolves the decision actor within the same school tenant',()=>{const r=read('routes/school.js');assert.match(r,/LEFT JOIN users u ON u\.id=p\.decided_by AND u\.school_id=p\.school_id WHERE p\.school_id=\?/);});
 
-test('database enforces tenant integrity with composite foreign keys across school-owned records',()=>{const s=read('database/schema.sql');for(const key of ['uq_users_id_school','uq_sessions_id_school','uq_classes_id_school','uq_subjects_id_school','uq_students_id_school','uq_fee_categories_id_school','uq_student_charges_id_school'])assert.match(s,new RegExp('UNIQUE KEY '+key+'\\(id,school_id\\)'));for(const fk of ['fk_students_class_tenant','fk_assign_teacher_tenant','fk_assign_class_tenant','fk_assign_subject_tenant','fk_result_pin_student_tenant','fk_result_pin_session_tenant','fk_result_pin_creator_tenant','fk_results_student_tenant','fk_results_subject_tenant','fk_results_session_tenant','fk_results_submitter_tenant','fk_results_approver_tenant','fk_css_class_tenant','fk_css_subject_tenant','fk_ct_class_tenant','fk_ct_teacher_tenant','fk_rc_student_tenant','fk_rc_session_tenant','fk_rc_user_tenant','fk_enrollment_student_tenant','fk_enrollment_session_tenant','fk_enrollment_class_tenant','fk_progression_student_tenant','fk_progression_from_session_tenant','fk_progression_to_session_tenant','fk_progression_from_class_tenant','fk_progression_to_class_tenant','fk_progression_user_tenant','fk_fee_structure_class_tenant','fk_fee_structure_session_tenant','fk_fee_structure_category_tenant','fk_fee_structure_user_tenant','fk_student_charge_student_tenant','fk_student_charge_class_tenant','fk_student_charge_session_tenant','fk_student_charge_category_tenant','fk_student_charge_user_tenant','fk_fee_payment_charge_tenant','fk_fee_payment_recorder_tenant','fk_fee_payment_reverser_tenant'])assert.ok(s.includes('CONSTRAINT '+fk+' FOREIGN KEY('),fk);});
+test('database enforces tenant integrity with composite foreign keys across school-owned academic records',()=>{const s=read('database/schema.sql');for(const key of ['uq_users_id_school','uq_sessions_id_school','uq_classes_id_school','uq_subjects_id_school','uq_students_id_school'])assert.match(s,new RegExp('UNIQUE KEY '+key+'\\(id,school_id\\)'));for(const fk of ['fk_students_class_tenant','fk_assign_teacher_tenant','fk_assign_class_tenant','fk_assign_subject_tenant','fk_result_pin_student_tenant','fk_result_pin_session_tenant','fk_result_pin_creator_tenant','fk_results_student_tenant','fk_results_subject_tenant','fk_results_session_tenant','fk_results_submitter_tenant','fk_results_approver_tenant','fk_css_class_tenant','fk_css_subject_tenant','fk_ct_class_tenant','fk_ct_teacher_tenant','fk_rc_student_tenant','fk_rc_session_tenant','fk_rc_user_tenant','fk_enrollment_student_tenant','fk_enrollment_session_tenant','fk_enrollment_class_tenant','fk_progression_student_tenant','fk_progression_from_session_tenant','fk_progression_to_session_tenant','fk_progression_from_class_tenant','fk_progression_to_class_tenant','fk_progression_user_tenant'])assert.ok(s.includes('CONSTRAINT '+fk+' FOREIGN KEY('),fk);assert.doesNotMatch(s,/fee_categories|fee_structures|student_fee_charges|fee_payments/);});
 
 test('school approval atomically activates its pending administrator account',()=>{const p=read('routes/platform.js');const route=p.slice(p.indexOf("router.patch('/owner/schools/:id/approve'"),p.indexOf("router.patch('/owner/schools/:id/reject'"));assert.match(route,/beginTransaction/);assert.match(route,/SELECT id,status FROM schools WHERE id=\? FOR UPDATE/);assert.match(route,/Only pending school applications can be approved/);assert.match(route,/No pending school administrator account exists/);assert.match(route,/UPDATE schools SET status='approved'/);assert.match(route,/UPDATE users SET status='active'/);assert.match(route,/await conn.commit\(\)/);assert.match(route,/finally\{conn\.release\(\);?\}/);});
 
 test('teacher result updates use a conditional draft-only write to prevent submission races',()=>{const s=read('routes/school.js');const route=s.slice(s.indexOf("router.post('/results'"),s.indexOf("router.patch('/results/:id/approve'"));assert.match(route,/status='draft'\",\[ca,exam,total,status,req\.user\.userId,existing\[0\]\.id,req\.user\.schoolId\]/);assert.match(route,/if\(!updated\.affectedRows\)return res\.status\(409\)/);});
+
+test('school fee-management functionality is excluded from the results-only product',()=>{const routes=read('routes/school.js'),dashboard=read('public/dashboard.js'),schema=read('database/schema.sql');assert.doesNotMatch(routes,/\/finance\//);assert.doesNotMatch(dashboard,/finance|feeCategory|feeSchedule|generateCharges|data-finance-/i);assert.doesNotMatch(schema,/fee_categories|fee_structures|student_fee_charges|fee_payments/i);});
