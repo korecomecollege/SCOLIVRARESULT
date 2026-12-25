@@ -35,7 +35,7 @@ router.post('/teachers/:id/reset-password',admin,async(req,res,next)=>{try{
  if(!rows.length)return res.status(404).json({error:'Teacher account not found'});
  const temporaryPassword=require('crypto').randomBytes(12).toString('base64url');
  const hash=await bcrypt.hash(temporaryPassword,12);
- await db.execute('UPDATE users SET password_hash=?,token_version=token_version+1,status=\'active\' WHERE id=? AND school_id=?',[hash,teacherId,req.user.schoolId]);
+ await db.execute('UPDATE users SET password_hash=?,token_version=token_version+1 WHERE id=? AND school_id=?',[hash,teacherId,req.user.schoolId]);
  await audit(req,'teacher.password.reset','user',teacherId);
  res.json({message:'Password reset. Share this temporary password securely; it will not be shown again.',temporaryPassword});
 }catch(e){next(e);}});
