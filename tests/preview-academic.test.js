@@ -9,3 +9,6 @@ test('teacher result entry is assignment-scoped and calculates class completenes
 test('administrator can review, approve and publish teacher-submitted preview records',()=>{assert.match(preview,/function entryReviewRows\(\)/);assert.match(preview,/data-entry-approve/);assert.match(preview,/data-entry-publish/);});
 
 test('teacher result-entry tracker reports completed, draft and outstanding counts with progress',()=>{assert.match(preview,/completeCount/);assert.match(preview,/draftCount/);assert.match(preview,/outstandingCount/);assert.match(preview,/progress\+\'% complete/);});
+
+test('student report sheet includes published subject scores and academic comments',()=>{assert.match(preview,/function reportRecords\(student\)/);assert.match(preview,/function principalComment\(avg\)/);assert.match(preview,/function reports\(\)/);assert.match(preview,/CLASS TEACHER COMMENT/);assert.match(preview,/PRINCIPAL COMMENT/);});
+test('report centre filters teacher access and supports print or PDF output',()=>{assert.match(preview,/role==='teacher'\?new Set\(assignedPairs\(\)/);assert.match(preview,/reportSelectionForm/);assert.match(preview,/printReportBtn/);assert.match(preview,/window\.print\(\)/);});
