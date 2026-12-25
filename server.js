@@ -2,6 +2,7 @@ require('dotenv').config();
 const express=require('express');
 const helmet=require('helmet');
 const cors=require('cors');
+const path=require('path');
 
 const app=express();
 app.disable('x-powered-by');
@@ -24,5 +25,17 @@ if(process.env.PREVIEW_ONLY!=='true'){
   app.get('/api/health',(_req,res)=>res.json({ok:true,service:'SCOLIVRA preview',database:'not connected'}));
 }
 
+app.get('/:schoolSlug',async(req,res,next)=>{
+ const slug=String(req.params.schoolSlug||'').toLowerCase();
+ const reserved=new Set(['api','register','login.html','dashboard.html','preview.html','result-check.html','tenant.html','favicon.ico','robots.txt','sitemap.xml']);
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||reserved.has(slug))return res.status(404).send('Page not found');
+ if(process.env.PREVIEW_ONLY==='true')return res.sendFile(path.join(__dirname,'public','tenant.html'));
+ try{
+  const db=require('./config/db');
+  const [rows]=await db.execute("SELECT id FROM schools WHERE slug=? AND status='approved' AND subscription_status='active' AND subscription_ends_at>NOW() LIMIT 1",[slug]);
+  if(!rows.length)return res.status(404).send('This school portal is unavailable. The school may still be awaiting approval or subscription activation.');
+  return res.sendFile(path.join(__dirname,'public','tenant.html'));
+ }catch(error){next(error);}
+});
 const port=Number(process.env.PORT||3000);
 app.listen(port,'0.0.0.0',()=>console.log('SCOLIVRA '+(process.env.PREVIEW_ONLY==='true'?'preview':'API')+' listening on '+port));
