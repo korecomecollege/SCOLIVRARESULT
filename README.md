@@ -61,3 +61,8 @@ Authentication reloads account, school approval and subscription state from the 
 This repository is under active development and is **not yet production-ready**. The baseline tests are not a substitute for integration tests against a disposable database, independent security review, migration strategy, backups, monitoring, payment verification and end-to-end acceptance testing. Do not accept real school data or payments until these are complete.
 
 SCOLIVRA must use its own database, secrets and deployment environment. Never run this schema or migrations against the live Korecome database.
+
+
+## Parent result-check preview
+
+Open `/result-check.html` to inspect the planned parent/student result-access journey. The interactive sample accepts Oakfield College, admission number `OFC/26/014`, and demo PIN `123456`. It renders a clearly watermarked sample report with subject scores, average, grades and comments, and supports browser print / Save as PDF. This is static demonstration data only: it does not authenticate a PIN, query student records, or expose real results. The production parent result-verification API, PIN issuance and usage controls, and school-specific report templates remain to be implemented before database integration.
