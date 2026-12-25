@@ -67,6 +67,59 @@ router.post('/students/import',admin,async(req,res,next)=>{const rows=req.body?.
  await conn.commit();await audit(req,'students.bulk_imported','student',null,{created,skipped:skipped.length});res.status(201).json({message:'Student import completed',created,skipped});
  }catch(e){await conn.rollback();next(e);}finally{conn.release();}});
 
+
+router.get('/progression/candidates',admin,async(req,res,next)=>{try{
+ const sourceSessionId=id(req.query.sessionId);
+ if(!sourceSessionId)return res.status(400).json({error:'Select the academic session students are progressing from'});
+ const [sessions]=await db.execute('SELECT id,name FROM academic_sessions WHERE id=? AND school_id=?',[sourceSessionId,req.user.schoolId]);
+ if(!sessions.length)return res.status(404).json({error:'Source academic session not found'});
+ const [students]=await db.execute("SELECT st.id,st.admission_number,st.first_name,st.last_name,st.other_names,COALESCE(en.class_id,st.class_id) AS class_id,cl.name AS class_name FROM students st LEFT JOIN student_enrollments en ON en.school_id=st.school_id AND en.student_id=st.id AND en.session_id=? LEFT JOIN classes cl ON cl.id=COALESCE(en.class_id,st.class_id) AND cl.school_id=st.school_id LEFT JOIN student_progression pg ON pg.school_id=st.school_id AND pg.student_id=st.id AND pg.to_session_id=? WHERE st.school_id=? AND st.status='active' AND st.class_id IS NOT NULL AND pg.id IS NULL ORDER BY cl.name,st.last_name,st.first_name LIMIT 1000",[sourceSessionId,sourceSessionId,req.user.schoolId]);
+ res.json({session:sessions[0],students});
+}catch(e){next(e);}});
+router.get('/progression/history/:studentId',admin,async(req,res,next)=>{try{
+ const studentId=id(req.params.studentId);
+ if(!studentId)return res.status(400).json({error:'Valid student id is required'});
+ const [students]=await db.execute('SELECT id,admission_number,first_name,last_name,other_names,status FROM students WHERE id=? AND school_id=?',[studentId,req.user.schoolId]);
+ if(!students.length)return res.status(404).json({error:'Student not found'});
+ const [history]=await db.execute('SELECT p.id,p.decision,p.note,p.created_at,fs.name AS from_session,ts.name AS to_session,fc.name AS from_class,tc.name AS to_class,u.full_name AS decided_by FROM student_progression p JOIN academic_sessions fs ON fs.id=p.from_session_id AND fs.school_id=p.school_id JOIN academic_sessions ts ON ts.id=p.to_session_id AND ts.school_id=p.school_id JOIN classes fc ON fc.id=p.from_class_id AND fc.school_id=p.school_id LEFT JOIN classes tc ON tc.id=p.to_class_id AND tc.school_id=p.school_id LEFT JOIN users u ON u.id=p.decided_by WHERE p.school_id=? AND p.student_id=? ORDER BY ts.name',[req.user.schoolId,studentId]);
+ const [enrollments]=await db.execute('SELECT en.id,en.enrollment_status,ss.name AS session_name,cl.name AS class_name FROM student_enrollments en JOIN academic_sessions ss ON ss.id=en.session_id AND ss.school_id=en.school_id JOIN classes cl ON cl.id=en.class_id AND cl.school_id=en.school_id WHERE en.school_id=? AND en.student_id=? ORDER BY ss.name',[req.user.schoolId,studentId]);
+ res.json({student:students[0],history,enrollments});
+}catch(e){next(e);}});
+router.post('/progression/execute',admin,async(req,res,next)=>{const sourceSessionId=id(req.body?.sourceSessionId),targetSessionId=id(req.body?.targetSessionId),decisions=req.body?.decisions;if(!sourceSessionId||!targetSessionId||sourceSessionId===targetSessionId||!Array.isArray(decisions)||decisions.length<1||decisions.length>500)return res.status(400).json({error:'Select two different sessions and provide 1 to 500 student decisions'});const ids=decisions.map(x=>id(x?.studentId));if(ids.some(x=>!x)||new Set(ids).size!==ids.length)return res.status(400).json({error:'Each student must appear once with a valid id'});const conn=await db.getConnection();const counts={promoted:0,repeated:0,graduated:0};try{
+ await conn.beginTransaction();
+ const [sessionRows]=await conn.execute('SELECT id,name FROM academic_sessions WHERE school_id=? AND id IN (?,?) FOR UPDATE',[req.user.schoolId,sourceSessionId,targetSessionId]);
+ if(sessionRows.length!==2)throw Object.assign(new Error('Both academic sessions must belong to this school'),{statusCode:400});
+ const source=sessionRows.find(x=>Number(x.id)===sourceSessionId),target=sessionRows.find(x=>Number(x.id)===targetSessionId);
+ const sourceYear=Number(String(source.name).slice(0,4)),targetYear=Number(String(target.name).slice(0,4));
+ if(!Number.isInteger(sourceYear)||!Number.isInteger(targetYear)||targetYear<=sourceYear)throw Object.assign(new Error('The destination session must be later than the source session'),{statusCode:400});
+ for(const decision of decisions){
+  const studentId=id(decision.studentId),kind=clean(decision.decision),targetClassId=decision.targetClassId==null||decision.targetClassId===''?null:id(decision.targetClassId),note=clean(decision.note);
+  if(!['promoted','repeated','graduated'].includes(kind)||note.length>500)throw Object.assign(new Error('Each decision must be promoted, repeated or graduated, with a note under 500 characters'),{statusCode:400});
+  const [students]=await conn.execute("SELECT id,class_id,status FROM students WHERE id=? AND school_id=? FOR UPDATE",[studentId,req.user.schoolId]);
+  if(!students.length||students[0].status!=='active'||!students[0].class_id)throw Object.assign(new Error('A selected student is missing, inactive, graduated or has no current class'),{statusCode:400});
+  const [priorEnrollment]=await conn.execute('SELECT class_id FROM student_enrollments WHERE school_id=? AND student_id=? AND session_id=? FOR UPDATE',[req.user.schoolId,studentId,sourceSessionId]);
+  const fromClassId=Number(priorEnrollment[0]?.class_id||students[0].class_id);
+  if(fromClassId!==Number(students[0].class_id))throw Object.assign(new Error('The source-session class does not match the student current placement; resolve the enrollment history before proceeding'),{statusCode:409});
+  let toClassId=fromClassId;
+  if(kind==='promoted'){
+   if(!targetClassId||targetClassId===fromClassId)throw Object.assign(new Error('Promotion requires a different destination class'),{statusCode:400});
+   const [targetClasses]=await conn.execute('SELECT id FROM classes WHERE id=? AND school_id=?',[targetClassId,req.user.schoolId]);
+   if(!targetClasses.length)throw Object.assign(new Error('Destination class does not belong to this school'),{statusCode:400});
+   toClassId=targetClassId;
+  }else if(kind==='repeated'){
+   if(targetClassId&&targetClassId!==fromClassId)throw Object.assign(new Error('A repeat decision must retain the same class'),{statusCode:400});
+  }else if(targetClassId)throw Object.assign(new Error('Graduated students do not receive a destination class'),{statusCode:400});
+  await conn.execute("INSERT IGNORE INTO student_enrollments (school_id,student_id,session_id,class_id,enrollment_status) VALUES (?,?,?,?,'enrolled')",[req.user.schoolId,studentId,sourceSessionId,fromClassId]);
+  await conn.execute('INSERT INTO student_enrollments (school_id,student_id,session_id,class_id,enrollment_status) VALUES (?,?,?,?,?)',[req.user.schoolId,studentId,targetSessionId,toClassId,kind]);
+  await conn.execute('INSERT INTO student_progression (school_id,student_id,from_session_id,to_session_id,from_class_id,to_class_id,decision,note,decided_by) VALUES (?,?,?,?,?,?,?,?,?)',[req.user.schoolId,studentId,sourceSessionId,targetSessionId,fromClassId,kind==='graduated'?null:toClassId,kind,note||null,req.user.userId]);
+  if(kind==='graduated')await conn.execute("UPDATE students SET status='graduated' WHERE id=? AND school_id=?",[studentId,req.user.schoolId]);
+  else await conn.execute('UPDATE students SET class_id=?,status=\'active\' WHERE id=? AND school_id=?',[toClassId,studentId,req.user.schoolId]);
+  counts[kind]++;
+ }
+ await conn.commit();
+ await audit(req,'students.progression.executed','student_progression',null,{sourceSessionId,targetSessionId,counts});
+ res.json({message:'Student progression completed. Historical enrollment and decision records were retained.',counts});
+}catch(e){await conn.rollback();if(e.code==='ER_DUP_ENTRY')return res.status(409).json({error:'At least one selected student already has an enrollment or progression decision for the destination session'});if(e.statusCode)return res.status(e.statusCode).json({error:e.message});next(e);}finally{conn.release();}});
 router.get('/configuration',admin,async(req,res,next)=>{try{
  const [[assessmentRows],[grades],[subjectRules],[classTeachers],[reportRows]]=await Promise.all([
  db.execute('SELECT ca_max,exam_max FROM assessment_settings WHERE school_id=?',[req.user.schoolId]),
