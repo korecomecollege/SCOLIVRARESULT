@@ -126,7 +126,7 @@ router.get('/results',async(req,res,next)=>{try{
 }catch(e){next(e);}});
 router.post('/results',requireRole('teacher'),async(req,res,next)=>{try{
  const b=req.body||{},studentId=id(b.studentId),subjectId=id(b.subjectId),sessionId=id(b.sessionId),term=clean(b.term).toLowerCase(),ca=score(b.caScore),exam=score(b.examScore),submit=b.submit===true;const [settingRows]=await db.execute('SELECT ca_max,exam_max FROM assessment_settings WHERE school_id=?',[req.user.schoolId]);const caMax=Number(settingRows[0]?.ca_max??40),examMax=Number(settingRows[0]?.exam_max??60);
- if(!studentId||!subjectId||!sessionId||!['first','second','third'].includes(term)||Number.isNaN(ca)||Number.isNaN(exam)||(ca!==null&&ca>caMax)||(exam!==null&&exam>examMax))return res.status(400).json({error:'Provide valid student, subject, session, term and scores within the school's assessment limits'});
+ if(!studentId||!subjectId||!sessionId||!['first','second','third'].includes(term)||Number.isNaN(ca)||Number.isNaN(exam)||(ca!==null&&ca>caMax)||(exam!==null&&exam>examMax))return res.status(400).json({error:'Provide valid student, subject, session, term and scores within the configured assessment limits'});
  if(submit&&(ca===null||exam===null))return res.status(400).json({error:'Both CA and exam scores are required before submission'});
  if(ca!==null&&exam!==null&&ca>caMax||exam>examMax||ca+exam>100)return res.status(400).json({error:'Combined CA and exam score cannot exceed 100'});
  if(!await assigned(req,studentId,subjectId))return res.status(403).json({error:'You are not assigned to this student’s class and subject'});
