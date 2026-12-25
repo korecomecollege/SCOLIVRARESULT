@@ -7,3 +7,5 @@ test('result register displays configured component maxima and computed grade',(
 
 test('teacher result entry is assignment-scoped and calculates class completeness before submission',()=>{assert.match(preview,/function assignedPairs\(\)/);assert.match(preview,/function teacherEntry\(\)/);assert.match(preview,/function saveTeacherEntries\(submit\)/);assert.match(preview,/Submission blocked:/);assert.match(preview,/saveEntryDrafts/);assert.match(preview,/submitEntryResults/);});
 test('administrator can review, approve and publish teacher-submitted preview records',()=>{assert.match(preview,/function entryReviewRows\(\)/);assert.match(preview,/data-entry-approve/);assert.match(preview,/data-entry-publish/);});
+
+test('teacher result-entry tracker reports completed, draft and outstanding counts with progress',()=>{assert.match(preview,/completeCount/);assert.match(preview,/draftCount/);assert.match(preview,/outstandingCount/);assert.match(preview,/progress\+\'% complete/);});
