@@ -19,7 +19,7 @@ router.get('/class-teacher/students',requireRole('teacher'),async(req,res,next)=
   const [assignment]=await db.execute('SELECT id FROM class_teachers WHERE school_id=? AND class_id=? AND teacher_id=?',[req.user.schoolId,classId,req.user.userId]);
   if(!assignment.length)return res.status(403).json({error:'You are not assigned as class teacher for this class'});
   const [students]=await db.execute(
-   'SELECT st.id,st.admission_number,st.first_name,st.last_name,st.other_names,rc.class_teacher_comment FROM students st LEFT JOIN student_enrollments en ON en.school_id=st.school_id AND en.student_id=st.id AND en.session_id=? LEFT JOIN result_comments rc ON rc.school_id=st.school_id AND rc.student_id=st.id AND rc.session_id=? AND rc.term=? WHERE st.school_id=? AND st.status=\'active\' AND COALESCE(en.class_id,st.class_id)=? ORDER BY st.last_name,st.first_name',
+   "SELECT st.id,st.admission_number,st.first_name,st.last_name,st.other_names,rc.class_teacher_comment FROM students st LEFT JOIN student_enrollments en ON en.school_id=st.school_id AND en.student_id=st.id AND en.session_id=? LEFT JOIN result_comments rc ON rc.school_id=st.school_id AND rc.student_id=st.id AND rc.session_id=? AND rc.term=? WHERE st.school_id=? AND st.status='active' AND COALESCE(en.class_id,st.class_id)=? ORDER BY st.last_name,st.first_name",
    [sessionId,sessionId,term,req.user.schoolId,classId]
   );
   res.json({students});
@@ -29,7 +29,7 @@ router.put('/class-teacher/comments/:studentId',requireRole('teacher'),async(req
  try{
   const studentId=id(req.params.studentId),classId=id(req.body?.classId),sessionId=id(req.body?.sessionId),term=clean(req.body?.term).toLowerCase(),comment=clean(req.body?.comment);
   if(!studentId||!classId||!sessionId||!['first','second','third'].includes(term)||comment.length>500)return res.status(400).json({error:'Provide a student, assigned class, session, valid term and comment up to 500 characters'});
-  const [students]=await db.execute('SELECT COALESCE(en.class_id,st.class_id) AS class_id FROM students st LEFT JOIN student_enrollments en ON en.school_id=st.school_id AND en.student_id=st.id AND en.session_id=? WHERE st.id=? AND st.school_id=? AND st.status=\'active\' LIMIT 1',[sessionId,studentId,req.user.schoolId]);
+  const [students]=await db.execute("SELECT COALESCE(en.class_id,st.class_id) AS class_id FROM students st LEFT JOIN student_enrollments en ON en.school_id=st.school_id AND en.student_id=st.id AND en.session_id=? WHERE st.id=? AND st.school_id=? AND st.status='active' LIMIT 1",[sessionId,studentId,req.user.schoolId]);
   if(!students.length||String(students[0].class_id)!==String(classId))return res.status(404).json({error:'Student is not in this class for the selected session'});
   const [assignment]=await db.execute('SELECT id FROM class_teachers WHERE school_id=? AND class_id=? AND teacher_id=?',[req.user.schoolId,classId,req.user.userId]);
   if(!assignment.length)return res.status(403).json({error:'You are not assigned as class teacher for this class'});
