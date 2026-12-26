@@ -2,7 +2,10 @@
 
 **Simplifying Academic Excellence** — a multi-school, results-first academic management platform.
 
-## Interactive preview\n\nThe public landing page links to `/preview.html`, which provides sample Platform Owner, School Administrator and Teacher workspaces. It is a demonstration only and is not an authenticated or production environment.\n\n## Implemented foundation
+## Public website
+The live public website supports real school applications. Sample data and demo registration are not part of the public user journey.
+
+## Implemented foundation
 
 - Independent Node.js/Express application with a dedicated MySQL-compatible database.
 - School registration with unique tenant slug and platform-owner approval.
@@ -14,7 +17,7 @@
 - Dashboard entry point at `/dashboard.html`, with role-aware platform-owner, school-admin and teacher views.
 - School- and platform-level audit history for sensitive administrative and academic mutations.\n- Node's built-in test runner and baseline static security/tenant-isolation checks.
 
-## Database-free preview (do this first)\n\nThe interface can be inspected before creating a database. From the repository folder, run:\n\n```powershell\nnpm install\n$env:PREVIEW_ONLY=\"true\"\nnpm start\n```\n\nOpen `http://localhost:3000/` for the public landing page and `http://localhost:3000/preview.html` for the interactive sample workspaces. Switch between Platform Owner, School Administrator and Teacher using the workspace selector. Student additions and CSV imports are temporary browser-preview actions; refresh resets them. No database is required or contacted in this mode.\n\n## Database setup (after preview approval)\n\nOnly after the interface and workflows have been reviewed, create a **new, dedicated** MySQL-compatible database for SCOLIVRA. Never reuse Korecome's production database or credentials. Then copy `.env.example` to `.env`, configure the database connection and a random `JWT_SECRET` of at least 32 characters, run `npm install`, apply `database/schema.sql` to the dedicated SCOLIVRA database, create the first platform-owner account with `npm run create-platform-owner` using secure environment variables, and start with `npm run dev`. Check `/api/health` and run baseline checks with `npm test`.
+## Database connection and deployment\n\nOnly after the interface and workflows have been reviewed, create a **new, dedicated** MySQL-compatible database for SCOLIVRA. Never reuse Korecome's production database or credentials. Then copy `.env.example` to `.env`, configure the database connection and a random `JWT_SECRET` of at least 32 characters, run `npm install`, apply `database/schema.sql` to the dedicated SCOLIVRA database, create the first platform-owner account with `npm run create-platform-owner` using secure environment variables, and start with `npm run dev`. Check `/api/health` and run baseline checks with `npm test`.
 
 ## Platform-owner API
 
