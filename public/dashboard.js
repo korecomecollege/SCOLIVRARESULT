@@ -39,7 +39,7 @@ async function loadOwner(){
   {name:'billingCycle',label:'Billing cycle',required:true,options:[{value:'termly',label:'Termly (4 months)'},{value:'annually',label:'Annually (12 months)'}]},
   {name:'amountMinor',label:'Amount in kobo',type:'number',min:'1',required:true,placeholder:'5000000'},
   {name:'paymentDate',label:'Payment date',type:'date',required:true},
-  {name:'paymentReference',label:'Bank transfer reference',required:true,placeholder:'Verified transfer reference'}
+  {name:'paymentReference',label:'Verified bank transfer reference',required:true,placeholder:'Verified transfer reference'}
  ],'activate','Activate subscription')+
  '<p class="muted">Activate only after independently confirming the transfer in the school bank account.</p>'+
  '<div class="tile"><h3>Subscription history</h3>'+table(['School','Plan','Cycle','Amount','Payment date','Reference','Recorded','Expires','Status'],b.subscriptions.map(s=>'<tr><td>'+esc(s.school_name)+'</td><td>'+esc(s.plan_name)+'</td><td>'+esc(s.billing_cycle)+'</td><td>₦'+(Number(s.amount_minor)/100).toLocaleString()+'</td><td>'+new Date(s.payment_date).toLocaleDateString()+'</td><td>'+esc(s.payment_reference||'—')+'</td><td>'+new Date(s.created_at).toLocaleDateString()+'</td><td>'+new Date(s.ends_at).toLocaleDateString()+'</td><td>'+pill(s.status)+'</td></tr>'))+'</div>';
@@ -130,6 +130,16 @@ function renderAdmin(){
   '<div class="tile"><h3>School activity</h3>'+table(['Date','Action','Record'],(state.audit||[]).map(e=>'<tr><td>'+new Date(e.created_at).toLocaleString()+'</td><td>'+esc(e.action)+'</td><td>'+esc(e.entity_type)+' #'+esc(e.entity_id||'—')+'</td></tr>'))+'</div>';
  $('settingsContent').innerHTML=renderSecurity();
 }
+function renderClassTeacherComments(){
+ const classes=state.myClass?.classes||[];
+ if(!classes.length)return '<div class="tile"><h3>Class teacher comments</h3><p class="muted">This section becomes available when the school administrator assigns you as a class teacher.</p></div>';
+ return '<div class="tile"><h2>Class teacher comments</h2><p>Load your assigned class, then add or update each student’s comment for the selected term.</p><div class="form-grid">'+
+  '<label>Assigned class<select id="classTeacherClass"><option value="">Select class</option>'+classes.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select></label>'+
+  '<label>Academic session<select id="classTeacherSession"><option value="">Select session</option>'+state.sessions.map(s=>'<option value="'+s.id+'" '+(s.is_active?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>'+
+  '<label>Term<select id="classTeacherTerm"><option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option></select></label>'+
+  '<div class="form-actions"><button type="button" class="primary" data-load-class-comments>Load students</button></div></div>'+
+  '<div id="classTeacherComments" class="class-comments-area"><p class="empty">Select your assigned class and load its students.</p></div></div>';
+}
 function renderTeacher(){
  const eligible=state.assignments;
  const drafts=state.results.filter(r=>r.status==='draft').length;
@@ -137,7 +147,7 @@ function renderTeacher(){
  $('overviewContent').innerHTML=
   '<div class="tile"><h2>Welcome to your teacher workspace</h2><p>Your work starts with the classes and subjects assigned to you. Select an assignment to open its student score sheet.</p><button class="primary" type="button" data-open-view="result-entry">Enter results</button></div>'+
   '<div class="panel-grid"><div class="tile"><h3>My assignments</h3><strong class="summary-number">'+eligible.length+'</strong><p class="muted">Classes and subjects assigned to you.</p></div><div class="tile"><h3>My saved and submitted work</h3><strong class="summary-number">'+state.results.length+'</strong><p class="muted">'+drafts+' drafts · '+submitted+' submitted or completed.</p></div></div>';
- $('assignmentsContent').innerHTML='<div class="tile"><h2>My classes and subjects</h2><p>These are the classes and subjects assigned to your account.</p>'+table(['Class','Subject'],eligible.map(a=>'<tr><td>'+esc(a.class_name)+'</td><td>'+esc(a.subject_name)+'</td></tr>'))+'</div>';
+ $('assignmentsContent').innerHTML='<div class="tile"><h2>My classes and subjects</h2><p>These are the classes and subjects assigned to your account.</p>'+table(['Class','Subject'],eligible.map(a=>'<tr><td>'+esc(a.class_name)+'</td><td>'+esc(a.subject_name)+'</td></tr>'))+'</div>'+renderClassTeacherComments();
  $('resultEntry').innerHTML=
   '<div class="tile"><h2>Student score sheet</h2><p>Choose a class, subject, academic session and term. Enter CA and examination scores for each student. You can save drafts and continue later. Submitted rows are locked for review.</p>'+
   '<div class="form-grid" id="scoreSheetFilter">'+
@@ -202,7 +212,20 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id==='passwor
 if(a==='session')await api('school/sessions',{method:'POST',body:JSON.stringify(d)});if(a==='class')await api('school/classes',{method:'POST',body:JSON.stringify(d)});if(a==='subject')await api('school/subjects',{method:'POST',body:JSON.stringify(d)});if(a==='teacher')await api('school/teachers',{method:'POST',body:JSON.stringify(d)});if(a==='assignment')await api('school/assignments',{method:'POST',body:JSON.stringify(d)});if(a==='student')await api('school/students',{method:'POST',body:JSON.stringify(d)});if(a==='resultPin'){const issued=await api('school/result-pins',{method:'POST',body:JSON.stringify({studentId:Number(d.studentId),sessionId:Number(d.sessionId),term:d.term,expiresOn:d.expiresOn,maxUses:Number(d.maxUses)})});state.resultPinNotice=issued.message+' PIN: '+issued.pin+' · Expiry: '+issued.expiresOn+' · Maximum uses: '+issued.maxUses;}if(a==='progressionLoad'){const source=String(d.sourceSessionId||''),target=String(d.targetSessionId||'');if(!source||!target||source===target)throw Error('Choose two different academic sessions.');const loaded=await api('school/progression/candidates?sessionId='+encodeURIComponent(source)+'&targetSessionId='+encodeURIComponent(target));state.progressionCandidates=loaded.students;state.progressionSourceSessionId=source;state.progressionTargetSessionId=target;state.progressionHistory=null;}if(a==='progressionExecute'){const decisions=state.progressionCandidates.filter(st=>d['include_'+st.id]==='yes').map(st=>({studentId:st.id,decision:d['decision_'+st.id],targetClassId:d['decision_'+st.id]==='graduated'?null:d['targetClass_'+st.id],note:d['note_'+st.id]||''}));if(!decisions.length)throw Error('Select at least one student to process.');if(!confirm('Apply '+decisions.length+' student progression decision(s)? This updates current class/status and permanently records the history.'))return;const result=await api('school/progression/execute',{method:'POST',body:JSON.stringify({sourceSessionId:Number(d.sourceSessionId),targetSessionId:Number(d.targetSessionId),decisions})});state.progressionCandidates=[];state.progressionHistory=null;notice(result.message+' Promoted: '+result.counts.promoted+', repeated: '+result.counts.repeated+', graduated: '+result.counts.graduated+'.');}if(a==='activate')await api('platform/owner/schools/'+d.schoolId+'/subscriptions/activate',{method:'POST',body:JSON.stringify({planName:d.planName,billingCycle:d.billingCycle,amountMinor:Number(d.amountMinor),paymentReference:d.paymentReference})});if(a==='suspend')await api('platform/owner/schools/'+d.schoolId+'/suspend',{method:'PATCH'});if(a==='assessment')await api('school/configuration/assessment',{method:'PUT',body:JSON.stringify(d)});if(a==='subjectRule')await api('school/configuration/subject-rule',{method:'PUT',body:JSON.stringify({...d,isCompulsory:d.isCompulsory==='true'})});if(a==='classTeacher')await api('school/configuration/class-teacher',{method:'PUT',body:JSON.stringify(d)});if(a==='report')await api('school/configuration/report',{method:'PUT',body:JSON.stringify(d)});if(a==='comments')await api('school/configuration/comments',{method:'PUT',body:JSON.stringify(d)});if(a==='grades'){const bands=[];for(let i=0;i<12;i++){if(d['label'+i]===undefined)break;bands.push({label:d['label'+i],minScore:Number(d['min'+i]),remark:d['remark'+i]});}await api('school/configuration/grades',{method:'PUT',body:JSON.stringify({bands})});}if(a==='result'){const [classId,subjectId]=d.assignment.split(':');const save=async submit=>api('school/results',{method:'POST',body:JSON.stringify({studentId:Number(d.studentId),subjectId:Number(subjectId),sessionId:Number(d.sessionId),term:d.term,caScore:d.caScore,examScore:d.examScore,submit})});await save(false);if(confirm('Draft saved. Submit this result for administrator review now?'))await save(true);}
 notice(state.resultPinNotice||'Saved successfully.');state.resultPinNotice=null;await boot();}catch(x){notice(x.message,true);}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{
- if(b.dataset.openView){showView(b.dataset.openView);return;}
+ if(b.dataset.openView){showView(b.dataset.openView);return;}if(b.dataset.loadClassComments){
+  const classId=$('classTeacherClass')?.value,sessionId=$('classTeacherSession')?.value,term=$('classTeacherTerm')?.value;
+  if(!classId||!sessionId||!term)throw Error('Select a class, academic session and term.');
+  const data=await api('school/class-teacher/students?'+new URLSearchParams({classId,sessionId,term}));
+  const target=$('classTeacherComments');target.dataset.classId=classId;target.dataset.sessionId=sessionId;target.dataset.term=term;
+  target.innerHTML=data.students.length?table(['Admission no.','Student','Class teacher comment','Action'],data.students.map(st=>'<tr><td>'+esc(st.admission_number)+'</td><td>'+esc(st.last_name+' '+st.first_name+' '+(st.other_names||''))+'</td><td><textarea data-class-comment="'+st.id+'" rows="2" maxlength="500">'+esc(st.class_teacher_comment||'')+'</textarea></td><td><button type="button" class="action-btn" data-save-class-comment="'+st.id+'">Save comment</button></td></tr>')):'<p class="empty">No active students are registered in this class for the selected session.</p>';
+  return;
+ }
+ if(b.dataset.saveClassComment){
+  const target=$('classTeacherComments'),studentId=b.dataset.saveClassComment,field=target.querySelector('[data-class-comment="'+studentId+'"]');
+  await api('school/class-teacher/comments/'+studentId,{method:'PUT',body:JSON.stringify({classId:Number(target.dataset.classId),sessionId:Number(target.dataset.sessionId),term:target.dataset.term,comment:field?.value||''})});
+  notice('Class teacher comment saved.');return;
+ }
+ 
  if(b.dataset.loadScoreSheet){buildTeacherScoreSheet();return;}
  if(b.dataset.saveScoreSheet){await saveTeacherScoreSheet(false);return;}
  if(b.dataset.submitScoreSheet){if(!confirm('Submit the completed results for administrator review? Submitted rows will be locked.'))return;await saveTeacherScoreSheet(true);return;}
