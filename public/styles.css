@@ -5,3 +5,19 @@
 .hero>p,.features p,.register p{font-size:15px;line-height:1.75}
 .navlink,.primary,.secondary,.register label{font-family:'IBM Plex Sans',sans-serif}
 @media(max-width:700px){.nav{align-items:flex-start;padding:15px 5%;flex-direction:column}.nav-actions{width:100%;gap:10px 16px}.hero{padding:62px 6% 58px}.hero h1{font-size:clamp(42px,12vw,60px);line-height:1.02}.hero>p{font-size:16px}.actions{gap:9px}.actions a{flex:1 1 145px}.features{gap:24px}.register{padding:54px 6%}.register form{padding:20px}.register h2{font-size:32px}}
+
+/* SCOLIVRA identity system */
+:root{--scolivra-navy:#142b52;--scolivra-blue:#2457a6;--scolivra-gold:#c9a34a;--scolivra-paper:#f7f8fc;--scolivra-ink:#17233c;--scolivra-muted:#657087;--scolivra-line:#e6eaf1}
+.brand{display:inline-flex;align-items:center;gap:11px;letter-spacing:0;text-decoration:none;white-space:nowrap}
+.brand-symbol{display:block;width:39px;height:39px;flex:0 0 39px;border-radius:11px}
+.brand-name{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:20px;font-weight:700;letter-spacing:.105em;line-height:1.05;color:var(--scolivra-navy)}
+.brand-period{color:var(--scolivra-gold)}
+.brand-name small{display:block;margin-top:5px;font:600 8px 'IBM Plex Sans',sans-serif;letter-spacing:.13em;color:#758198}
+@media(max-width:650px){.brand{gap:8px}.brand-symbol{width:34px;height:34px;flex-basis:34px;border-radius:9px}.brand-name{font-size:18px}.brand-name small{font-size:7px}}
+
+/* Branded actions and interface details */
+.primary{background:var(--scolivra-navy);border-color:var(--scolivra-navy);transition:background .18s ease,transform .18s ease}
+.primary:hover{background:var(--scolivra-blue);transform:translateY(-1px)}
+.secondary{border-color:#d7deea;color:var(--scolivra-navy)}
+.eyebrow{color:#94732d}
+.nav{border-bottom-color:var(--scolivra-line)}
