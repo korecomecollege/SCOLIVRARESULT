@@ -27,3 +27,8 @@
 html,body,button,input,select,textarea{font-family:'Segoe UI',Arial,sans-serif}body{font-size:15px;line-height:1.5}
 h1,h2,h3,h4,h5,h6{font-family:'Segoe UI',Arial,sans-serif;font-weight:700;letter-spacing:normal}
 .hero h1,.register h2,.features h2{font-family:'Segoe UI',Arial,sans-serif;letter-spacing:normal;font-weight:700}
+
+
+/* Unified public and authentication typography: Segoe UI, 15px base, 1.5 line-height. */
+html,html body,html body *{font-family:"Segoe UI",Arial,sans-serif!important;line-height:1.5!important}
+html body{font-size:15px!important}
