@@ -32,7 +32,7 @@ function render(data){
 }
 form.addEventListener('submit',async e=>{
  e.preventDefault();feedback.textContent='';button.disabled=true;button.textContent='Verifying…';
- const values=Object.fromEntries(new FormData(form));values.schoolSlug=String(values.schoolSlug||'').trim().toLowerCase();values.admissionNumber=String(values.admissionNumber||'').trim().toUpperCase();
+ const values=Object.fromEntries(new FormData(form));values.schoolSlug=String(values.schoolSlug||'').trim().toLowerCase();values.admissionNumber=String(values.admission||values.admissionNumber||'').trim().toUpperCase();delete values.admission;
  try{
   const response=await fetch('/api/platform/public/result-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
   const data=await response.json().catch(()=>({}));
