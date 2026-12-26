@@ -47,3 +47,8 @@ body[data-role="teacher"] th{font-weight:700;text-transform:none}
  body[data-role="teacher"] .topbar h1{font-size:26px}
  body[data-role="teacher"] .form-grid label{font-size:12px}
 }
+
+
+/* Unified preview typography: identical across platform owner, admin and teacher views. */
+html body,html body *{font-family:"Segoe UI",Arial,sans-serif!important;line-height:1.5!important}
+html body{font-size:15px!important}
