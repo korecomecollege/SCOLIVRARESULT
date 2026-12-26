@@ -13,26 +13,46 @@
 .workspace .section-head .eyebrow{color:#94732d}
 
 
-/* KORECOME TYPOGRAPHY MATCH — use the same Arial hierarchy as the school portal */
-.workspace,.workspace *{font-family:Arial,sans-serif}
-.workspace{font-size:14px;line-height:1.5;font-feature-settings:normal}
-.workspace h1,.workspace h2,.workspace h3,.workspace h4,
-.workspace .side h2,.workspace .section-head h1,.workspace .section-head h2,
-.workspace .tile h3,.workspace .panel h3{font-family:Arial,sans-serif;letter-spacing:normal;font-weight:700}
-.workspace .side h2{font-size:19px}
-.workspace .section-head h1{font-size:27px;line-height:1.2}
-.workspace .section-head h2{font-size:19px;line-height:1.3}
-.workspace .tile h3,.workspace .panel h3{font-size:17px;line-height:1.3}
-.workspace .stat strong{font-family:Arial,sans-serif;font-size:28px;font-weight:700;letter-spacing:normal;font-variant-numeric:normal}
-.workspace .side nav a,.workspace .workspace-nav span{font-size:13px;font-weight:500}
-.workspace label,.workspace .form-grid label{font-size:13px;font-weight:600}
-.workspace .data-table{font-family:Arial,sans-serif;font-size:13px;font-variant-numeric:normal}
-.workspace .data-table th{font-size:13px;letter-spacing:normal;text-transform:none;font-weight:700}
-.workspace .data-table th,.workspace .data-table td{padding:11px 12px}
-.workspace input,.workspace select,.workspace textarea,.workspace button{font-family:Arial,sans-serif}
-.workspace .form-grid input,.workspace .form-grid select{font-size:14px}
+
+/* Role-specific typography copied from the corresponding Korecome portal styles. */
+/* Korecome administrator portal: Arial, 14px base, compact headings and controls. */
+.workspace-role-school_admin,
+.workspace-role-school_admin *{font-family:Arial,sans-serif!important}
+.workspace-role-school_admin{font-size:14px!important;line-height:1.5!important;font-feature-settings:normal!important}
+.workspace-role-school_admin .section-head h1{font-size:27px!important;line-height:1.2!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-school_admin .section-head h2,
+.workspace-role-school_admin .side h2{font-size:19px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-school_admin .panel h3,
+.workspace-role-school_admin .tile h3{font-size:17px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-school_admin .stat strong{font-size:28px!important;font-weight:700!important;letter-spacing:normal!important;font-variant-numeric:normal!important}
+.workspace-role-school_admin label,.workspace-role-school_admin .form-grid label{font-size:13px!important;font-weight:600!important}
+.workspace-role-school_admin input,.workspace-role-school_admin select,.workspace-role-school_admin textarea{font:inherit!important}
+.workspace-role-school_admin .data-table{font-size:13px!important;font-variant-numeric:normal!important}
+.workspace-role-school_admin .data-table th{font-size:13px!important;font-weight:700!important;letter-spacing:normal!important;text-transform:none!important}
+.workspace-role-school_admin .data-table th,.workspace-role-school_admin .data-table td{padding:11px 12px!important}
+
+/* Korecome teacher/student portal: Segoe UI, 15px / 1.5 body, shared form and table scale. */
+.workspace-role-teacher,
+.workspace-role-teacher *,.workspace-role-student,
+.workspace-role-student *{font-family:"Segoe UI",Arial,sans-serif!important}
+.workspace-role-teacher,.workspace-role-student{font-size:15px!important;line-height:1.5!important;font-feature-settings:normal!important}
+.workspace-role-teacher .section-head h1,.workspace-role-student .section-head h1{font-size:30px!important;line-height:1.2!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-teacher .section-head h2,.workspace-role-student .section-head h2{font-size:22.5px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-teacher .panel h3,.workspace-role-teacher .tile h3,
+.workspace-role-student .panel h3,.workspace-role-student .tile h3{font-size:17px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-teacher label,.workspace-role-student label{font-size:13px!important;font-weight:650!important}
+.workspace-role-teacher input,.workspace-role-teacher select,.workspace-role-teacher textarea,
+.workspace-role-student input,.workspace-role-student select,.workspace-role-student textarea{font:inherit!important}
+.workspace-role-teacher .data-table,.workspace-role-student .data-table{font-size:13px!important;font-variant-numeric:normal!important}
+.workspace-role-teacher .data-table th,.workspace-role-student .data-table th{font-size:13px!important;font-weight:700!important;letter-spacing:normal!important;text-transform:none!important}
+.workspace-role-teacher .data-table th,.workspace-role-teacher .data-table td,
+.workspace-role-student .data-table th,.workspace-role-student .data-table td{padding:9px 10px!important}
 @media(max-width:600px){
- .workspace .section-head h1{font-size:24px!important}
- .workspace .section-head h2{font-size:19px!important}
- .workspace .side h2{font-size:18px}
+ .workspace-role-school_admin .section-head h1{font-size:22px!important}
+ .workspace-role-school_admin label{font-size:12px!important}
+ .workspace-role-school_admin input,.workspace-role-school_admin select,.workspace-role-school_admin textarea{font-size:14px!important}
+ .workspace-role-teacher .section-head h1,.workspace-role-student .section-head h1{font-size:26px!important}
+ .workspace-role-teacher label,.workspace-role-student label{font-size:12px!important}
+ .workspace-role-teacher input,.workspace-role-teacher select,.workspace-role-teacher textarea,
+ .workspace-role-student input,.workspace-role-student select,.workspace-role-student textarea{font-size:14px!important}
 }
