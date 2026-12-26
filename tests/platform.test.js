@@ -80,3 +80,34 @@ test('public homepage has no demo or preview entry points',()=>{
 });
 
 test('student result form maps the admission number field to the API contract',()=>{const h=read('public/result-check.html'),j=read('public/result-check.js');assert.ok(h.includes('name="admission"'));assert.ok(j.includes("values.admissionNumber=String(values.admission||values.admissionNumber||'').trim().toUpperCase()"));assert.ok(j.includes('delete values.admission'));});
+
+
+test('administrator dashboard follows the Korecome task structure',()=>{
+ const d=read('public/dashboard.js'),h=read('public/dashboard.html');
+ for(const item of ["['overview','Overview']","['students','Students']","['teachers','Teachers']","['subjects','Subjects']","['sessions','Academic sessions']","['results','Results']","['monitoring','Submission monitoring']"])assert.ok(d.includes(item),item);
+ for(const panel of ['overview','students','teachers','subjects','sessions','results','monitoring'])assert.ok(h.includes('data-view-panel="'+panel+'"'),panel);
+ assert.ok(d.includes('function refreshSubmissionMonitoring()'));
+ assert.ok(d.includes('Expected entries'));
+ assert.ok(d.includes('Outstanding'));
+});
+test('teacher workspace keeps the primary result-entry workflow focused',()=>{
+ const d=read('public/dashboard.js'),h=read('public/dashboard.html');
+ assert.ok(d.includes("teacher:[['overview','Overview'],['assignments','My classes'],['result-entry','Enter results'],['submissions','Result status']"));
+ assert.ok(d.includes('function renderTeacher()'));
+ assert.ok(d.includes('Student score sheet'));
+ assert.ok(d.includes('renderClassTeacherComments()'));
+ assert.ok(h.includes('data-view-panel="result-entry"'));
+});
+test('school portal does not expose browser-only demo or preview school data',()=>{
+ const t=read('public/tenant.js'),s=read('server.js');
+ assert.doesNotMatch(t,/localStorage|previewSchool|scolivra\.preview/);
+ assert.doesNotMatch(s,/PREVIEW_ONLY|SCOLIVRA preview|database:.*not connected/);
+ assert.match(t,/api\/platform\/public\/schools/);
+});
+test('workspace typography uses a simple consistent Arial hierarchy',()=>{
+ const t=read('public/typography.css'),d=read('public/dashboard.css'),r=read('public/result-check.css');
+ assert.match(t,/font-family:Arial,Helvetica,sans-serif/);
+ assert.match(t,/h1\{font-size:26px;line-height:1\.25\}/);
+ assert.match(d,/\.monitor-summary/);
+ assert.match(r,/Arial,Helvetica,sans-serif/);
+});
