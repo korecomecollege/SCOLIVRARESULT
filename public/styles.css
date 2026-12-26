@@ -42,3 +42,32 @@ a{color:var(--blue)}
 .auth-card button{justify-self:start}
 #message{color:#9b4435}
 @media(max-width:700px){.public-header{height:auto;min-height:66px;padding:12px 5%;align-items:flex-start;flex-direction:column}.public-header nav{gap:12px}.public-header nav a{font-size:12px}.public-hero{padding:58px 6% 52px}.public-features{grid-template-columns:1fr;padding:24px 6%;gap:15px}.public-register{grid-template-columns:1fr;padding:43px 6%;gap:20px}.public-register h2{font-size:24px}}
+
+
+/* Public and authentication mobile layout refinement. */
+@media(max-width:700px){
+ .public-header{position:relative;gap:11px;padding:13px 18px}
+ .public-brand{font-size:20px}
+ .public-header nav{width:100%;display:flex;gap:8px 16px;align-items:center}
+ .public-header nav a{font-size:12px;line-height:1.4}
+ .public-hero{padding:48px 20px 43px}
+ .public-hero h1{max-width:12ch;font-size:clamp(40px,11vw,50px);line-height:1.03}
+ .public-hero .lead{font-size:15px;line-height:1.65}
+ .public-actions{display:grid;grid-template-columns:1fr;gap:9px}
+ .public-actions a{width:100%;min-height:45px}
+ .public-features{padding:22px 20px;gap:0}
+ .public-features article{padding:15px 0;border-bottom:1px solid var(--line)}
+ .public-features article:last-child{border-bottom:0}
+ .public-register{padding:38px 18px;gap:18px}
+ .public-register form{padding:17px;border-radius:7px}
+ .public-register form button{width:100%;min-height:45px}
+ .auth-card{margin:5vh auto;padding:23px 19px;border-radius:8px}
+ .auth-card h1{font-size:27px}
+ .auth-card button{width:100%;min-height:45px}
+}
+@media(max-width:380px){
+ .public-header nav{gap:7px 12px}
+ .public-header nav a{font-size:11px}
+ .public-hero{padding-left:17px;padding-right:17px}
+ .public-register{padding-left:15px;padding-right:15px}
+}
