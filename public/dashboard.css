@@ -56,3 +56,8 @@
  .workspace-role-teacher input,.workspace-role-teacher select,.workspace-role-teacher textarea,
  .workspace-role-student input,.workspace-role-student select,.workspace-role-student textarea{font-size:14px!important}
 }
+
+
+/* Unified platform typography: Segoe UI, 15px base, 1.5 line-height for every role. */
+html body.workspace,html body.workspace *{font-family:"Segoe UI",Arial,sans-serif!important;line-height:1.5!important}
+html body.workspace{font-size:15px!important}
