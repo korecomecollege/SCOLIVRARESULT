@@ -16,3 +16,5 @@ body{font-family:'IBM Plex Sans',sans-serif;font-feature-settings:'tnum' 1,'ss01
 .sidebar .brand-period{color:var(--gold)}
 .sidebar .brand-name small{display:block;margin-top:5px;font:600 7px 'IBM Plex Sans',sans-serif;letter-spacing:.12em;color:#aebdd4}
 @media(max-width:650px){.sidebar .brand{margin:0}.sidebar .brand-symbol{width:31px;height:31px;flex-basis:31px}.sidebar .brand-name{font-size:15px}.sidebar .brand-name small{font-size:6px}}
+
+.school-identity{padding:14px 16px;color:#142b52;font-family:'IBM Plex Sans',sans-serif;font-size:15px;font-weight:600;line-height:1.35;border-bottom:1px solid #e6eaf1;}
