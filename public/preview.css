@@ -52,3 +52,20 @@ body[data-role="teacher"] th{font-weight:700;text-transform:none}
 /* Unified preview typography: identical across platform owner, admin and teacher views. */
 html body,html body *{font-family:"Segoe UI",Arial,sans-serif!important;line-height:1.5!important}
 html body{font-size:15px!important}
+
+/* Teacher workspace typography is the canonical scale for every preview role. */
+html body,html body *{font-family:"Segoe UI",Arial,sans-serif!important;letter-spacing:normal}
+html body{font-size:15px!important;line-height:1.5!important}
+html body .topbar h1{font-size:30px!important;line-height:1.2!important;font-weight:700!important}
+html body .welcome h2{font-size:22.5px!important;line-height:1.3!important;font-weight:700!important}
+html body .panel h3,html body .tile h3{font-size:17px!important;line-height:1.3!important;font-weight:700!important}
+html body .form-grid label{font-size:13px!important;font-weight:650!important}
+html body .form-grid input,html body .form-grid select,html body .btn,html body .search,html body .field{font-family:"Segoe UI",Arial,sans-serif!important;font-size:15px!important}
+html body th,html body td{font-family:"Segoe UI",Arial,sans-serif!important;font-size:13px!important;letter-spacing:normal!important}
+html body th{font-weight:700!important;text-transform:none!important}
+html body .stat strong{font-family:"Segoe UI",Arial,sans-serif!important;font-size:28px!important;font-weight:700!important;letter-spacing:normal!important}
+@media(max-width:650px){
+ html body .topbar h1{font-size:26px!important}
+ html body .form-grid label{font-size:12px!important}
+ html body .form-grid input,html body .form-grid select{font-size:14px!important}
+}
