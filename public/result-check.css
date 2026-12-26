@@ -36,3 +36,11 @@ body{margin:0;line-height:1.5;background:#f4f6fa;color:#243247}
 footer{text-align:center;background:#142b55;color:#dce4f1;padding:20px;font-size:11px}
 @media(max-width:600px){.topbar{height:auto;min-height:64px;padding:10px 5%}.topbar nav{gap:12px}.topbar nav a{font-size:12px}.page{padding:32px 0 45px}.intro h1{font-size:27px}.checker{padding:16px}#resultForm{grid-template-columns:1fr}.report-meta,.summary{grid-template-columns:1fr 1fr}.report-head{flex-direction:column}}
 @media print{body{background:#fff}.topbar,.intro,#accessPanel,footer,.report-actions{display:none!important}.page{width:100%;padding:0}.checker{max-width:none;border:0;padding:0}}
+
+.student-profile,.registered-subjects,.published-results{margin-top:18px}
+.student-profile h3,.registered-subjects h3,.published-results h3{margin:0 0 9px;color:#17366f;font-size:15px;font-weight:650}
+.registered-subjects ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 22px;margin:0;padding:12px 12px 12px 30px;border:1px solid #e1e6ee;border-radius:6px;background:#fbfcfe;font-size:13px}
+.report-session{display:grid;gap:4px;text-align:right;color:#596b82;font-size:12px}
+.report-meta{margin:0}
+.remark p{margin:5px 0 0;color:#596b82;white-space:pre-wrap}
+@media(max-width:600px){.registered-subjects ul{grid-template-columns:1fr}.report-session{text-align:left}}
