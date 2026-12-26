@@ -47,3 +47,13 @@ test('teacher result updates use a conditional draft-only write to prevent submi
 test('school fee-management functionality is excluded from the results-only product',()=>{const routes=read('routes/school.js'),dashboard=read('public/dashboard.js'),schema=read('database/schema.sql');assert.doesNotMatch(routes,/\/finance\//);assert.doesNotMatch(dashboard,/finance|feeCategory|feeSchedule|generateCharges|data-finance-/i);assert.doesNotMatch(schema,/fee_categories|fee_structures|student_fee_charges|fee_payments/i);});
 
 test('school approval is the only school-level access gate while result cards remain term-scoped',()=>{const p=read('routes/platform.js'),a=read('middleware/auth.js');assert.ok(p.includes("s.status='approved'"));assert.ok(!p.includes("s.subscription_status='active'"));assert.ok(!p.includes('/subscriptions/activate'));assert.ok(a.includes('School approval is pending'));assert.ok(!a.includes('School subscription is inactive or expired'));assert.ok(p.includes('p.term=?'));assert.ok(p.includes('p.expires_at>NOW()'));});
+
+
+test('school and teacher dashboards define the account security renderer',()=>{
+ const d=read('public/dashboard.js');
+ assert.match(d,/function renderSecurity\(\)/);
+ assert.match(d,/id="passwordForm"/);
+ assert.match(d,/name="currentPassword"/);
+ assert.match(d,/name="newPassword"/);
+ assert.ok((d.match(/renderSecurity\(\)/g)||[]).length>=3);
+});
