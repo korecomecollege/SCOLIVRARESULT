@@ -78,3 +78,5 @@ test('public homepage has no demo or preview entry points',()=>{
  assert.ok(!a.includes('scolivra.preview'));
  assert.ok(!a.includes('preview=1'));
 });
+
+test('student result form maps the admission number field to the API contract',()=>{const h=read('public/result-check.html'),j=read('public/result-check.js');assert.ok(h.includes('name="admission"'));assert.ok(j.includes("values.admissionNumber=String(values.admission||values.admissionNumber||'').trim().toUpperCase()"));assert.ok(j.includes('delete values.admission'));});
