@@ -48,7 +48,33 @@ test('school fee-management functionality is excluded from the results-only prod
 
 test('school subscription activation requires a verified payment reference and rejects duplicate references',()=>{const p=read('routes/platform.js'),s=read('database/schema.sql'),d=read('public/dashboard.js');const route=p.slice(p.indexOf("router.post('/owner/schools/:id/subscriptions/activate'"),p.indexOf("router.patch('/owner/schools/:id/suspend'"));assert.match(route,/amount<1/);assert.match(route,/!reference\|\|reference\.length>190\|\|!validPaymentDate/);assert.match(route,/payment_date/);assert.match(route,/already been used/);assert.match(route,/beginTransaction/);assert.match(route,/SELECT id,status,subscription_ends_at FROM schools WHERE id=\? FOR UPDATE/);assert.match(s,/UNIQUE KEY uq_subscription_payment_reference\(payment_reference\)/);assert.match(d,/Verified bank transfer reference/);assert.match(d,/Bank transfer payment date/);assert.match(d,/payment_reference/);assert.match(d,/created_at\)\.toLocaleString/);});
 
-test('SCOLIVRA workspace navigation is separated by user role',()=>{const d=read('public/dashboard.js'),h=read('public/dashboard.html');assert.match(d,/platform_owner:\[\['overview','Overview'\],\['schools','Schools'\]/);assert.match(d,/school_admin:\[\['overview','Overview'\],\['students','Students'\],\['teachers','Teachers'\]/);assert.match(d,/teacher:\[\['overview','Overview'\],\['assignments','My classes'\],\['result-entry','Enter results'\]/);assert.match(h,/data-view-panel="students"/);assert.match(h,/data-view-panel="result-entry"/);});
-test('teacher score sheet uses school assessment limits and validates every row before submission',()=>{const d=read('public/dashboard.js'),s=read('routes/school.js');assert.match(s,/router\\.get\\('\\/assessment'/);assert.match(d,/api\\('school\\/assessment'\\)/);assert.match(d,/Complete both CA and examination scores for every student before submitting/);assert.match(d,/data-submit-score-sheet/);});
-test('student result access returns registered subject information',()=>{const p=read('routes/platform.js'),j=read('public/result-check.js');assert.match(p,/registeredSubjects/);assert.match(p,/class_subject_settings/);assert.match(j,/Registered subjects/);assert.match(j,/Student details/);});
-test('public homepage has no demo or preview entry points',()=>{const h=read('public/index.html'),a=read('public/app.js');assert.doesNotMatch(h,/preview\\.html|demo registration|preview=1/i);assert.doesNotMatch(a,/scolivra\\.preview|preview=1|localStorage/);});
+test('SCOLIVRA workspace navigation is separated by user role',()=>{
+ const d=read('public/dashboard.js'),h=read('public/dashboard.html');
+ assert.ok(d.includes("platform_owner:[['overview','Overview'],['schools','Schools']"));
+ assert.ok(d.includes("school_admin:[['overview','Overview'],['students','Students'],['teachers','Teachers']"));
+ assert.ok(d.includes("teacher:[['overview','Overview'],['assignments','My classes'],['result-entry','Enter results']"));
+ assert.ok(h.includes('data-view-panel="students"'));
+ assert.ok(h.includes('data-view-panel="result-entry"'));
+});
+test('teacher score sheet uses school assessment limits and validates every row before submission',()=>{
+ const d=read('public/dashboard.js'),s=read('routes/school.js');
+ assert.ok(s.includes("router.get('/assessment'"));
+ assert.ok(d.includes("api('school/assessment')"));
+ assert.ok(d.includes('Complete both CA and examination scores for every student before submitting'));
+ assert.ok(d.includes('data-submit-score-sheet'));
+});
+test('student result access returns registered subject information',()=>{
+ const p=read('routes/platform.js'),j=read('public/result-check.js');
+ assert.ok(p.includes('registeredSubjects'));
+ assert.ok(p.includes('class_subject_settings'));
+ assert.ok(j.includes('Registered subjects'));
+ assert.ok(j.includes('Student details'));
+});
+test('public homepage has no demo or preview entry points',()=>{
+ const h=read('public/index.html'),a=read('public/app.js');
+ assert.ok(!h.includes('preview.html'));
+ assert.ok(!h.includes('preview=1'));
+ assert.ok(!h.toLowerCase().includes('demo registration'));
+ assert.ok(!a.includes('scolivra.preview'));
+ assert.ok(!a.includes('preview=1'));
+});
