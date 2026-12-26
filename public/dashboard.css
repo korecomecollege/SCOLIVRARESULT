@@ -11,3 +11,28 @@
 /* Unified SCOLIVRA identity in authenticated workspaces */
 .workspace .brand{gap:10px}.workspace .brand-symbol{width:36px;height:36px;flex-basis:36px}.workspace .brand-name{font-family:'IBM Plex Sans',sans-serif;font-size:18px;letter-spacing:.1em}.workspace .brand-name small{font-size:7px;color:#758198}
 .workspace .section-head .eyebrow{color:#94732d}
+
+
+/* KORECOME TYPOGRAPHY MATCH — use the same Arial hierarchy as the school portal */
+.workspace,.workspace *{font-family:Arial,sans-serif}
+.workspace{font-size:14px;line-height:1.5;font-feature-settings:normal}
+.workspace h1,.workspace h2,.workspace h3,.workspace h4,
+.workspace .side h2,.workspace .section-head h1,.workspace .section-head h2,
+.workspace .tile h3,.workspace .panel h3{font-family:Arial,sans-serif;letter-spacing:normal;font-weight:700}
+.workspace .side h2{font-size:19px}
+.workspace .section-head h1{font-size:27px;line-height:1.2}
+.workspace .section-head h2{font-size:19px;line-height:1.3}
+.workspace .tile h3,.workspace .panel h3{font-size:17px;line-height:1.3}
+.workspace .stat strong{font-family:Arial,sans-serif;font-size:28px;font-weight:700;letter-spacing:normal;font-variant-numeric:normal}
+.workspace .side nav a,.workspace .workspace-nav span{font-size:13px;font-weight:500}
+.workspace label,.workspace .form-grid label{font-size:13px;font-weight:600}
+.workspace .data-table{font-family:Arial,sans-serif;font-size:13px;font-variant-numeric:normal}
+.workspace .data-table th{font-size:13px;letter-spacing:normal;text-transform:none;font-weight:700}
+.workspace .data-table th,.workspace .data-table td{padding:11px 12px}
+.workspace input,.workspace select,.workspace textarea,.workspace button{font-family:Arial,sans-serif}
+.workspace .form-grid input,.workspace .form-grid select{font-size:14px}
+@media(max-width:600px){
+ .workspace .section-head h1{font-size:24px!important}
+ .workspace .section-head h2{font-size:19px!important}
+ .workspace .side h2{font-size:18px}
+}
