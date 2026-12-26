@@ -23,7 +23,7 @@
 
 
 /* KORECOME TYPOGRAPHY MATCH — Arial system, restrained hierarchy */
-:root{font-family:Arial,sans-serif}
-html,body,button,input,select,textarea{font-family:Arial,sans-serif}
-h1,h2,h3,h4,h5,h6{font-family:Arial,sans-serif;font-weight:700;letter-spacing:normal}
-.hero h1,.register h2,.features h2{font-family:Arial,sans-serif;letter-spacing:normal;font-weight:700}
+
+html,body,button,input,select,textarea{font-family:'Segoe UI',Arial,sans-serif}body{font-size:15px;line-height:1.5}
+h1,h2,h3,h4,h5,h6{font-family:'Segoe UI',Arial,sans-serif;font-weight:700;letter-spacing:normal}
+.hero h1,.register h2,.features h2{font-family:'Segoe UI',Arial,sans-serif;letter-spacing:normal;font-weight:700}
