@@ -50,19 +50,32 @@ async function loadOwner(){
 
 const navigation={
  platform_owner:[['overview','Overview'],['schools','Schools'],['subscriptions','Subscriptions'],['activity','Activity'],['settings','Account settings']],
- school_admin:[['overview','Overview'],['students','Students'],['teachers','Teachers'],['academics','Academics'],['results','Results'],['reports','Reports & PINs'],['settings','Account settings']],
- teacher:[['overview','Overview'],['assignments','My classes'],['result-entry','Enter results'],['submissions','My submissions'],['settings','Account settings']]
+ school_admin:[['overview','Overview'],['students','Students'],['teachers','Teachers'],['subjects','Subjects'],['sessions','Academic sessions'],['results','Results'],['monitoring','Submission monitoring'],['settings','Settings']],
+ teacher:[['overview','Overview'],['assignments','My classes'],['result-entry','Enter results'],['submissions','Result status'],['settings','Account settings']]
 };
 const viewHeadings={
  overview:'Dashboard overview',schools:'School applications',subscriptions:'Subscriptions and payments',activity:'Platform activity',
- students:'Student records',teachers:'Teachers and assignments',academics:'Academic setup',results:'Results review',
- reports:'Reports and parent access',assignments:'My classes and subjects','result-entry':'Enter student results',
- submissions:'My submissions',settings:'Account settings'
+ students:'Student records',teachers:'Teachers and assignments',subjects:'Subjects and classes',sessions:'Academic sessions',
+ results:'Results and publication',monitoring:'Submission monitoring',assignments:'My classes and subjects',
+ 'result-entry':'Enter student results',submissions:'My result status',settings:'Settings'
 };
+function closeSidebar(){
+ const sidebar=$('appSidebar'),backdrop=$('sidebarBackdrop'),toggle=$('sidebarToggle');
+ sidebar?.classList.remove('open');backdrop?.classList.remove('show');
+ toggle?.setAttribute('aria-expanded','false');
+}
+let sidebarBound=false;
 function configureNavigation(){
  const items=navigation[state.user.role]||navigation.school_admin;
  $('navLinks').innerHTML=items.map(([id,label])=>'<button type="button" class="nav-item" data-view="'+id+'">'+label+'</button>').join('');
- $('navLinks').onclick=e=>{const button=e.target.closest('[data-view]');if(button)showView(button.dataset.view);};
+ $('navLinks').onclick=e=>{const button=e.target.closest('[data-view]');if(button){showView(button.dataset.view);closeSidebar();}};
+ if(!sidebarBound){
+  const toggle=$('sidebarToggle'),sidebar=$('appSidebar'),backdrop=$('sidebarBackdrop');
+  toggle?.addEventListener('click',()=>{const open=!sidebar.classList.contains('open');sidebar.classList.toggle('open',open);backdrop.classList.toggle('show',open);toggle.setAttribute('aria-expanded',String(open));});
+  backdrop?.addEventListener('click',closeSidebar);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar();});
+  sidebarBound=true;
+ }
 }
 function showView(id){
  const available=(navigation[state.user?.role]||navigation.school_admin).map(x=>x[0]);
@@ -72,6 +85,7 @@ function showView(id){
  $('welcome').textContent=viewHeadings[activeView]||'Dashboard';
  const label=state.user?.role==='platform_owner'?'SCOLIVRA PLATFORM':state.school?.name||'SCHOOL WORKSPACE';
  $('workspaceLabel').textContent=label.toUpperCase();
+ closeSidebar();
 }
 async function loadSchool(){const [me,se,cl,su,st]=await Promise.all([api('school/me'),api('school/sessions'),api('school/classes'),api('school/subjects'),api('school/students')]);state.school=me.user;state.sessions=se.sessions;state.classes=cl.classes;state.subjects=su.subjects;state.students=st.students;
 if(state.user.role==='school_admin'){const [t,r,audit,assignments,configuration,resultPins]=await Promise.all([api('school/teachers'),api('school/results'),api('school/audit'),api('school/assignments'),api('school/configuration'),api('school/result-pins')]);state.resultPins=resultPins.pins;state.teachers=t.teachers;state.results=r.results;state.audit=audit.events;state.assignments=assignments.assignments;state.configuration=configuration;}else{const [a,r,myClass,assessment]=await Promise.all([api('school/my-assignments'),api('school/results'),api('school/my-class'),api('school/assessment')]);state.assignments=a.assignments;state.results=r.results;state.myClass=myClass;state.configuration={assessment:assessment.assessment};}
@@ -86,16 +100,72 @@ function renderTeacherDirectory(){return '<div class="tile"><h3>Teacher accounts
 function renderStudentDirectory(){return '<div class="tile"><h3>Student register</h3>'+table(['Admission no.','Student','Class','Status','Action'],state.students.map(st=>'<tr><td>'+esc(st.admission_number)+'</td><td>'+esc(st.last_name+' '+st.first_name+' '+(st.other_names||''))+'</td><td>'+esc(st.class_name||'Unassigned')+'</td><td>'+pill(st.status)+'</td><td><button class="action-btn" data-student-edit="'+st.id+'">Edit / transfer</button> <button class="action-btn" data-progression-history="'+st.id+'">History</button></td></tr>'))+'</div>';}
 
 function renderResultPinManager(){const today=new Date().toISOString().slice(0,10),defaultExpiry=new Date(Date.now()+30*86400000).toISOString().slice(0,10);return '<div class="tile"><h3>Parent result access PINs</h3><p>Issue a one-time displayed six-digit PIN for a student and published result period. PINs are hashed in the database, limited to three successful uses maximum, and can be revoked at any time. Parents use the <a href="/result-check.html" target="_blank" rel="noopener">secure result-check page</a>.</p><form class="form-grid" data-action="resultPin"><label>Student<select name="studentId" required><option value="">Select student…</option>'+state.students.filter(x=>x.status!=='inactive').map(x=>'<option value="'+x.id+'">'+esc(x.admission_number+' — '+x.last_name+' '+x.first_name)+'</option>').join('')+'</select></label><label>Academic session<select name="sessionId" required><option value="">Select session…</option>'+state.sessions.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></label><label>Term<select name="term" required><option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option></select></label><label>Expiry date<input name="expiresOn" type="date" min="'+today+'" value="'+defaultExpiry+'" required></label><label>Maximum successful uses<select name="maxUses" required><option value="3" selected>3 uses</option><option value="2">2 uses</option><option value="1">1 use</option></select></label><div class="form-actions"><button class="primary">Issue parent PIN</button></div></form>'+table(['Student','Session','Term','Usage','Expires','Status','Action'],state.resultPins.map(p=>{const expired=new Date(p.expires_at)<=new Date(),revoked=!!p.revoked_at,used=Number(p.used_count)>=Number(p.max_uses),status=revoked?'revoked':expired?'expired':used?'exhausted':'active';return '<tr><td>'+esc(p.admission_number+' — '+p.last_name+' '+p.first_name)+'</td><td>'+esc(p.session_name)+'</td><td>'+esc(p.term)+'</td><td>'+p.used_count+'/'+p.max_uses+'</td><td>'+new Date(p.expires_at).toLocaleDateString()+'</td><td>'+pill(status)+'</td><td>'+(status==='active'?'<button class="action-btn" data-pin-revoke="'+p.id+'">Revoke</button>':'—')+'</td></tr>';}))+'</div>';}
-function renderAcademicConfiguration(){const c=state.configuration||{},a=c.assessment||{ca_max:40,exam_max:60},report=c.report||{};const gradeDefaults=[{label:'A',min:75,remark:'Excellent'},{label:'B',min:65,remark:'Very Good'},{label:'C',min:50,remark:'Good'},{label:'D',min:40,remark:'Pass'},{label:'F',min:0,remark:'Needs Improvement'}];const grades=c.grades?.length?c.grades:gradeDefaults.map((g,i)=>({...g,min_score:g.min,grade_label:g.label}));return '<div class="tile"><h3>Assessment structure</h3><form class="form-grid" data-action="assessment"><label>Continuous assessment maximum<input name="caMax" type="number" min="0" max="100" step="0.01" value="'+esc(a.ca_max)+'" required></label><label>Examination maximum<input name="examMax" type="number" min="0" max="100" step="0.01" value="'+esc(a.exam_max)+'" required></label><div class="form-actions"><button class="primary">Save assessment structure</button></div></form><p class="muted">Both components must add up to 100. Teacher score entry uses these limits.</p></div><div class="tile"><h3>Grading scale</h3><form class="form-grid" data-action="grades">'+grades.map((g,i)=>'<label>Grade '+(i+1)+' label<input name="label'+i+'" value="'+esc(g.grade_label||g.label)+'" maxlength="8" required></label><label>Minimum score<input name="min'+i+'" type="number" min="0" max="100" step="0.01" value="'+esc(g.min_score??g.min_score??g.min)+'" required></label><label>Remark<input name="remark'+i+'" value="'+esc(g.remark)+'" maxlength="120" required></label>').join('')+'<div class="form-actions"><button class="primary">Save grading scale</button></div></form><p class="muted">Thresholds must descend from 100 to 0. The lowest band must begin at 0.</p></div><div class="tile"><h3>Compulsory and elective subjects</h3>'+form('Set subject requirement',[{name:'classId',label:'Class',required:true,options:state.classes.map(x=>({value:x.id,label:x.name}))},{name:'subjectId',label:'Subject',required:true,options:state.subjects.map(x=>({value:x.id,label:x.name}))},{name:'isCompulsory',label:'Requirement',required:true,options:[{value:'true',label:'Compulsory'},{value:'false',label:'Elective'}]}],'subjectRule')+table(['Class','Subject','Requirement'],(c.subjectRules||[]).map(x=>'<tr><td>'+esc(x.class_name)+'</td><td>'+esc(x.subject_name)+'</td><td>'+pill(x.is_compulsory?'Compulsory':'Elective')+'</td></tr>'))+'</div><div class="tile"><h3>Class teacher assignment</h3>'+form('Assign class teacher',[{name:'classId',label:'Class',required:true,options:state.classes.map(x=>({value:x.id,label:x.name}))},{name:'teacherId',label:'Teacher',required:true,options:state.teachers.filter(x=>x.status==='active').map(x=>({value:x.id,label:x.full_name}))}],'classTeacher')+table(['Class','Class teacher'],(c.classTeachers||[]).map(x=>'<tr><td>'+esc(x.class_name)+'</td><td>'+esc(x.teacher_name)+'</td></tr>'))+'</div><div class="tile"><h3>Report-sheet branding</h3><form class="form-grid" data-action="report"><label>School logo HTTPS URL<input name="logoUrl" type="url" value="'+esc(report.logo_url||'')+'" placeholder="https://…"></label><label>School motto<input name="motto" maxlength="240" value="'+esc(report.motto||'')+'"></label><label>Primary colour<input name="primaryColor" value="'+esc(report.primary_color||'#174A8B')+'" pattern="#[0-9A-Fa-f]{6}" required></label><label>Secondary colour<input name="secondaryColor" value="'+esc(report.secondary_color||'#D4AF37')+'" pattern="#[0-9A-Fa-f]{6}" required></label><label>Principal name<input name="principalName" maxlength="160" value="'+esc(report.principal_name||'')+'"></label><label>Report footer<input name="footerText" maxlength="300" value="'+esc(report.footer_text||'')+'"></label><div class="form-actions"><button class="primary">Save report branding</button></div></form></div><div class="tile"><h3>Student report comments</h3><form class="form-grid" data-action="comments"><label>Student<select name="studentId" required><option value="">Select student…</option>'+state.students.map(x=>'<option value="'+x.id+'">'+esc(x.admission_number+' — '+x.last_name+' '+x.first_name)+'</option>').join('')+'</select></label><label>Academic session<select name="sessionId" required><option value="">Select session…</option>'+state.sessions.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></label><label>Term<select name="term" required><option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option></select></label><label>Class teacher comment<input name="classTeacherComment" maxlength="500"></label><label>Principal comment<input name="principalComment" maxlength="500"></label><div class="form-actions"><button class="primary">Save report comments</button></div></form></div>';}
-function renderSecurity(){return '<div class="tile"><h3>Account security</h3><p>Change your password. This signs out other active sessions on this account.</p><form id="passwordForm" class="form-grid"><label>Current password<input name="currentPassword" type="password" required autocomplete="current-password"></label><label>New password<input name="newPassword" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></label><div class="form-actions"><button class="primary">Update password</button></div></form></div>';}
-
+function renderAcademicConfiguration(){
+ const c=state.configuration||{},a=c.assessment||{ca_max:40,exam_max:60},report=c.report||{};
+ const gradeDefaults=[{label:'A',min:75,remark:'Excellent'},{label:'B',min:65,remark:'Very Good'},{label:'C',min:50,remark:'Good'},{label:'D',min:40,remark:'Pass'},{label:'F',min:0,remark:'Needs Improvement'}];
+ const grades=c.grades?.length?c.grades:gradeDefaults.map(g=>({...g,min_score:g.min,grade_label:g.label}));
+ return '<div class="tile"><h3>Assessment structure</h3><p class="muted">Set the maximum score for each component. Both must add up to 100.</p><form class="form-grid" data-action="assessment"><label>Continuous assessment maximum<input name="caMax" type="number" min="0" max="100" step="0.01" value="'+esc(a.ca_max)+'" required></label><label>Examination maximum<input name="examMax" type="number" min="0" max="100" step="0.01" value="'+esc(a.exam_max)+'" required></label><div class="form-actions"><button class="primary">Save assessment structure</button></div></form></div>'+
+ '<div class="tile"><h3>Grading scale</h3><p class="muted">Enter the minimum score and remark for each grade. The lowest band must start at zero.</p><form class="form-grid" data-action="grades">'+grades.map((g,i)=>'<label>Grade '+(i+1)+' label<input name="label'+i+'" value="'+esc(g.grade_label||g.label)+'" maxlength="8" required></label><label>Minimum score<input name="min'+i+'" type="number" min="0" max="100" step="0.01" value="'+esc(g.min_score??g.min)+'" required></label><label>Remark<input name="remark'+i+'" value="'+esc(g.remark)+'" maxlength="120" required></label>').join('')+'<div class="form-actions"><button class="primary">Save grading scale</button></div></form></div>'+
+ '<div class="tile"><h3>Report-sheet details</h3><form class="form-grid" data-action="report"><label>School logo HTTPS URL<input name="logoUrl" type="url" value="'+esc(report.logo_url||'')+'" placeholder="https://…"></label><label>School motto<input name="motto" maxlength="240" value="'+esc(report.motto||'')+'"></label><label>Primary colour<input name="primaryColor" value="'+esc(report.primary_color||'#174A8B')+'" pattern="#[0-9A-Fa-f]{6}" required></label><label>Secondary colour<input name="secondaryColor" value="'+esc(report.secondary_color||'#D4AF37')+'" pattern="#[0-9A-Fa-f]{6}" required></label><label>Principal name<input name="principalName" maxlength="160" value="'+esc(report.principal_name||'')+'"></label><label>Report footer<input name="footerText" maxlength="300" value="'+esc(report.footer_text||'')+'"></label><div class="form-actions"><button class="primary">Save report details</button></div></form></div>'+
+ '<div class="tile"><h3>Student report comments</h3><form class="form-grid" data-action="comments"><label>Student<select name="studentId" required><option value="">Select student…</option>'+state.students.map(x=>'<option value="'+x.id+'">'+esc(x.admission_number+' — '+x.last_name+' '+x.first_name)+'</option>').join('')+'</select></label><label>Academic session<select name="sessionId" required><option value="">Select session…</option>'+state.sessions.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></label><label>Term<select name="term" required><option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option></select></label><label>Class teacher comment<input name="classTeacherComment" maxlength="500"></label><label>Principal comment<input name="principalComment" maxlength="500"></label><div class="form-actions"><button class="primary">Save report comments</button></div></form></div>';
+}
+function renderSubjectRules(){
+ const c=state.configuration||{};
+ return '<div class="tile"><h3>Compulsory and elective subjects</h3><p class="muted">Set whether a subject is required for a class.</p>'+
+ form('Set subject requirement',[{name:'classId',label:'Class',required:true,options:state.classes.map(x=>({value:x.id,label:x.name}))},{name:'subjectId',label:'Subject',required:true,options:state.subjects.map(x=>({value:x.id,label:x.name}))},{name:'isCompulsory',label:'Requirement',required:true,options:[{value:'true',label:'Compulsory'},{value:'false',label:'Elective'}]}],'subjectRule')+
+ table(['Class','Subject','Requirement'],(c.subjectRules||[]).map(x=>'<tr><td>'+esc(x.class_name)+'</td><td>'+esc(x.subject_name)+'</td><td>'+pill(x.is_compulsory?'Compulsory':'Elective')+'</td></tr>'))+'</div>';
+}
+function renderClassTeacherAssignment(){
+ const c=state.configuration||{};
+ return '<div class="tile"><h3>Class teacher assignment</h3><p class="muted">Assign one class teacher to each class.</p>'+
+ form('Assign class teacher',[{name:'classId',label:'Class',required:true,options:state.classes.map(x=>({value:x.id,label:x.name}))},{name:'teacherId',label:'Teacher',required:true,options:state.teachers.filter(x=>x.status==='active').map(x=>({value:x.id,label:x.full_name}))}],'classTeacher')+
+ table(['Class','Class teacher'],(c.classTeachers||[]).map(x=>'<tr><td>'+esc(x.class_name)+'</td><td>'+esc(x.teacher_name)+'</td></tr>'))+'</div>';
+}
 function renderProgressionPanel(){const sessions=state.sessions.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));const candidateRows=state.progressionCandidates.map(st=>'<tr><td><input type="checkbox" name="include_'+st.id+'" value="yes" aria-label="Include '+esc(st.admission_number)+'"></td><td>'+esc(st.admission_number)+'</td><td>'+esc(st.last_name+' '+st.first_name+' '+(st.other_names||''))+'</td><td>'+esc(st.class_name||'—')+'</td><td><select name="decision_'+st.id+'"><option value="promoted">Promote</option><option value="repeated">Repeat class</option><option value="graduated">Graduate</option></select></td><td><select name="targetClass_'+st.id+'">'+state.classes.map(cl=>'<option value="'+cl.id+'" '+(String(cl.id)===String(st.class_id)?'selected':'')+'>'+esc(cl.name)+'</option>').join('')+'</select></td><td><input name="note_'+st.id+'" maxlength="500" placeholder="Optional note"></td></tr>').join('');return '<div class="tile"><h3>Student promotion and academic progression</h3><p>Load students from a completed academic session, then explicitly select the students and decisions to apply. Each decision creates a dated enrollment and progression record.</p><form class="form-grid" data-action="progressionLoad"><label>From academic session<select name="sourceSessionId" required><option value="">Select source session…</option>'+sessions.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></label><label>To academic session<select name="targetSessionId" required><option value="">Select destination session…</option>'+sessions.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></label><div class="form-actions"><button class="primary">Load eligible students</button></div></form>'+(state.progressionCandidates.length?'<form data-action="progressionExecute"><input type="hidden" name="sourceSessionId" value="'+esc(state.progressionSourceSessionId)+'"><input type="hidden" name="targetSessionId" value="'+esc(state.progressionTargetSessionId)+'"><p><b>'+state.progressionCandidates.length+'</b> eligible students. Select only the students to process. Promotion requires a different destination class; repeating retains the current class; graduation closes enrollment.</p><div class="table-wrap"><table><thead><tr><th>Select</th><th>Admission</th><th>Student</th><th>Current class</th><th>Decision</th><th>Destination class</th><th>Note</th></tr></thead><tbody>'+candidateRows+'</tbody></table></div><div class="form-actions"><button class="primary">Apply selected decisions</button></div></form>':'<p class="muted">Load a source session to view eligible active students. Students already processed for the destination session are excluded.</p>')+(state.progressionHistory?'<div class="tile"><h4>Progression history: '+esc(state.progressionHistory.student.last_name+' '+state.progressionHistory.student.first_name)+' ('+esc(state.progressionHistory.student.admission_number)+')</h4>'+table(['From session','From class','Decision','To session','To class','Date'],state.progressionHistory.history.map(h=>'<tr><td>'+esc(h.from_session)+'</td><td>'+esc(h.from_class)+'</td><td>'+pill(h.decision)+'</td><td>'+esc(h.to_session)+'</td><td>'+esc(h.to_class||'Graduated')+'</td><td>'+new Date(h.created_at).toLocaleDateString()+'</td></tr>'))+table(['Enrollment session','Class','Status'],state.progressionHistory.enrollments.map(en=>'<tr><td>'+esc(en.session_name)+'</td><td>'+esc(en.class_name)+'</td><td>'+pill(en.enrollment_status)+'</td></tr>'))+'</div>':'')+'</div>';}
 
+function renderSubmissionMonitoringPanel(){
+ const active=state.sessions.find(x=>x.is_active);
+ return '<div class="tile"><h2>Teacher submission progress</h2><p class="muted">Compare each teacher’s assigned student-subject entries with drafts and submitted results for a selected session and term.</p>'+
+ '<div class="monitor-filters"><label>Academic session<select id="monitorSession">'+state.sessions.map(x=>'<option value="'+x.id+'" '+(String(x.id)===String(active?.id||'')?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>'+
+ '<label>Teacher<select id="monitorTeacher"><option value="">All teachers</option>'+state.teachers.map(x=>'<option value="'+x.id+'">'+esc(x.full_name)+'</option>').join('')+'</select></label>'+
+ '<label>Term<select id="monitorTerm"><option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option></select></label>'+
+ '<div class="form-actions"><button type="button" id="refreshMonitoring" class="primary">Update report</button></div></div>'+
+ '<div id="monitorSummary" class="monitor-summary"></div><div id="monitorResults" class="table-wrap"></div></div>';
+}
+function refreshSubmissionMonitoring(){
+ const target=$('monitorResults');if(!target)return;
+ const sessionId=$('monitorSession')?.value,term=$('monitorTerm')?.value||'first',teacherId=$('monitorTeacher')?.value||'';
+ if(!sessionId){target.innerHTML='<p class="empty">Create an academic session before monitoring submissions.</p>';return;}
+ const activeStudents=state.students.filter(x=>String(x.status).toLowerCase()==='active');
+ const filteredAssignments=state.assignments.filter(a=>!teacherId||String(a.teacher_id)===String(teacherId));
+ let expectedTotal=0,submittedTotal=0,draftTotal=0,outstandingTotal=0;
+ const rows=filteredAssignments.map(a=>{
+  const classStudents=activeStudents.filter(st=>String(st.class_id)===String(a.class_id));
+  const studentIds=new Set(classStudents.map(st=>String(st.id)));
+  const records=state.results.filter(r=>studentIds.has(String(r.student_id))&&String(r.subject_id)===String(a.subject_id)&&String(r.session_id)===String(sessionId)&&String(r.term).toLowerCase()===term);
+  const submitted=records.filter(r=>['submitted','approved','published'].includes(String(r.status).toLowerCase())).length;
+  const drafts=records.filter(r=>String(r.status).toLowerCase()==='draft').length;
+  const expected=classStudents.length;
+  const outstanding=Math.max(expected-submitted-drafts,0);
+  const progress=expected?Math.round(submitted/expected*100):0;
+  expectedTotal+=expected;submittedTotal+=submitted;draftTotal+=drafts;outstandingTotal+=outstanding;
+  return '<tr><td>'+esc(a.teacher_name)+'</td><td>'+esc(a.class_name)+'</td><td>'+esc(a.subject_name)+'</td><td>'+expected+'</td><td>'+submitted+'</td><td>'+drafts+'</td><td>'+outstanding+'</td><td>'+progress+'%</td></tr>';
+ });
+ $('monitorSummary').innerHTML=[
+  ['Expected entries',expectedTotal],
+  ['Submitted / approved / published',submittedTotal],
+  ['Drafts',draftTotal],
+  ['Outstanding',outstandingTotal]
+ ].map(x=>'<div class="monitor-stat"><span>'+esc(x[0])+'</span><strong>'+x[1]+'</strong></div>').join('');
+ target.innerHTML=table(['Teacher','Class','Subject','Students','Submitted+','Drafts','Outstanding','Progress'],rows);
+}
 function renderAdmin(){
  const active=state.sessions.find(s=>s.is_active);
+ const pending=state.results.filter(r=>r.status==='submitted').length;
  $('overviewContent').innerHTML=
-  '<div class="tile"><h2>Welcome to your school workspace</h2><p>Use the menu to manage students, staff, academic setup and published results.</p><p class="muted">Current academic session: <b>'+esc(active?.name||'Not set')+'</b></p></div>'+
-  '<div class="panel-grid"><div class="tile"><h3>Results awaiting review</h3><strong class="summary-number">'+state.results.filter(r=>r.status==='submitted').length+'</strong><p class="muted">Submitted by teachers and waiting for your approval.</p><button class="action-btn" data-open-view="results">Review results</button></div><div class="tile"><h3>School setup</h3><p>'+state.students.length+' students · '+state.teachers.length+' teachers · '+state.classes.length+' classes</p><p class="muted">Keep your school records and assignments up to date.</p><button class="action-btn" data-open-view="students">Open student records</button></div></div>';
+  '<div class="tile"><h2>Welcome to your school workspace</h2><p>Manage your students, teachers and academic results from the menu.</p><p class="muted">Current academic session: <b>'+esc(active?.name||'Not set')+'</b></p><div class="quick-links"><button class="action-btn" data-open-view="students">Open student records</button><button class="action-btn" data-open-view="results">Review submitted results ('+pending+')</button></div></div>'+
+  '<div class="panel-grid"><div class="tile"><h3>Students</h3><strong class="summary-number">'+state.students.length+'</strong><p class="muted">Registered in your school.</p><button class="action-btn" data-open-view="students">Manage students</button></div><div class="tile"><h3>Teachers</h3><strong class="summary-number">'+state.teachers.length+'</strong><p class="muted">Accounts in your school.</p><button class="action-btn" data-open-view="teachers">Manage teachers</button></div></div>';
+
  $('studentsContent').innerHTML=
   form('Register a student',[
    {name:'admissionNumber',label:'Admission number',required:true},
@@ -105,8 +175,8 @@ function renderAdmin(){
    {name:'classId',label:'Class',options:state.classes.map(c=>({value:c.id,label:c.name}))}
   ],'student','Register student')+
   renderStudentDirectory()+
-  '<div class="tile"><h3>Import students from a spreadsheet</h3><p>Upload a CSV file using the provided template. Existing admission numbers will be skipped.</p><p><a href="data:text/csv;charset=utf-8,admission_number%2Cfirst_name%2Clast_name%2Cother_names%2Cclass_name%0AADM001%2CJane%2CDoe%2C%2CSS1" download="scolivra-students-template.csv">Download student CSV template</a></p><label>Choose CSV file<input id="studentCsvFile" type="file" accept=".csv,text/csv"></label></div>'+
-  renderProgressionPanel();
+  '<details class="disclosure"><summary>Import students from a CSV file</summary><div class="disclosure-body"><p class="muted">Use the template and include one student per row. Existing admission numbers will be skipped.</p><p><a href="data:text/csv;charset=utf-8,admission_number%2Cfirst_name%2Clast_name%2Cother_names%2Cclass_name%0AADM001%2CJane%2CDoe%2C%2CSS1" download="scolivra-students-template.csv">Download student CSV template</a></p><label>Choose CSV file<input id="studentCsvFile" type="file" accept=".csv,text/csv"></label></div></details>';
+
  $('teachersContent').innerHTML=
   form('Create a teacher account',[
    {name:'name',label:'Teacher full name',required:true},
@@ -114,21 +184,33 @@ function renderAdmin(){
    {name:'temporaryPassword',label:'Temporary password (minimum 10 characters)',type:'password',required:true}
   ],'teacher','Create teacher account')+
   renderTeacherDirectory()+
+  '<details class="disclosure"><summary>Teaching assignments</summary><div class="disclosure-body">'+
   form('Assign a teacher to a class and subject',[
    {name:'teacherId',label:'Teacher',required:true,options:state.teachers.filter(t=>t.status==='active').map(t=>({value:t.id,label:t.full_name}))},
    {name:'classId',label:'Class',required:true,options:state.classes.map(c=>({value:c.id,label:c.name}))},
    {name:'subjectId',label:'Subject',required:true,options:state.subjects.map(s=>({value:s.id,label:s.name}))}
-  ],'assignment','Save assignment')+
-  renderAssignmentDirectory();
- $('academicsContent').innerHTML=
-  form('Create academic session',[{name:'name',label:'Session (YYYY/YYYY)',required:true,placeholder:'2026/2027'}],'session','Create session')+
-  form('Add a class',[{name:'name',label:'Class name',required:true,placeholder:'SS1 A'}],'class','Add class')+
+  ],'assignment','Save assignment')+renderAssignmentDirectory()+
+  '</div></details>'+
+  '<details class="disclosure"><summary>Class teacher assignments</summary><div class="disclosure-body">'+renderClassTeacherAssignment()+'</div></details>';
+
+ $('subjectsContent').innerHTML=
+  form('Add a class',[{name:'name',label:'Class name',required:true,placeholder:'e.g. JSS 1 or SS 1'}],'class','Add class')+
+  '<div class="tile"><h3>Classes</h3>'+table(['Class'],state.classes.map(c=>'<tr><td>'+esc(c.name)+'</td></tr>'))+'</div>'+
   form('Add a subject',[{name:'name',label:'Subject name',required:true},{name:'code',label:'Subject code'}],'subject','Add subject')+
-  '<div class="tile"><h3>Academic sessions</h3>'+table(['Session','Status','Action'],state.sessions.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+pill(s.is_active?'active':'inactive')+'</td><td>'+(s.is_active?'Current':'<button class="action-btn" data-session="'+s.id+'">Set active</button>')+'</td></tr>'))+'</div>'+
-  renderAcademicConfiguration();
- $('reportsContent').innerHTML=renderResultPinManager()+
-  '<div class="tile"><h3>School activity</h3>'+table(['Date','Action','Record'],(state.audit||[]).map(e=>'<tr><td>'+new Date(e.created_at).toLocaleString()+'</td><td>'+esc(e.action)+'</td><td>'+esc(e.entity_type)+' #'+esc(e.entity_id||'—')+'</td></tr>'))+'</div>';
- $('settingsContent').innerHTML=renderSecurity();
+  '<div class="tile"><h3>Subjects</h3>'+table(['Subject','Code','Status'],state.subjects.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.code||'—')+'</td><td>'+pill(x.active?'active':'inactive')+'</td></tr>'))+'</div>'+
+  '<details class="disclosure"><summary>Compulsory and elective subject rules</summary><div class="disclosure-body">'+renderSubjectRules()+'</div></details>';
+
+ $('sessionsContent').innerHTML=
+  form('Create academic session',[{name:'name',label:'Session (YYYY/YYYY)',required:true,placeholder:'2026/2027'}],'session','Create session')+
+  '<div class="tile"><h3>Academic sessions</h3>'+table(['Session','Status','Action'],state.sessions.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+pill(x.is_active?'active':'inactive')+'</td><td>'+(x.is_active?'Current':'<button class="action-btn" data-session="'+x.id+'">Set as current</button>')+'</td></tr>'))+'</div>'+
+  '<details class="disclosure"><summary>Student promotion and progression</summary><div class="disclosure-body">'+renderProgressionPanel()+'</div></details>';
+
+ $('monitoringContent').innerHTML=renderSubmissionMonitoringPanel();
+ refreshSubmissionMonitoring();
+
+ $('settingsContent').innerHTML=renderSecurity()+
+  '<details class="disclosure"><summary>Assessment, grading and report settings</summary><div class="disclosure-body">'+renderAcademicConfiguration()+'</div></details>'+
+  '<details class="disclosure"><summary>School activity</summary><div class="disclosure-body">'+table(['Date','Action','Record'],(state.audit||[]).map(e=>'<tr><td>'+new Date(e.created_at).toLocaleString()+'</td><td>'+esc(e.action)+'</td><td>'+esc(e.entity_type)+' #'+esc(e.entity_id||'—')+'</td></tr>'))+'</div></details>';
 }
 function renderClassTeacherComments(){
  const classes=state.myClass?.classes||[];
@@ -160,7 +242,9 @@ function renderTeacher(){
 }
 function renderResults(){
  const rows=state.results.map(r=>'<tr><td>'+esc(r.admission_number)+'</td><td>'+esc(r.last_name+' '+r.first_name)+'</td><td>'+esc(r.subject_name)+'</td><td>'+esc(r.session_name)+'</td><td>'+esc(r.term)+'</td><td>'+esc(r.ca_score??'—')+'</td><td>'+esc(r.exam_score??'—')+'</td><td>'+esc(r.total_score??'—')+'</td><td>'+pill(r.status)+'</td><td>'+(state.user.role==='school_admin'&&r.status==='submitted'?'<button class="action-btn" data-approve-result="'+r.id+'">Approve</button>':state.user.role==='school_admin'&&r.status==='approved'?'<button class="action-btn" data-publish="'+r.id+'">Publish</button>':r.status==='published'?'<button class="action-btn" data-report="'+r.student_id+'" data-session="'+r.session_id+'" data-term="'+r.term+'">Print report</button>':'—')+'</td></tr>');
- const target=state.user.role==='teacher'?$('submissionsContent'):$('resultsContent');target.innerHTML='<div class="tile"><h2>'+(state.user.role==='school_admin'?'Result review':'My submitted results')+'</h2><p>'+(state.user.role==='school_admin'?'Review teacher submissions, approve checked results and publish approved records.':'See the current status of your saved and submitted results.')+'</p>'+table(['Admission','Student','Subject','Session','Term','CA','Exam','Total','Status','Action'],rows)+'</div>';
+ const target=state.user.role==='teacher'?$('submissionsContent'):$('resultsContent');
+ target.innerHTML='<div class="tile"><h2>'+(state.user.role==='school_admin'?'Result review and publication':'My result status')+'</h2><p>'+(state.user.role==='school_admin'?'Review submitted scores, approve them and publish reports for students and parents.':'Track the results you have saved and submitted for review.')+'</p>'+table(['Admission no.','Student','Subject','Session','Term','CA','Exam','Total','Status','Action'],rows)+'</div>'+
+ (state.user.role==='school_admin'?'<details class="disclosure"><summary>Parent result access PINs</summary><div class="disclosure-body">'+renderResultPinManager()+'</div></details>':'');
 }
 function buildTeacherScoreSheet(){
  const assignment=$('sheetAssignment')?.value||'',sessionId=$('sheetSession')?.value||'',term=$('sheetTerm')?.value||'';
@@ -212,6 +296,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id==='passwor
 if(a==='session')await api('school/sessions',{method:'POST',body:JSON.stringify(d)});if(a==='class')await api('school/classes',{method:'POST',body:JSON.stringify(d)});if(a==='subject')await api('school/subjects',{method:'POST',body:JSON.stringify(d)});if(a==='teacher')await api('school/teachers',{method:'POST',body:JSON.stringify(d)});if(a==='assignment')await api('school/assignments',{method:'POST',body:JSON.stringify(d)});if(a==='student')await api('school/students',{method:'POST',body:JSON.stringify(d)});if(a==='resultPin'){const issued=await api('school/result-pins',{method:'POST',body:JSON.stringify({studentId:Number(d.studentId),sessionId:Number(d.sessionId),term:d.term,expiresOn:d.expiresOn,maxUses:Number(d.maxUses)})});state.resultPinNotice=issued.message+' PIN: '+issued.pin+' · Expiry: '+issued.expiresOn+' · Maximum uses: '+issued.maxUses;}if(a==='progressionLoad'){const source=String(d.sourceSessionId||''),target=String(d.targetSessionId||'');if(!source||!target||source===target)throw Error('Choose two different academic sessions.');const loaded=await api('school/progression/candidates?sessionId='+encodeURIComponent(source)+'&targetSessionId='+encodeURIComponent(target));state.progressionCandidates=loaded.students;state.progressionSourceSessionId=source;state.progressionTargetSessionId=target;state.progressionHistory=null;}if(a==='progressionExecute'){const decisions=state.progressionCandidates.filter(st=>d['include_'+st.id]==='yes').map(st=>({studentId:st.id,decision:d['decision_'+st.id],targetClassId:d['decision_'+st.id]==='graduated'?null:d['targetClass_'+st.id],note:d['note_'+st.id]||''}));if(!decisions.length)throw Error('Select at least one student to process.');if(!confirm('Apply '+decisions.length+' student progression decision(s)? This updates current class/status and permanently records the history.'))return;const result=await api('school/progression/execute',{method:'POST',body:JSON.stringify({sourceSessionId:Number(d.sourceSessionId),targetSessionId:Number(d.targetSessionId),decisions})});state.progressionCandidates=[];state.progressionHistory=null;notice(result.message+' Promoted: '+result.counts.promoted+', repeated: '+result.counts.repeated+', graduated: '+result.counts.graduated+'.');}if(a==='activate')await api('platform/owner/schools/'+d.schoolId+'/subscriptions/activate',{method:'POST',body:JSON.stringify({planName:d.planName,billingCycle:d.billingCycle,amountMinor:Number(d.amountMinor),paymentReference:d.paymentReference})});if(a==='suspend')await api('platform/owner/schools/'+d.schoolId+'/suspend',{method:'PATCH'});if(a==='assessment')await api('school/configuration/assessment',{method:'PUT',body:JSON.stringify(d)});if(a==='subjectRule')await api('school/configuration/subject-rule',{method:'PUT',body:JSON.stringify({...d,isCompulsory:d.isCompulsory==='true'})});if(a==='classTeacher')await api('school/configuration/class-teacher',{method:'PUT',body:JSON.stringify(d)});if(a==='report')await api('school/configuration/report',{method:'PUT',body:JSON.stringify(d)});if(a==='comments')await api('school/configuration/comments',{method:'PUT',body:JSON.stringify(d)});if(a==='grades'){const bands=[];for(let i=0;i<12;i++){if(d['label'+i]===undefined)break;bands.push({label:d['label'+i],minScore:Number(d['min'+i]),remark:d['remark'+i]});}await api('school/configuration/grades',{method:'PUT',body:JSON.stringify({bands})});}if(a==='result'){const [classId,subjectId]=d.assignment.split(':');const save=async submit=>api('school/results',{method:'POST',body:JSON.stringify({studentId:Number(d.studentId),subjectId:Number(subjectId),sessionId:Number(d.sessionId),term:d.term,caScore:d.caScore,examScore:d.examScore,submit})});await save(false);if(confirm('Draft saved. Submit this result for administrator review now?'))await save(true);}
 notice(state.resultPinNotice||'Saved successfully.');state.resultPinNotice=null;await boot();}catch(x){notice(x.message,true);}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{
+ if(b.id==='refreshMonitoring'){refreshSubmissionMonitoring();return;}
  if(b.dataset.openView){showView(b.dataset.openView);return;}if(b.dataset.loadClassComments){
   const classId=$('classTeacherClass')?.value,sessionId=$('classTeacherSession')?.value,term=$('classTeacherTerm')?.value;
   if(!classId||!sessionId||!term)throw Error('Select a class, academic session and term.');
