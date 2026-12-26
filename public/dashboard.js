@@ -19,9 +19,9 @@ async function boot(){
  }catch(e){notice(e.message,true);}
 }
 async function loadOwner(){
- const [a,b,c]=await Promise.all([api('platform/owner/schools'),api('platform/owner/subscriptions'),api('platform/owner/audit')]);
- state.schools=a.schools;state.subscriptions=b.subscriptions;state.audit=c.events||[];
- const activeSubs=b.subscriptions.filter(x=>x.status==='active'&&new Date(x.ends_at)>new Date()).length;
+  const [a,c]=await Promise.all([api('platform/owner/schools'),api('platform/owner/audit')]);
+  state.schools=a.schools;state.audit=c.events||[];
+
  $('stats').innerHTML=[
   ['Schools',a.schools.length],
   ['Awaiting approval',a.schools.filter(x=>x.status==='pending').length],
@@ -31,22 +31,13 @@ async function loadOwner(){
   '<div class="tile"><h2>Platform at a glance</h2><p>Manage school applications and access from one place.</p><div class="quick-links"><button class="action-btn" data-open-view="schools">Review school applications</button></div></div>'+
   '<div class="tile"><h3>Recent school applications</h3>'+table(['School','Portal','Status'],a.schools.slice(0,6).map(s=>'<tr><td>'+esc(s.name)+'</td><td>/'+esc(s.slug)+'</td><td>'+pill(s.status)+'</td></tr>'))+'</div>';
  $('schoolsContent').innerHTML='<div class="tile"><h2>School applications</h2><p>Approve eligible schools or suspend access when necessary. School records are retained.</p>'+table(['School','Portal','Contact','Students','Teachers','Status','Action'],a.schools.map(s=>'<tr><td>'+esc(s.name)+'</td><td>/'+esc(s.slug)+'</td><td>'+esc(s.contact_email)+'</td><td>'+Number(s.student_count||0).toLocaleString()+'</td><td>'+Number(s.teacher_count||0).toLocaleString()+'</td><td>'+pill(s.status)+'</td><td>'+(s.status==='pending'?'<button class="action-btn" data-approve="'+s.id+'">Approve</button> <button class="action-btn" data-reject="'+s.id+'">Reject</button>':s.status==='approved'?'<button class="action-btn" data-suspend="'+s.id+'">Suspend</button>':s.status==='suspended'?'<button class="action-btn" data-reactivate="'+s.id+'">Reactivate</button>':'—')+'</td></tr>'))+'</div>';
-  {name:'schoolId',label:'Approved school',required:true,options:approved.map(s=>({value:s.id,label:s.name+' ('+s.slug+')'}))},
-  {name:'planName',label:'Plan name',required:true,placeholder:'Standard'},
-  {name:'billingCycle',label:'Billing cycle',required:true,options:[{value:'termly',label:'Termly (4 months)'},{value:'annually',label:'Annually (12 months)'}]},
-  {name:'amountMinor',label:'Amount in kobo',type:'number',min:'1',required:true,placeholder:'5000000'},
-  {name:'paymentDate',label:'Bank transfer payment date',type:'date',required:true},
-  {name:'paymentReference',label:'Verified bank transfer reference',required:true,placeholder:'Verified transfer reference'}
- ],'activate','Activate subscription')+
- '<p class="muted">Activate only after independently confirming the transfer in the school bank account.</p>'+
- '<div class="tile"><h3>Subscription history</h3>'+table(['School','Plan','Cycle','Amount','Payment date','Reference','Recorded','Expires','Status'],b.subscriptions.map(s=>'<tr><td>'+esc(s.school_name)+'</td><td>'+esc(s.plan_name)+'</td><td>'+esc(s.billing_cycle)+'</td><td>₦'+(Number(s.amount_minor)/100).toLocaleString()+'</td><td>'+new Date(s.payment_date).toLocaleDateString()+'</td><td>'+esc(s.payment_reference||'—')+'</td><td>'+new Date(s.created_at).toLocaleDateString()+'</td><td>'+new Date(s.ends_at).toLocaleDateString()+'</td><td>'+pill(s.status)+'</td></tr>'))+'</div>';
  $('activityContent').innerHTML='<div class="tile"><h2>Platform activity</h2><p>Recent approvals and administrative actions.</p>'+table(['Date','User','Action','School','Record'],state.audit.map(e=>'<tr><td>'+new Date(e.created_at).toLocaleString()+'</td><td>'+esc(e.actor||'System')+'</td><td>'+esc(e.action)+'</td><td>'+esc(e.school_name||'Platform')+'</td><td>'+esc(e.entity_type)+' #'+esc(e.entity_id||'—')+'</td></tr>'))+'</div>';
  $('settingsContent').innerHTML=renderSecurity();
  $('resultsContent').innerHTML='<p class="empty">Student scores remain inside each school workspace. Platform-owner access does not expose school result records.</p>';
 }
 
 const navigation={
- platform_owner:[['overview','Overview'],['schools','Schools'],,['activity','Activity'],['settings','Account settings']],
+ platform_owner:[['overview','Overview'],['schools','Schools'],['activity','Activity'],['settings','Account settings']],
  school_admin:[['overview','Overview'],['students','Students'],['teachers','Teachers'],['subjects','Subjects'],['sessions','Academic sessions'],['results','Results'],['monitoring','Submission monitoring'],['settings','Settings']],
  teacher:[['overview','Overview'],['assignments','My classes'],['result-entry','Enter results'],['submissions','Result status'],['settings','Account settings']]
 };
