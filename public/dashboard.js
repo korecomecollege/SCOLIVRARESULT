@@ -147,6 +147,12 @@ function refreshSubmissionMonitoring(){
  ].map(x=>'<div class="monitor-stat"><span>'+esc(x[0])+'</span><strong>'+x[1]+'</strong></div>').join('');
  target.innerHTML=table(['Teacher','Class','Subject','Students','Submitted+','Drafts','Outstanding','Progress'],rows);
 }
+function renderSecurity(){
+ return '<div class="tile"><h3>Account security</h3><p class="muted">Change your password. Other signed-in sessions will be revoked after the change.</p><form id="passwordForm" class="form-grid">'+
+  '<label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label>'+
+  '<label>New password<input name="newPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required><small>Use at least 12 characters.</small></label>'+
+  '<div class="form-actions"><button class="primary" type="submit">Update password</button></div></form></div>';
+}
 function renderAdmin(){
  const active=state.sessions.find(s=>s.is_active);
  const pending=state.results.filter(r=>r.status==='submitted').length;
