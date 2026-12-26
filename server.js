@@ -8,6 +8,7 @@ app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({origin:process.env.APP_URL||'http://localhost:3000'}));
 app.use(express.static('public'));
+app.get('/',(_req,res)=>res.sendFile(require('path').join(__dirname,'public','index.html')));
 
 if(process.env.PREVIEW_ONLY!=='true'){
   const rateLimit=require('express-rate-limit');

@@ -1,1 +1,104 @@
 .workspace{background:#f4f7f5;color:#17352b}.workspace-nav{display:flex;align-items:center;gap:18px}.workspace-nav span{font-size:13px;color:#53675f}.small{padding:9px 14px!important}.dashboard{max-width:1440px;margin:0 auto;padding:32px 4%;display:grid;grid-template-columns:230px minmax(0,1fr);gap:34px}.side{position:sticky;top:24px;align-self:start;background:#fff;border:1px solid #e2ebe5;border-radius:18px;padding:24px}.side h2{font-size:23px;margin:10px 0}.muted{color:#718078;font-size:14px;line-height:1.6}.side nav{display:grid;gap:7px;margin-top:25px}.side nav a{padding:11px 12px;border-radius:9px;color:#52665d;text-decoration:none;font-size:14px}.side nav a.active,.side nav a:hover{background:#e9f4ed;color:#08734f}.main-panel{min-width:0}.section-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:8px 0 22px}.section-head h1{font-size:34px;margin:8px 0}.section-head h2{font-size:25px;margin:7px 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat,.panel,.tile{background:#fff;border:1px solid #e2ebe5;border-radius:15px;padding:20px}.stat span{display:block;color:#718078;font-size:12px}.stat strong{display:block;font-size:27px;margin-top:9px}.panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tile h3,.panel h3{margin:0 0 14px;font-size:17px}.tile p{font-size:13px;color:#718078;line-height:1.6}.workspace-section{margin-top:48px}.panel{overflow:auto}.data-table{width:100%;border-collapse:collapse;font-size:13px}.data-table th,.data-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf1ee;white-space:nowrap}.data-table th{color:#64766d;font-weight:600}.pill{display:inline-block;border-radius:30px;padding:5px 9px;background:#edf3ef;font-size:11px;text-transform:capitalize}.pill.active,.pill.published,.pill.approved{background:#e4f5eb;color:#08734f}.pill.pending,.pill.submitted{background:#fff4dc;color:#91620b}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid label{display:grid;gap:6px;font-size:12px;color:#586c62}.form-grid input,.form-grid select{width:100%;padding:11px;border:1px solid #dce6df;border-radius:8px;background:#fff;color:#17352b}.form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.notice{display:none;padding:12px 15px;border-radius:10px;background:#e7f4ec;color:#08734f;margin-bottom:18px;font-size:13px}.notice.error{display:block;background:#fff0ed;color:#a33c2d}.notice.show{display:block}.empty{color:#718078;font-size:13px;padding:10px 0}.action-btn{border:0;border-radius:7px;background:#e9f4ed;color:#08734f;padding:7px 10px;cursor:pointer;font-size:12px}.action-btn:disabled{opacity:.5;cursor:not-allowed}.workspace button.primary{border:0;cursor:pointer}.workspace-section{scroll-margin-top:25px}@media(max-width:900px){.dashboard{grid-template-columns:1fr}.side{position:static}.side nav{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.dashboard{padding:22px 4%}.panel-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.section-head h1{font-size:28px}.workspace-nav span{display:none}}
+/* Typography and responsive workspace refinement */
+.workspace{font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1,'ss01' 1}
+.workspace .side h2,.workspace .section-head h1,.workspace .section-head h2,.workspace .tile h3,.workspace .panel h3{font-family:'Newsreader',Georgia,serif;letter-spacing:-.025em;font-weight:600}
+.workspace .side h2{font-size:27px}.workspace .section-head h1{font-size:38px;line-height:1.08}.workspace .section-head h2{font-size:29px}.workspace .stat strong{font-size:29px;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.workspace .stat span,.workspace .eyebrow,.workspace .muted,.workspace .data-table,.workspace .form-grid label{font-family:'IBM Plex Sans',sans-serif}
+.workspace .data-table{font-size:13px;font-variant-numeric:tabular-nums}.workspace .data-table th{font-size:11px;letter-spacing:.055em;text-transform:uppercase}.workspace .data-table th,.workspace .data-table td{padding:13px 12px}.workspace .form-grid input,.workspace .form-grid select{min-height:44px;font:14px 'IBM Plex Sans',sans-serif}.workspace button{min-height:40px;font-family:'IBM Plex Sans',sans-serif}.workspace .action-btn{min-height:34px}
+@media(max-width:900px){.dashboard{gap:18px;padding:24px 3%}.side{padding:20px}.stats{gap:10px}.stat{padding:16px}}
+@media(max-width:600px){.dashboard{display:flex;flex-direction:column;gap:18px;padding:14px 12px}.side{position:relative;top:auto;padding:15px;border-radius:12px}.side h2{font-size:24px;margin:4px 0}.side .eyebrow{margin-bottom:4px}.side nav{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 0 2px;margin-top:12px;scrollbar-width:thin}.side nav a{flex:0 0 auto;white-space:nowrap;padding:10px 13px;font-size:13px}.main-panel{width:100%;min-width:0}.section-head{align-items:flex-start;flex-direction:row;gap:10px;margin:5px 0 16px}.section-head h1{font-size:31px!important}.section-head h2{font-size:26px!important}.section-head .muted{font-size:13px}.section-head button{flex:0 0 auto;padding:9px 11px!important;font-size:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:14px;border-radius:11px}.stat strong{font-size:25px}.stat span{font-size:11px}.panel-grid{grid-template-columns:minmax(0,1fr);gap:11px}.stat,.panel,.tile{border-radius:11px;padding:15px}.workspace-section{margin-top:30px}.workspace-section .section-head{margin-bottom:14px}.panel{overflow-x:auto;-webkit-overflow-scrolling:touch}.data-table{min-width:640px}.form-grid{grid-template-columns:minmax(0,1fr);gap:11px}.form-grid label{font-size:12px}.form-grid input,.form-grid select{font-size:16px;min-height:46px}.form-actions button{width:100%;min-height:46px}.workspace-nav{gap:8px}.workspace-nav span{display:none}.nav{height:60px;padding:0 14px}.brand{font-size:20px}.notice{font-size:13px}.pill{white-space:nowrap}}
+@media(max-width:360px){.dashboard{padding:10px}.section-head{flex-wrap:wrap}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:22px}}
+
+/* Unified SCOLIVRA identity in authenticated workspaces */
+.workspace .brand{gap:10px}.workspace .brand-symbol{width:36px;height:36px;flex-basis:36px}.workspace .brand-name{font-family:'IBM Plex Sans',sans-serif;font-size:18px;letter-spacing:.1em}.workspace .brand-name small{font-size:7px;color:#758198}
+.workspace .section-head .eyebrow{color:#94732d}
+
+
+
+/* Role-specific typography copied from the corresponding Korecome portal styles. */
+/* Korecome administrator portal: Arial, 14px base, compact headings and controls. */
+.workspace-role-school_admin,
+.workspace-role-school_admin *{font-family:Arial,sans-serif!important}
+.workspace-role-school_admin{font-size:14px!important;line-height:1.5!important;font-feature-settings:normal!important}
+.workspace-role-school_admin .section-head h1{font-size:27px!important;line-height:1.2!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-school_admin .section-head h2,
+.workspace-role-school_admin .side h2{font-size:19px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-school_admin .panel h3,
+.workspace-role-school_admin .tile h3{font-size:17px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-school_admin .stat strong{font-size:28px!important;font-weight:700!important;letter-spacing:normal!important;font-variant-numeric:normal!important}
+.workspace-role-school_admin label,.workspace-role-school_admin .form-grid label{font-size:13px!important;font-weight:600!important}
+.workspace-role-school_admin input,.workspace-role-school_admin select,.workspace-role-school_admin textarea{font:inherit!important}
+.workspace-role-school_admin .data-table{font-size:13px!important;font-variant-numeric:normal!important}
+.workspace-role-school_admin .data-table th{font-size:13px!important;font-weight:700!important;letter-spacing:normal!important;text-transform:none!important}
+.workspace-role-school_admin .data-table th,.workspace-role-school_admin .data-table td{padding:11px 12px!important}
+
+/* Korecome teacher/student portal: Segoe UI, 15px / 1.5 body, shared form and table scale. */
+.workspace-role-teacher,
+.workspace-role-teacher *,.workspace-role-student,
+.workspace-role-student *{font-family:"Segoe UI",Arial,sans-serif!important}
+.workspace-role-teacher,.workspace-role-student{font-size:15px!important;line-height:1.5!important;font-feature-settings:normal!important}
+.workspace-role-teacher .section-head h1,.workspace-role-student .section-head h1{font-size:30px!important;line-height:1.2!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-teacher .section-head h2,.workspace-role-student .section-head h2{font-size:22.5px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-teacher .panel h3,.workspace-role-teacher .tile h3,
+.workspace-role-student .panel h3,.workspace-role-student .tile h3{font-size:17px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-teacher label,.workspace-role-student label{font-size:13px!important;font-weight:650!important}
+.workspace-role-teacher input,.workspace-role-teacher select,.workspace-role-teacher textarea,
+.workspace-role-student input,.workspace-role-student select,.workspace-role-student textarea{font:inherit!important}
+.workspace-role-teacher .data-table,.workspace-role-student .data-table{font-size:13px!important;font-variant-numeric:normal!important}
+.workspace-role-teacher .data-table th,.workspace-role-student .data-table th{font-size:13px!important;font-weight:700!important;letter-spacing:normal!important;text-transform:none!important}
+.workspace-role-teacher .data-table th,.workspace-role-teacher .data-table td,
+.workspace-role-student .data-table th,.workspace-role-student .data-table td{padding:9px 10px!important}
+@media(max-width:600px){
+ .workspace-role-school_admin .section-head h1{font-size:22px!important}
+ .workspace-role-school_admin label{font-size:12px!important}
+ .workspace-role-school_admin input,.workspace-role-school_admin select,.workspace-role-school_admin textarea{font-size:14px!important}
+ .workspace-role-teacher .section-head h1,.workspace-role-student .section-head h1{font-size:26px!important}
+ .workspace-role-teacher label,.workspace-role-student label{font-size:12px!important}
+ .workspace-role-teacher input,.workspace-role-teacher select,.workspace-role-teacher textarea,
+ .workspace-role-student input,.workspace-role-student select,.workspace-role-student textarea{font-size:14px!important}
+}
+
+
+/* Unified platform typography: Segoe UI, 15px base, 1.5 line-height for every role. */
+html body.workspace,html body.workspace *{font-family:"Segoe UI",Arial,sans-serif!important;line-height:1.5!important}
+html body.workspace{font-size:15px!important}
+
+/* Teacher workspace typography is the canonical scale for every authenticated role. */
+.workspace-role-platform_owner,.workspace-role-platform_owner *,
+.workspace-role-school_admin,.workspace-role-school_admin *,
+.workspace-role-teacher,.workspace-role-teacher *,
+.workspace-role-student,.workspace-role-student *{font-family:"Segoe UI",Arial,sans-serif!important;letter-spacing:normal}
+.workspace-role-platform_owner,.workspace-role-school_admin,.workspace-role-teacher,.workspace-role-student{font-size:15px!important;line-height:1.5!important}
+.workspace-role-platform_owner .section-head h1,.workspace-role-school_admin .section-head h1,
+.workspace-role-teacher .section-head h1,.workspace-role-student .section-head h1{font-size:30px!important;line-height:1.2!important;font-weight:700!important}
+.workspace-role-platform_owner .section-head h2,.workspace-role-school_admin .section-head h2,
+.workspace-role-teacher .section-head h2,.workspace-role-student .section-head h2{font-size:22.5px!important;line-height:1.3!important;font-weight:700!important}
+.workspace-role-platform_owner .panel h3,.workspace-role-platform_owner .tile h3,
+.workspace-role-school_admin .panel h3,.workspace-role-school_admin .tile h3,
+.workspace-role-teacher .panel h3,.workspace-role-teacher .tile h3,
+.workspace-role-student .panel h3,.workspace-role-student .tile h3{font-size:17px!important;line-height:1.3!important;font-weight:700!important}
+.workspace-role-platform_owner label,.workspace-role-school_admin label,
+.workspace-role-teacher label,.workspace-role-student label{font-size:13px!important;font-weight:650!important}
+.workspace-role-platform_owner input,.workspace-role-platform_owner select,.workspace-role-platform_owner textarea,
+.workspace-role-school_admin input,.workspace-role-school_admin select,.workspace-role-school_admin textarea,
+.workspace-role-teacher input,.workspace-role-teacher select,.workspace-role-teacher textarea,
+.workspace-role-student input,.workspace-role-student select,.workspace-role-student textarea{font:inherit!important}
+.workspace-role-platform_owner .data-table,.workspace-role-school_admin .data-table,
+.workspace-role-teacher .data-table,.workspace-role-student .data-table{font-size:13px!important;font-variant-numeric:normal!important}
+.workspace-role-platform_owner .data-table th,.workspace-role-school_admin .data-table th,
+.workspace-role-teacher .data-table th,.workspace-role-student .data-table th{font-size:13px!important;font-weight:700!important;letter-spacing:normal!important;text-transform:none!important}
+.workspace-role-platform_owner .data-table th,.workspace-role-platform_owner .data-table td,
+.workspace-role-school_admin .data-table th,.workspace-role-school_admin .data-table td,
+.workspace-role-teacher .data-table th,.workspace-role-teacher .data-table td,
+.workspace-role-student .data-table th,.workspace-role-student .data-table td{padding:9px 10px!important}
+.workspace-role-platform_owner .stat strong,.workspace-role-school_admin .stat strong,
+.workspace-role-teacher .stat strong,.workspace-role-student .stat strong{font-size:28px!important;font-weight:700!important;letter-spacing:normal!important}
+@media(max-width:600px){
+ .workspace-role-platform_owner .section-head h1,.workspace-role-school_admin .section-head h1,
+ .workspace-role-teacher .section-head h1,.workspace-role-student .section-head h1{font-size:26px!important}
+ .workspace-role-platform_owner label,.workspace-role-school_admin label,
+ .workspace-role-teacher label,.workspace-role-student label{font-size:12px!important}
+ .workspace-role-platform_owner input,.workspace-role-platform_owner select,.workspace-role-platform_owner textarea,
+ .workspace-role-school_admin input,.workspace-role-school_admin select,.workspace-role-school_admin textarea,
+ .workspace-role-teacher input,.workspace-role-teacher select,.workspace-role-teacher textarea,
+ .workspace-role-student input,.workspace-role-student select,.workspace-role-student textarea{font-size:14px!important}
+}
