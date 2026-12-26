@@ -17,14 +17,15 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - name: Install dependencies
         run: npm install
       - name: Check JavaScript syntax
         run: |
           node --check server.js
-          node --check public/preview.js
+          node --check public/dashboard.js
           node --check public/result-check.js
+          node --check routes/platform.js
           node --check routes/school.js
       - name: Run test suite
         run: npm test
