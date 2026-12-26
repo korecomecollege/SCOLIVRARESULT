@@ -61,3 +61,44 @@
 /* Unified platform typography: Segoe UI, 15px base, 1.5 line-height for every role. */
 html body.workspace,html body.workspace *{font-family:"Segoe UI",Arial,sans-serif!important;line-height:1.5!important}
 html body.workspace{font-size:15px!important}
+
+/* Teacher workspace typography is the canonical scale for every authenticated role. */
+.workspace-role-platform_owner,.workspace-role-platform_owner *,
+.workspace-role-school_admin,.workspace-role-school_admin *,
+.workspace-role-teacher,.workspace-role-teacher *,
+.workspace-role-student,.workspace-role-student *{font-family:"Segoe UI",Arial,sans-serif!important;letter-spacing:normal}
+.workspace-role-platform_owner,.workspace-role-school_admin,.workspace-role-teacher,.workspace-role-student{font-size:15px!important;line-height:1.5!important}
+.workspace-role-platform_owner .section-head h1,.workspace-role-school_admin .section-head h1,
+.workspace-role-teacher .section-head h1,.workspace-role-student .section-head h1{font-size:30px!important;line-height:1.2!important;font-weight:700!important}
+.workspace-role-platform_owner .section-head h2,.workspace-role-school_admin .section-head h2,
+.workspace-role-teacher .section-head h2,.workspace-role-student .section-head h2{font-size:22.5px!important;line-height:1.3!important;font-weight:700!important}
+.workspace-role-platform_owner .panel h3,.workspace-role-platform_owner .tile h3,
+.workspace-role-school_admin .panel h3,.workspace-role-school_admin .tile h3,
+.workspace-role-teacher .panel h3,.workspace-role-teacher .tile h3,
+.workspace-role-student .panel h3,.workspace-role-student .tile h3{font-size:17px!important;line-height:1.3!important;font-weight:700!important}
+.workspace-role-platform_owner label,.workspace-role-school_admin label,
+.workspace-role-teacher label,.workspace-role-student label{font-size:13px!important;font-weight:650!important}
+.workspace-role-platform_owner input,.workspace-role-platform_owner select,.workspace-role-platform_owner textarea,
+.workspace-role-school_admin input,.workspace-role-school_admin select,.workspace-role-school_admin textarea,
+.workspace-role-teacher input,.workspace-role-teacher select,.workspace-role-teacher textarea,
+.workspace-role-student input,.workspace-role-student select,.workspace-role-student textarea{font:inherit!important}
+.workspace-role-platform_owner .data-table,.workspace-role-school_admin .data-table,
+.workspace-role-teacher .data-table,.workspace-role-student .data-table{font-size:13px!important;font-variant-numeric:normal!important}
+.workspace-role-platform_owner .data-table th,.workspace-role-school_admin .data-table th,
+.workspace-role-teacher .data-table th,.workspace-role-student .data-table th{font-size:13px!important;font-weight:700!important;letter-spacing:normal!important;text-transform:none!important}
+.workspace-role-platform_owner .data-table th,.workspace-role-platform_owner .data-table td,
+.workspace-role-school_admin .data-table th,.workspace-role-school_admin .data-table td,
+.workspace-role-teacher .data-table th,.workspace-role-teacher .data-table td,
+.workspace-role-student .data-table th,.workspace-role-student .data-table td{padding:9px 10px!important}
+.workspace-role-platform_owner .stat strong,.workspace-role-school_admin .stat strong,
+.workspace-role-teacher .stat strong,.workspace-role-student .stat strong{font-size:28px!important;font-weight:700!important;letter-spacing:normal!important}
+@media(max-width:600px){
+ .workspace-role-platform_owner .section-head h1,.workspace-role-school_admin .section-head h1,
+ .workspace-role-teacher .section-head h1,.workspace-role-student .section-head h1{font-size:26px!important}
+ .workspace-role-platform_owner label,.workspace-role-school_admin label,
+ .workspace-role-teacher label,.workspace-role-student label{font-size:12px!important}
+ .workspace-role-platform_owner input,.workspace-role-platform_owner select,.workspace-role-platform_owner textarea,
+ .workspace-role-school_admin input,.workspace-role-school_admin select,.workspace-role-school_admin textarea,
+ .workspace-role-teacher input,.workspace-role-teacher select,.workspace-role-teacher textarea,
+ .workspace-role-student input,.workspace-role-student select,.workspace-role-student textarea{font-size:14px!important}
+}
