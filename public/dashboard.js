@@ -38,7 +38,7 @@ async function loadOwner(){
   {name:'planName',label:'Plan name',required:true,placeholder:'Standard'},
   {name:'billingCycle',label:'Billing cycle',required:true,options:[{value:'termly',label:'Termly (4 months)'},{value:'annually',label:'Annually (12 months)'}]},
   {name:'amountMinor',label:'Amount in kobo',type:'number',min:'1',required:true,placeholder:'5000000'},
-  {name:'paymentDate',label:'Payment date',type:'date',required:true},
+  {name:'paymentDate',label:'Bank transfer payment date',type:'date',required:true},
   {name:'paymentReference',label:'Verified bank transfer reference',required:true,placeholder:'Verified transfer reference'}
  ],'activate','Activate subscription')+
  '<p class="muted">Activate only after independently confirming the transfer in the school bank account.</p>'+
