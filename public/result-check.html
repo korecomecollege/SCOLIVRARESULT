@@ -1,29 +1,29 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Securely check a published student result using the access PIN issued by the school.">
-<title>Check a Result | SCOLIVRA</title><link rel="stylesheet" href="/result-check.css">
-</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Securely view a published school result using the access PIN issued by the school.">
+<meta name="theme-color" content="#17366f"><title>Student & Parent Result Access | SCOLIVRA</title>
+<link rel="stylesheet" href="/result-check.css"></head>
 <body>
 <header class="topbar"><a class="brand" href="/">SCOLIVRA<span>.</span></a><nav><a href="/">Home</a><a href="/login.html">School sign in</a></nav></header>
-<main>
-<section class="intro"><p class="eyebrow">PARENT & STUDENT ACCESS</p><h1>Academic progress,<br><em>within reach.</em></h1><p>Use the access details issued by your school to view a published result securely.</p></section>
-<section class="checker" aria-labelledby="checkTitle">
-
-<div id="accessPanel">
-<h2 id="checkTitle">Check a student result</h2><p class="muted">Enter the school portal name and the access details issued by the school. Only published results can be viewed.</p>
-<form id="resultForm">
-<label>School portal name<input name="schoolSlug" required maxlength="70" pattern="[a-z0-9]+([-][a-z0-9]+)*" placeholder="e.g. korecome"></label>
-<label>Admission number<input name="admission" required placeholder="e.g. KCC/26/001"></label>
-<label>Result access PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN"></label>
-<label>Academic session<input name="sessionName" required maxlength="9" pattern="[0-9]{4}/[0-9]{4}" placeholder="e.g. 2026/2027"></label>
-<label>Term<select name="term" required><option value="">Select term</option><option value="first">First Term</option><option value="second">Second Term</option><option value="third">Third Term</option></select></label>
-<button class="primary" type="submit">View published result</button><p id="feedback" role="status"></p>
-</form><p class="hint">For security, each PIN is limited to the usage count and expiry date set by the school. Contact the school if your PIN is invalid or exhausted.</p>
-</div>
-<div id="report" hidden aria-live="polite"></div>
-</section>
+<main class="page">
+ <section class="intro"><p class="eyebrow">STUDENT & PARENT PORTAL</p><h1>Check a published result</h1><p>Enter the school portal and access details issued by the school. Only published results are available.</p></section>
+ <section class="checker" aria-labelledby="checkTitle">
+  <div id="accessPanel">
+   <h2 id="checkTitle">Result access</h2>
+   <form id="resultForm">
+    <label>School portal<input name="schoolSlug" required maxlength="70" pattern="[a-z0-9]+([-][a-z0-9]+)*" placeholder="e.g. bright-future-college"></label>
+    <label>Admission number<input name="admission" required maxlength="60" placeholder="Enter admission number"></label>
+    <label>Six-digit result PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter PIN"></label>
+    <label>Academic session<input name="sessionName" required maxlength="9" pattern="[0-9]{4}/[0-9]{4}" placeholder="e.g. 2026/2027"></label>
+    <label>Term<select name="term" required><option value="">Select term</option><option value="first">First Term</option><option value="second">Second Term</option><option value="third">Third Term</option></select></label>
+    <button class="primary" type="submit">View result</button>
+    <p id="feedback" role="status"></p>
+   </form>
+   <p class="hint">A PIN can only be used the number of times and within the expiry period set by the school. Contact the school if your PIN is invalid or exhausted.</p>
+  </div>
+  <div id="report" hidden aria-live="polite"></div>
+ </section>
 </main>
 <footer>© <span id="year"></span> SCOLIVRA · Simplifying Academic Excellence</footer>
 <script src="/result-check.js"></script>
