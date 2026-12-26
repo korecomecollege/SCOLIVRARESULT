@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17366f">
+<meta name="theme-color" content="#142b55">
 <title>Workspace | SCOLIVRA</title>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/dashboard.css">
@@ -11,35 +11,53 @@
 </head>
 <body class="workspace">
 <div class="app-shell">
- <aside class="app-sidebar">
-  <a class="sidebar-brand" href="/" aria-label="SCOLIVRA home"><span class="brand-mark">S</span><span><b>SCOLIVRA</b><small>ACADEMIC RESULTS</small></span></a>
+ <aside class="app-sidebar" id="appSidebar">
+  <a class="sidebar-brand" href="/" aria-label="SCOLIVRA home">
+   <span class="brand-mark">S</span>
+   <span><b>SCOLIVRA</b><small>ACADEMIC RESULTS</small></span>
+  </a>
   <div class="sidebar-caption">WORKSPACE</div>
   <nav id="navLinks" class="app-nav" aria-label="Workspace navigation"></nav>
   <div class="sidebar-bottom"><span class="sidebar-dot"></span><span>Secure school workspace</span></div>
  </aside>
+ <button id="sidebarBackdrop" class="sidebar-backdrop" type="button" aria-label="Close navigation"></button>
  <main class="app-main">
   <header class="workspace-header">
-   <div class="mobile-brand"><span class="brand-mark">S</span><b>SCOLIVRA</b></div>
-   <div class="header-title"><p id="workspaceLabel" class="eyebrow">SCOLIVRA WORKSPACE</p><h1 id="welcome">Loading workspace…</h1><p id="roleText" class="muted"></p></div>
-   <div class="header-actions"><span id="identity" class="identity">Loading account…</span><button id="refresh" class="button-light">Refresh</button><button id="logout" class="button-quiet">Sign out</button></div>
+   <div class="header-title">
+    <p id="workspaceLabel" class="eyebrow">SCOLIVRA WORKSPACE</p>
+    <h1 id="welcome">Loading workspace…</h1>
+    <p id="roleText" class="muted"></p>
+   </div>
+   <div class="header-actions">
+    <button id="sidebarToggle" class="mobile-menu-toggle" type="button" aria-controls="appSidebar" aria-expanded="false">Menu</button>
+    <span id="identity" class="identity">Loading account…</span>
+    <button id="refresh" class="button-light" type="button">Refresh</button>
+    <button id="logout" class="button-quiet" type="button">Sign out</button>
+   </div>
   </header>
   <div class="workspace-body">
-   <div id="notice" class="notice" role="status"></div>
+   <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
    <section class="view-panel" data-view-panel="overview">
     <div id="stats" class="stats"></div>
     <div id="overviewContent" class="view-content"></div>
    </section>
+
    <section class="view-panel" data-view-panel="schools" hidden><div id="schoolsContent" class="view-content"></div></section>
    <section class="view-panel" data-view-panel="subscriptions" hidden><div id="subscriptionsContent" class="view-content"></div></section>
    <section class="view-panel" data-view-panel="activity" hidden><div id="activityContent" class="view-content"></div></section>
+
    <section class="view-panel" data-view-panel="students" hidden><div id="studentsContent" class="view-content"></div></section>
    <section class="view-panel" data-view-panel="teachers" hidden><div id="teachersContent" class="view-content"></div></section>
-   <section class="view-panel" data-view-panel="academics" hidden><div id="academicsContent" class="view-content"></div></section>
+   <section class="view-panel" data-view-panel="subjects" hidden><div id="subjectsContent" class="view-content"></div></section>
+   <section class="view-panel" data-view-panel="sessions" hidden><div id="sessionsContent" class="view-content"></div></section>
+   <section class="view-panel" data-view-panel="monitoring" hidden><div id="monitoringContent" class="view-content"></div></section>
    <section class="view-panel" data-view-panel="results" hidden><div id="resultsContent" class="view-content"></div></section>
-   <section class="view-panel" data-view-panel="reports" hidden><div id="reportsContent" class="view-content"></div></section>
+
    <section class="view-panel" data-view-panel="assignments" hidden><div id="assignmentsContent" class="view-content"></div></section>
    <section class="view-panel" data-view-panel="result-entry" hidden><div id="resultEntry" class="view-content"></div></section>
    <section class="view-panel" data-view-panel="submissions" hidden><div id="submissionsContent" class="view-content"><div id="resultsContentTeacher"></div></div></section>
+
    <section class="view-panel" data-view-panel="settings" hidden><div id="settingsContent" class="view-content"></div></section>
    <footer class="workspace-footer">SCOLIVRA · Simplifying Academic Excellence</footer>
   </div>
