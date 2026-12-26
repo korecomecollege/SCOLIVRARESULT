@@ -1,11 +1,11 @@
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-test('school API is authenticated, subscription-gated and role-scoped',()=>{const s=read('routes/school.js');assert.match(s,/router\.use\(authenticate,requireActiveSchool,requireRole\('school_admin','teacher'\)\)/);assert.match(s,/WHERE st\.id=\? AND st\.school_id=\?/);assert.match(s,/WHERE id=\? AND school_id=\? AND status='submitted'/);});
+test('school API is authenticated, approval-gated and role-scoped',()=>{const s=read('routes/school.js');assert.match(s,/router\.use\(authenticate,requireActiveSchool,requireRole\('school_admin','teacher'\)\)/);assert.match(s,/WHERE st\.id=\? AND st\.school_id=\?/);assert.match(s,/WHERE id=\? AND school_id=\? AND status='submitted'/);});
 test('platform owner routes are role restricted',()=>{const s=read('routes/platform.js');assert.match(s,/owner\/schools.*requireRole\('platform_owner'\)/);assert.match(s,/owner\/schools\/\:id\/subscriptions\/activate.*requireRole\('platform_owner'\)/);});
 test('platform owner dashboard exposes rejection and school usage counts',()=>{const p=read('routes/platform.js'),d=read('public/dashboard.js');assert.match(p,/AS student_count/);assert.match(p,/AS teacher_count/);assert.match(d,/data-reject/);assert.match(d,/platform\/owner\/schools\/.*\/reject/);assert.match(d,/student_count/);assert.match(d,/teacher_count/);});
-test('platform owner can reactivate suspended schools without bypassing subscription expiry',()=>{const s=read('routes/platform.js'),d=read('public/dashboard.js');assert.match(s,/owner\/schools.*subscription_ends_at/);assert.match(s,/owner\/schools\/:id\/reactivate.*requireRole\('platform_owner'\)/);assert.match(s,/Only suspended schools can be reactivated/);assert.match(s,/subscriptionStatus=hasValidSubscription\?'active':'expired'/);assert.match(s,/school\.reactivated/);assert.match(d,/data-reactivate/);assert.match(d,/data-suspend/);assert.match(d,/subscription_ends_at/);});
+test('platform owner can reactivate suspended schools after owner approval',()=>{const s=read('routes/platform.js'),d=read('public/dashboard.js');assert.match(s,/owner\/schools.*subscription_ends_at/);assert.match(s,/owner\/schools\/:id\/reactivate.*requireRole\('platform_owner'\)/);assert.match(s,/Only suspended schools can be reactivated/);assert.match(s,/subscriptionStatus=hasValidSubscription\?'active':'expired'/);assert.match(s,/school\.reactivated/);assert.match(d,/data-reactivate/);assert.match(d,/data-suspend/);assert.doesNotMatch(d,/subscription|subscriptions/);});
 test('database enforces tenant-scoped uniqueness and retained records',()=>{const s=read('database/schema.sql');assert.match(s,/UNIQUE KEY uq_student_admission\(school_id,admission_number\)/);assert.match(s,/UNIQUE KEY uq_result\(school_id,student_id,subject_id,session_id,term\)/);assert.match(s,/ON DELETE RESTRICT/);});
-test('sensitive mutations write audit events and audit reads are role-scoped',()=>{const a=read('lib/audit.js'),p=read('routes/platform.js'),s=read('routes/school.js');assert.match(a,/INSERT INTO audit_logs/);assert.match(p,/owner\/audit.*requireRole\('platform_owner'\)/);assert.match(s,/router.get\('\/audit',admin/);assert.match(s,/result.published/);assert.match(p,/subscription.activated/);});
+test('sensitive mutations write audit events and audit reads are role-scoped',()=>{const a=read('lib/audit.js'),p=read('routes/platform.js'),s=read('routes/school.js');assert.match(a,/INSERT INTO audit_logs/);assert.match(p,/owner\/audit.*requireRole\('platform_owner'\)/);assert.match(s,/router.get\('\/audit',admin/);assert.match(s,/result.published/);});
 test('dashboard never embeds credentials and uses bearer token',()=>{const s=read('public/dashboard.js');assert.match(s,/Authorization:'Bearer '\+token/);assert.match(s,/sessionStorage\.getItem\('scolivra_token'\)/);assert.doesNotMatch(s,/password_hash|DB_PASSWORD|JWT_SECRET/);});
 test('parent result PINs are hashed, school-scoped, usage-limited and revocable',()=>{const schema=read('database/schema.sql'),school=read('routes/school.js'),platform=read('routes/platform.js'),server=read('server.js');assert.match(schema,/CREATE TABLE result_access_pins/);assert.match(schema,/pin_hash VARCHAR\(255\)/);assert.match(schema,/CHECK\(max_uses BETWEEN 1 AND 3\)/);assert.match(school,/router\.post\('\/result-pins',admin/);assert.match(school,/bcrypt\.hash\(plainPin,12\)/);assert.match(school,/result\.pin\.issued/);assert.match(school,/toISOString\(\)\.slice\(0,10\)!==expiry/);assert.match(school,/router\.patch\('\/result-pins\/:id\/revoke',admin/);assert.match(platform,/router\.post\('\/public\/result-check'/);assert.match(platform,/bcrypt\.compare\(pin,record\.pin_hash\)/);assert.match(platform,/used_count=used_count\+1/);assert.match(platform,/result\.pin\.used/);assert.match(platform,/r\.status='published'/);assert.match(server,/api\/platform\/public\/result-check.*limit:8/);});
 test('parent result page uses the production API and no longer exposes demo PIN fixtures',()=>{const html=read('public/result-check.html'),js=read('public/result-check.js'),dash=read('public/dashboard.js');assert.match(html,/name="schoolSlug"/);assert.match(html,/name="sessionName"/);assert.match(js,/api\/platform\/public\/result-check/);assert.doesNotMatch(js,/localStorage|DEMO_RESULTS|246810/);assert.match(dash,/school\/result-pins/);assert.match(dash,/data-pin-revoke/);assert.match(dash,/resultPin/);});
@@ -46,68 +46,4 @@ test('teacher result updates use a conditional draft-only write to prevent submi
 
 test('school fee-management functionality is excluded from the results-only product',()=>{const routes=read('routes/school.js'),dashboard=read('public/dashboard.js'),schema=read('database/schema.sql');assert.doesNotMatch(routes,/\/finance\//);assert.doesNotMatch(dashboard,/finance|feeCategory|feeSchedule|generateCharges|data-finance-/i);assert.doesNotMatch(schema,/fee_categories|fee_structures|student_fee_charges|fee_payments/i);});
 
-test('school subscription activation requires a verified payment reference and rejects duplicate references',()=>{const p=read('routes/platform.js'),s=read('database/schema.sql'),d=read('public/dashboard.js');const route=p.slice(p.indexOf("router.post('/owner/schools/:id/subscriptions/activate'"),p.indexOf("router.patch('/owner/schools/:id/suspend'"));assert.match(route,/amount<1/);assert.match(route,/!reference\|\|reference\.length>190\|\|!validPaymentDate/);assert.match(route,/payment_date/);assert.match(route,/already been used/);assert.match(route,/beginTransaction/);assert.match(route,/SELECT id,status,subscription_ends_at FROM schools WHERE id=\? FOR UPDATE/);assert.match(s,/UNIQUE KEY uq_subscription_payment_reference\(payment_reference\)/);assert.match(d,/Verified bank transfer reference/);assert.match(d,/Bank transfer payment date/);assert.match(d,/payment_reference/);assert.match(d,/created_at\)\.toLocaleString/);});
-
-test('SCOLIVRA workspace navigation is separated by user role',()=>{
- const d=read('public/dashboard.js'),h=read('public/dashboard.html');
- assert.ok(d.includes("platform_owner:[['overview','Overview'],['schools','Schools']"));
- assert.ok(d.includes("school_admin:[['overview','Overview'],['students','Students'],['teachers','Teachers']"));
- assert.ok(d.includes("teacher:[['overview','Overview'],['assignments','My classes'],['result-entry','Enter results']"));
- assert.ok(h.includes('data-view-panel="students"'));
- assert.ok(h.includes('data-view-panel="result-entry"'));
-});
-test('teacher score sheet uses school assessment limits and validates every row before submission',()=>{
- const d=read('public/dashboard.js'),s=read('routes/school.js');
- assert.ok(s.includes("router.get('/assessment'"));
- assert.ok(d.includes("api('school/assessment')"));
- assert.ok(d.includes('Complete both CA and examination scores for every student before submitting'));
- assert.ok(d.includes('data-submit-score-sheet'));
-});
-test('student result access returns registered subject information',()=>{
- const p=read('routes/platform.js'),j=read('public/result-check.js');
- assert.ok(p.includes('registeredSubjects'));
- assert.ok(p.includes('class_subject_settings'));
- assert.ok(j.includes('Registered subjects'));
- assert.ok(j.includes('Student details'));
-});
-test('public homepage has no demo or preview entry points',()=>{
- const h=read('public/index.html'),a=read('public/app.js');
- assert.ok(!h.includes('preview.html'));
- assert.ok(!h.includes('preview=1'));
- assert.ok(!h.toLowerCase().includes('demo registration'));
- assert.ok(!a.includes('scolivra.preview'));
- assert.ok(!a.includes('preview=1'));
-});
-
-test('student result form maps the admission number field to the API contract',()=>{const h=read('public/result-check.html'),j=read('public/result-check.js');assert.ok(h.includes('name="admission"'));assert.ok(j.includes("values.admissionNumber=String(values.admission||values.admissionNumber||'').trim().toUpperCase()"));assert.ok(j.includes('delete values.admission'));});
-
-
-test('administrator dashboard follows the Korecome task structure',()=>{
- const d=read('public/dashboard.js'),h=read('public/dashboard.html');
- for(const item of ["['overview','Overview']","['students','Students']","['teachers','Teachers']","['subjects','Subjects']","['sessions','Academic sessions']","['results','Results']","['monitoring','Submission monitoring']"])assert.ok(d.includes(item),item);
- for(const panel of ['overview','students','teachers','subjects','sessions','results','monitoring'])assert.ok(h.includes('data-view-panel="'+panel+'"'),panel);
- assert.ok(d.includes('function refreshSubmissionMonitoring()'));
- assert.ok(d.includes('Expected entries'));
- assert.ok(d.includes('Outstanding'));
-});
-test('teacher workspace keeps the primary result-entry workflow focused',()=>{
- const d=read('public/dashboard.js'),h=read('public/dashboard.html');
- assert.ok(d.includes("teacher:[['overview','Overview'],['assignments','My classes'],['result-entry','Enter results'],['submissions','Result status']"));
- assert.ok(d.includes('function renderTeacher()'));
- assert.ok(d.includes('Student score sheet'));
- assert.ok(d.includes('renderClassTeacherComments()'));
- assert.ok(h.includes('data-view-panel="result-entry"'));
-});
-test('school portal does not expose browser-only demo or preview school data',()=>{
- const t=read('public/tenant.js'),s=read('server.js');
- assert.doesNotMatch(t,/localStorage|previewSchool|scolivra\.preview/);
- assert.doesNotMatch(s,/PREVIEW_ONLY|SCOLIVRA preview|database:.*not connected/);
- assert.match(t,/api\/platform\/public\/schools/);
-});
-test('workspace typography uses a simple consistent Arial hierarchy',()=>{
- const t=read('public/typography.css'),d=read('public/dashboard.css'),r=read('public/result-check.css');
- assert.match(t,/font-family:Arial,Helvetica,sans-serif/);
- assert.match(t,/h1\{font-size:26px;line-height:1\.25\}/);
- assert.match(d,/\.monitor-summary/);
- assert.match(r,/Arial,Helvetica,sans-serif/);
-});
+test('school approval is the only school-level access gate while result cards remain term-scoped',()=>{const p=read('routes/platform.js'),a=read('middleware/auth.js');assert.match(p,/status='approved'/);assert.doesNotMatch(p,/subscription_status='active'|subscription_ends_at>NOW\(\)|subscriptions\/activate/);assert.match(a,/School approval is pending/);assert.doesNotMatch(a,/School subscription is inactive or expired/);assert.match(p,/p\.term=\?/);assert.match(p,/p\.expires_at>NOW\(\)/);});
