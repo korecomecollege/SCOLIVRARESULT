@@ -74,7 +74,7 @@ function showView(id){
  $('workspaceLabel').textContent=label.toUpperCase();
 }
 async function loadSchool(){const [me,se,cl,su,st]=await Promise.all([api('school/me'),api('school/sessions'),api('school/classes'),api('school/subjects'),api('school/students')]);state.school=me.user;state.sessions=se.sessions;state.classes=cl.classes;state.subjects=su.subjects;state.students=st.students;
-if(state.user.role==='school_admin'){const [t,r,audit,assignments,configuration,resultPins]=await Promise.all([api('school/teachers'),api('school/results'),api('school/audit'),api('school/assignments'),api('school/configuration'),api('school/result-pins')]);state.resultPins=resultPins.pins;state.teachers=t.teachers;state.results=r.results;state.audit=audit.events;state.assignments=assignments.assignments;state.configuration=configuration;}else{const [a,r,myClass]=await Promise.all([api('school/my-assignments'),api('school/results'),api('school/my-class')]);state.assignments=a.assignments;state.results=r.results;state.myClass=myClass;}
+if(state.user.role==='school_admin'){const [t,r,audit,assignments,configuration,resultPins]=await Promise.all([api('school/teachers'),api('school/results'),api('school/audit'),api('school/assignments'),api('school/configuration'),api('school/result-pins')]);state.resultPins=resultPins.pins;state.teachers=t.teachers;state.results=r.results;state.audit=audit.events;state.assignments=assignments.assignments;state.configuration=configuration;}else{const [a,r,myClass,assessment]=await Promise.all([api('school/my-assignments'),api('school/results'),api('school/my-class'),api('school/assessment')]);state.assignments=a.assignments;state.results=r.results;state.myClass=myClass;state.configuration={assessment:assessment.assessment};}
 $('stats').innerHTML=[['Students',state.students.length],['Classes',state.classes.length],['Subjects',state.subjects.length],['Results in view',state.results.length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');
 if(state.user.role==='school_admin')renderAdmin();else renderTeacher();
 renderResults();
@@ -150,7 +150,7 @@ function renderTeacher(){
 }
 function renderResults(){
  const rows=state.results.map(r=>'<tr><td>'+esc(r.admission_number)+'</td><td>'+esc(r.last_name+' '+r.first_name)+'</td><td>'+esc(r.subject_name)+'</td><td>'+esc(r.session_name)+'</td><td>'+esc(r.term)+'</td><td>'+esc(r.ca_score??'—')+'</td><td>'+esc(r.exam_score??'—')+'</td><td>'+esc(r.total_score??'—')+'</td><td>'+pill(r.status)+'</td><td>'+(state.user.role==='school_admin'&&r.status==='submitted'?'<button class="action-btn" data-approve-result="'+r.id+'">Approve</button>':state.user.role==='school_admin'&&r.status==='approved'?'<button class="action-btn" data-publish="'+r.id+'">Publish</button>':r.status==='published'?'<button class="action-btn" data-report="'+r.student_id+'" data-session="'+r.session_id+'" data-term="'+r.term+'">Print report</button>':'—')+'</td></tr>');
- $('resultsContent').innerHTML='<div class="tile"><h2>'+(state.user.role==='school_admin'?'Result review':'My submitted results')+'</h2><p>'+(state.user.role==='school_admin'?'Review teacher submissions, approve checked results and publish approved records.':'See the current status of your saved and submitted results.')+'</p>'+table(['Admission','Student','Subject','Session','Term','CA','Exam','Total','Status','Action'],rows)+'</div>';
+ const target=state.user.role==='teacher'?$('submissionsContent'):$('resultsContent');target.innerHTML='<div class="tile"><h2>'+(state.user.role==='school_admin'?'Result review':'My submitted results')+'</h2><p>'+(state.user.role==='school_admin'?'Review teacher submissions, approve checked results and publish approved records.':'See the current status of your saved and submitted results.')+'</p>'+table(['Admission','Student','Subject','Session','Term','CA','Exam','Total','Status','Action'],rows)+'</div>';
 }
 function buildTeacherScoreSheet(){
  const assignment=$('sheetAssignment')?.value||'',sessionId=$('sheetSession')?.value||'',term=$('sheetTerm')?.value||'';
@@ -158,13 +158,14 @@ function buildTeacherScoreSheet(){
  const [classId,subjectId]=assignment.split(':');
  const students=state.students.filter(s=>String(s.class_id)===String(classId)&&s.status==='active');
  const records=students.map(st=>({student:st,result:state.results.find(r=>String(r.student_id)===String(st.id)&&String(r.subject_id)===String(subjectId)&&String(r.session_id)===String(sessionId)&&r.term===term)}));
+ const caMax=Number(state.configuration?.assessment?.ca_max??40),examMax=Number(state.configuration?.assessment?.exam_max??60);
  const rows=records.map(({student,result})=>{
   const locked=!!result&&result.status!=='draft';
-  return '<tr data-student-id="'+student.id+'" data-locked="'+(locked?'1':'0')+'"><td>'+esc(student.admission_number)+'</td><td>'+esc(student.last_name+' '+student.first_name+' '+(student.other_names||''))+'</td><td>'+pill(result?.status||'not started')+'</td><td><input class="score-input" type="number" min="0" max="40" step="0.01" data-ca value="'+esc(result?.ca_score??'')+'" '+(locked?'disabled':'')+' aria-label="CA score"></td><td><input class="score-input" type="number" min="0" max="60" step="0.01" data-exam value="'+esc(result?.exam_score??'')+'" '+(locked?'disabled':'')+' aria-label="Examination score"></td></tr>';
+  return '<tr data-student-id="'+student.id+'" data-locked="'+(locked?'1':'0')+'"><td>'+esc(student.admission_number)+'</td><td>'+esc(student.last_name+' '+student.first_name+' '+(student.other_names||''))+'</td><td>'+pill(result?.status||'not started')+'</td><td><input class="score-input" type="number" min="0" max="'+caMax+'" step="0.01" data-ca value="'+esc(result?.ca_score??'')+'" '+(locked?'disabled':'')+' aria-label="CA score"></td><td><input class="score-input" type="number" min="0" max="'+examMax+'" step="0.01" data-exam value="'+esc(result?.exam_score??'')+'" '+(locked?'disabled':'')+' aria-label="Examination score"></td></tr>';
  }).join('');
  $('scoreSheet').dataset.classId=classId;$('scoreSheet').dataset.subjectId=subjectId;$('scoreSheet').dataset.sessionId=sessionId;$('scoreSheet').dataset.term=term;
  $('scoreSheet').innerHTML=students.length?
-  '<div class="sheet-heading"><span>'+students.length+' students</span><span>CA maximum: 40 · Exam maximum: 60</span></div><div class="table-wrap"><table class="score-table"><thead><tr><th>Admission no.</th><th>Student</th><th>Status</th><th>CA</th><th>Examination</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="form-actions"><button class="secondary" type="button" data-save-score-sheet>Save drafts</button><button class="primary" type="button" data-submit-score-sheet>Submit completed results</button></div><p class="muted">Drafts remain editable. Submitted, approved and published records cannot be edited by teachers.</p>'
+  '<div class="sheet-heading"><span>'+students.length+' students</span><span>CA maximum: '+caMax+' · Exam maximum: '+examMax+'</span></div><div class="table-wrap"><table class="score-table"><thead><tr><th>Admission no.</th><th>Student</th><th>Status</th><th>CA</th><th>Examination</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="form-actions"><button class="secondary" type="button" data-save-score-sheet>Save drafts</button><button class="primary" type="button" data-submit-score-sheet>Submit completed results</button></div><p class="muted">Drafts remain editable. Submitted, approved and published records cannot be edited by teachers.</p>'
   :'<p class="empty">No active students are registered in this class.</p>';
 }
 async function saveTeacherScoreSheet(submit){
@@ -172,18 +173,22 @@ async function saveTeacherScoreSheet(submit){
  if(!classId||!subjectId||!sessionId||!term)throw Error('Load a student score sheet first.');
  const rows=[...sheet.querySelectorAll('tbody tr')].filter(row=>row.dataset.locked!=='1');
  if(!rows.length)throw Error('There are no editable student rows in this score sheet.');
- let saved=0;
- for(const row of rows){
+ const caMax=Number(state.configuration?.assessment?.ca_max??40),examMax=Number(state.configuration?.assessment?.exam_max??60);
+ const entries=rows.map(row=>{
   const caValue=row.querySelector('[data-ca]')?.value??'',examValue=row.querySelector('[data-exam]')?.value??'';
-  const ca=caValue===''?null:Number(caValue),exam=examValue===''?null:Number(examValue);
-  if(ca===null&&exam===null){if(submit)throw Error('Complete both CA and examination scores for every student before submitting.');continue;}
-  if(submit&&(ca===null||exam===null))throw Error('Complete both CA and examination scores for every student before submitting.');
-  if(ca!==null&&(!Number.isFinite(ca)||ca<0||ca>40))throw Error('CA scores must be between 0 and 40.');
-  if(exam!==null&&(!Number.isFinite(exam)||exam<0||exam>60))throw Error('Examination scores must be between 0 and 60.');
-  await api('school/results',{method:'POST',body:JSON.stringify({studentId:Number(row.dataset.studentId),subjectId,sessionId,term,caScore:ca,examScore:exam,submit})});
+  return {row,ca:caValue===''?null:Number(caValue),exam:examValue===''?null:Number(examValue)};
+ }).filter(item=>item.ca!==null||item.exam!==null);
+ if(!entries.length)throw Error('Enter at least one score before saving a draft.');
+ for(const item of entries){
+  if(submit&&(item.ca===null||item.exam===null))throw Error('Complete both CA and examination scores for every student before submitting.');
+  if(item.ca!==null&&(!Number.isFinite(item.ca)||item.ca<0||item.ca>caMax))throw Error('CA scores must be between 0 and '+caMax+'.');
+  if(item.exam!==null&&(!Number.isFinite(item.exam)||item.exam<0||item.exam>examMax))throw Error('Examination scores must be between 0 and '+examMax+'.');
+ }
+ let saved=0;
+ for(const item of entries){
+  await api('school/results',{method:'POST',body:JSON.stringify({studentId:Number(item.row.dataset.studentId),subjectId,sessionId,term,caScore:item.ca,examScore:item.exam,submit})});
   saved++;
  }
- if(!saved)throw Error('Enter at least one score before saving a draft.');
  const selected={assignment:classId+':'+subjectId,session:String(sessionId),term};
  notice(submit?saved+' result(s) submitted for administrator review.':saved+' draft result(s) saved. You can return to complete them later.');
  await boot();
