@@ -44,3 +44,20 @@ footer{text-align:center;background:#142b55;color:#dce4f1;padding:20px;font-size
 .report-meta{margin:0}
 .remark p{margin:5px 0 0;color:#596b82;white-space:pre-wrap}
 @media(max-width:600px){.registered-subjects ul{grid-template-columns:1fr}.report-session{text-align:left}}
+
+/* Consistent with the simple student report layout used in Korecome. */
+:root{font-family:Arial,Helvetica,sans-serif}
+body{font-family:Arial,Helvetica,sans-serif;background:#f4f6fa}
+.page{max-width:1000px;padding-top:40px}
+.intro{max-width:720px}
+.intro h1{font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:700;letter-spacing:0}
+.checker{max-width:720px;border-radius:8px;padding:22px}
+#resultForm{gap:14px 16px}
+#resultForm label{font-size:13px;font-weight:600}
+#resultForm input,#resultForm select{min-height:42px;border-radius:6px;font-size:14px}
+#resultForm .primary{min-height:42px;font-size:14px}
+#report h2{font-size:20px;font-weight:700}
+#report h3{font-size:16px;font-weight:700}
+#report table{font-size:13px}
+#report th,#report td{padding:11px 12px}
+@media(max-width:600px){.page{padding-top:28px}.intro h1{font-size:25px}.checker{padding:15px}}
