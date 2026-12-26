@@ -1,10 +1,16 @@
-document.getElementById('year').textContent=new Date().getFullYear();const form=document.getElementById('registerForm');form.addEventListener('submit',async e=>{e.preventDefault();if(location.search.includes('preview=1')){
- const message=document.getElementById('message'),data=Object.fromEntries(new FormData(form)),slug=String(data.slug||'').trim().toLowerCase();
- const reserved=['korecome','bright-future','cedar-heights','oakfield'];
- if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){message.textContent='Use lowercase letters, numbers and hyphens for the school URL.';return;}
- let applications=[];try{applications=JSON.parse(localStorage.getItem('scolivra.preview.schoolApplications')||'[]');if(!Array.isArray(applications))applications=[]}catch(_e){}
- if(reserved.includes(slug)||applications.some(x=>x.slug===slug)){message.textContent='That demo school URL is already in use. Choose another.';return;}
- const email=String(data.email||'').trim().toLowerCase();if(applications.some(x=>x.email===email)){message.textContent='That administrator email already has a demo application.';return;}
- applications.push({id:'demo-'+Date.now(),name:String(data.schoolName).trim(),slug,adminName:String(data.adminName).trim(),email,status:'pending',subscriptionStatus:'inactive',students:0,plan:'—',createdAt:new Date().toISOString(),source:'browser-demo'});
- try{localStorage.setItem('scolivra.preview.schoolApplications',JSON.stringify(applications));message.textContent='Demo application saved. No password or account was created and no database was contacted.';const link=document.createElement('a');link.href='/preview.html';link.textContent=' Open the Platform Owner preview to review the application.';message.appendChild(link);form.reset();}catch(_e){message.textContent='Could not save the demo application in this browser.';}return;
-}const button=form.querySelector('button');const message=document.getElementById('message');button.disabled=true;button.textContent='Submitting…';message.textContent='';try{const data=Object.fromEntries(new FormData(form));const response=await fetch('/api/platform/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.error||'Registration failed');message.textContent=result.message+' Your school URL: /'+result.school.slug;form.reset();}catch(error){message.textContent=error.message;}finally{button.disabled=false;button.textContent='Submit registration';}});
+document.getElementById('year').textContent=new Date().getFullYear();
+const form=document.getElementById('registerForm');
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const button=form.querySelector('button'),message=document.getElementById('message');
+ button.disabled=true;button.textContent='Submitting application…';message.textContent='';
+ try{
+  const data=Object.fromEntries(new FormData(form));
+  const response=await fetch('/api/platform/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Registration could not be completed.');
+  message.textContent=(result.message||'Your school application has been received.')+' Your preferred portal: /'+result.school.slug;
+  form.reset();
+ }catch(error){message.textContent=error.message||'Unable to submit application.';}
+ finally{button.disabled=false;button.textContent='Submit school application';}
+});
