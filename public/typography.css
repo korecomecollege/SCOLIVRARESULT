@@ -1,239 +1,99 @@
-/* SCOLIVRA shared typography foundation
-   Matched to the clear Segoe UI / Arial system-font approach used in Korecome.
-   Keep typography consistent across public, school, teacher and result-access pages. */
-:root {
-  font-family: "Segoe UI", Arial, sans-serif;
-  font-size: 15px;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+/* SCOLIVRA typography: plain, readable and consistent with the Korecome portal. */
+:root{
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:15px;
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
 }
-
-html,
-body {
-  font-family: "Segoe UI", Arial, sans-serif;
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.55;
+html,body{
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:15px;
+  font-weight:400;
+  line-height:1.5;
+  letter-spacing:0;
 }
-
-h1,
-h2,
-h3,
-h4 {
-  font-family: inherit;
-  letter-spacing: 0;
-  text-wrap: balance;
+body,button,input,select,textarea{font-family:Arial,Helvetica,sans-serif}
+h1,h2,h3,h4,h5,h6{
+  font-family:inherit;
+  letter-spacing:0;
+  text-wrap:balance;
+  color:inherit;
+  font-weight:700;
 }
-
-h1 {
-  font-size: 26px;
-  font-weight: 650;
-  line-height: 1.25;
+h1{font-size:26px;line-height:1.25}
+h2{font-size:20px;line-height:1.3}
+h3{font-size:16px;line-height:1.35}
+h4{font-size:15px;line-height:1.35}
+p{line-height:1.55}
+small{font-size:12px}
+.eyebrow{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.06em;
+  line-height:1.35;
 }
-
-h2 {
-  font-size: 20px;
-  font-weight: 650;
-  line-height: 1.3;
+.muted,.empty{font-size:14px;line-height:1.55}
+label,.form-grid label,.public-register label,.auth-card label,#resultForm label{
+  font-size:13px;
+  font-weight:600;
+  line-height:1.4;
 }
-
-h3 {
-  font-size: 16px;
-  font-weight: 650;
-  line-height: 1.35;
+input,select,textarea{
+  font-family:inherit;
+  font-size:14px;
+  font-weight:400;
+  line-height:1.45;
 }
-
-p {
-  line-height: 1.55;
+button,.btn,.primary,.secondary,.button-light,.button-quiet,.action-btn{
+  font-family:inherit;
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:0;
 }
-
-.eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.35;
+.public-brand,.brand{
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:19px;
+  font-weight:700;
+  letter-spacing:.02em;
 }
-
-label,
-.form-grid label,
-.public-register label,
-.auth-card label,
-#resultForm label {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
+.public-header nav a,.topbar nav a{
+  font-size:14px;
+  font-weight:600;
 }
-
-input,
-select,
-textarea {
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.45;
+.public-hero h1{
+  font-size:clamp(34px,5vw,50px);
+  font-weight:700;
+  line-height:1.15;
 }
-
-button,
-.primary,
-.secondary,
-.button-light,
-.button-quiet,
-.action-btn {
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-small,
-.muted,
-.empty,
-.identity,
-.workspace-footer,
-.public-footer {
-  letter-spacing: 0;
-}
-
-.workspace-header .header-title h1 {
-  font-size: 25px;
-  font-weight: 650;
-  line-height: 1.25;
-}
-
-.sidebar-brand small,
-.sidebar-caption {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-}
-
-.nav-item {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.stat span {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.stat strong {
-  font-size: 26px;
-  font-weight: 650;
-}
-
-.tile h2,
-.panel h2,
-.checker h2 {
-  font-size: 20px;
-  font-weight: 650;
-}
-
-.tile h3,
-.panel h3 {
-  font-size: 17px;
-  font-weight: 650;
-}
-
-.tile p,
-.panel p,
-.muted,
-.empty {
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-.form-grid label {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.data-table,
-.view-content table,
-#report table {
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.data-table th,
-.view-content th,
-#report th {
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.pill {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.primary,
-.secondary,
-.report-actions button {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.action-btn {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.public-header nav a,
-.topbar nav a {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.public-register label,
-.auth-card label,
-#resultForm label {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.public-features h2 {
-  font-size: 17px;
-}
-
-.public-features p,
-.public-register p,
-.lead {
-  line-height: 1.6;
-}
-
-.report-meta div,
-.summary > div {
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.report-meta b,
-.summary strong {
-  font-size: 14px;
-  font-weight: 650;
-}
-
-.tenant-card h1 {
-  font-size: clamp(30px, 4.5vw, 44px);
-  line-height: 1.2;
-}
-
-@media (max-width: 720px) {
-  .workspace-header .header-title h1 {
-    font-size: 22px;
-  }
-
-  .nav-item {
-    font-size: 13px;
-  }
-
-  .stat strong {
-    font-size: 23px;
-  }
-
-  .public-header nav a,
-  .topbar nav a {
-    font-size: 13px;
-  }
+.public-hero .lead{font-size:16px;line-height:1.6}
+.public-features h2{font-size:17px;font-weight:700}
+.public-features p,.public-register p{font-size:14px;line-height:1.6}
+.public-register h2{font-size:26px;font-weight:700}
+.auth-card h1{font-size:25px;font-weight:700;line-height:1.25}
+.auth-card .muted{font-size:14px}
+.workspace-header .header-title h1{font-size:25px;font-weight:700;line-height:1.25}
+.sidebar-brand b{font-size:16px;font-weight:700;letter-spacing:.03em}
+.sidebar-brand small,.sidebar-caption{font-size:11px;font-weight:700;letter-spacing:.04em}
+.nav-item{font-size:14px;font-weight:600}
+.stat span{font-size:13px;font-weight:400}
+.stat strong{font-size:25px;font-weight:700}
+.tile h2,.panel h2,.checker h2{font-size:19px;font-weight:700}
+.tile h3,.panel h3{font-size:16px;font-weight:700}
+.tile p,.panel p{font-size:14px;line-height:1.55}
+.data-table,.view-content table,.table-wrap table{font-size:13px;line-height:1.45}
+.data-table th,.view-content th,.table-wrap th{font-size:13px;font-weight:700}
+.pill{font-size:12px;font-weight:600}
+.identity,.workspace-footer,.public-footer{font-size:12px;letter-spacing:0}
+.report-meta div,.summary>div{font-size:12px;line-height:1.45}
+.report-meta b,.summary strong{font-size:15px;font-weight:700}
+.tenant-card h1{font-size:clamp(28px,4.5vw,42px);line-height:1.2;font-weight:700}
+@media(max-width:720px){
+  html,body{font-size:14px}
+  .workspace-header .header-title h1{font-size:21px}
+  .nav-item{font-size:14px}
+  .stat strong{font-size:22px}
+  .public-header nav a,.topbar nav a{font-size:13px}
+  .public-hero h1{font-size:34px}
 }
