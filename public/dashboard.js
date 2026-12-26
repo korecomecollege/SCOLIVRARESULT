@@ -174,13 +174,14 @@ async function saveTeacherScoreSheet(submit){
  const rows=[...sheet.querySelectorAll('tbody tr')].filter(row=>row.dataset.locked!=='1');
  if(!rows.length)throw Error('There are no editable student rows in this score sheet.');
  const caMax=Number(state.configuration?.assessment?.ca_max??40),examMax=Number(state.configuration?.assessment?.exam_max??60);
- const entries=rows.map(row=>{
+ const allEntries=rows.map(row=>{
   const caValue=row.querySelector('[data-ca]')?.value??'',examValue=row.querySelector('[data-exam]')?.value??'';
   return {row,ca:caValue===''?null:Number(caValue),exam:examValue===''?null:Number(examValue)};
- }).filter(item=>item.ca!==null||item.exam!==null);
+ });
+ if(submit&&allEntries.some(item=>item.ca===null||item.exam===null))throw Error('Complete both CA and examination scores for every student before submitting.');
+ const entries=submit?allEntries:allEntries.filter(item=>item.ca!==null||item.exam!==null);
  if(!entries.length)throw Error('Enter at least one score before saving a draft.');
  for(const item of entries){
-  if(submit&&(item.ca===null||item.exam===null))throw Error('Complete both CA and examination scores for every student before submitting.');
   if(item.ca!==null&&(!Number.isFinite(item.ca)||item.ca<0||item.ca>caMax))throw Error('CA scores must be between 0 and '+caMax+'.');
   if(item.exam!==null&&(!Number.isFinite(item.exam)||item.exam<0||item.exam>examMax))throw Error('Examination scores must be between 0 and '+examMax+'.');
  }
