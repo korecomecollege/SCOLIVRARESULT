@@ -10,6 +10,36 @@ async function belongs(table,value,schoolId){const [r]=await db.execute(`SELECT 
 router.get('/audit',admin,async(req,res,next)=>{try{const [rows]=await db.execute('SELECT id,action,entity_type,entity_id,details,ip_address,created_at FROM audit_logs WHERE school_id=? ORDER BY created_at DESC LIMIT 300',[req.user.schoolId]);res.json({events:rows});}catch(e){next(e);}});
 router.get('/me',async(req,res,next)=>{try{res.json({user:{id:req.user.userId,name:req.user.name,email:req.user.email,role:req.user.role,schoolId:req.user.schoolId}});}catch(e){next(e);}});
 router.get('/assessment',async(req,res,next)=>{try{const [rows]=await db.execute('SELECT ca_max,exam_max FROM assessment_settings WHERE school_id=?',[req.user.schoolId]);res.json({assessment:rows[0]||{ca_max:40,exam_max:60}});}catch(e){next(e);}});
+router.get('/class-teacher/students',requireRole('teacher'),async(req,res,next)=>{
+ try{
+  const classId=id(req.query.classId),sessionId=id(req.query.sessionId),term=clean(req.query.term).toLowerCase();
+  if(!classId||!sessionId||!['first','second','third'].includes(term))return res.status(400).json({error:'Select a valid class, academic session and term'});
+  const [sessions]=await db.execute('SELECT id FROM academic_sessions WHERE id=? AND school_id=?',[sessionId,req.user.schoolId]);
+  if(!sessions.length)return res.status(404).json({error:'Academic session not found'});
+  const [assignment]=await db.execute('SELECT id FROM class_teachers WHERE school_id=? AND class_id=? AND teacher_id=?',[req.user.schoolId,classId,req.user.userId]);
+  if(!assignment.length)return res.status(403).json({error:'You are not assigned as class teacher for this class'});
+  const [students]=await db.execute(
+   'SELECT st.id,st.admission_number,st.first_name,st.last_name,st.other_names,rc.class_teacher_comment FROM students st LEFT JOIN student_enrollments en ON en.school_id=st.school_id AND en.student_id=st.id AND en.session_id=? LEFT JOIN result_comments rc ON rc.school_id=st.school_id AND rc.student_id=st.id AND rc.session_id=? AND rc.term=? WHERE st.school_id=? AND st.status=\\'active\\' AND COALESCE(en.class_id,st.class_id)=? ORDER BY st.last_name,st.first_name',
+   [sessionId,sessionId,term,req.user.schoolId,classId]
+  );
+  res.json({students});
+ }catch(e){next(e);}
+});
+router.put('/class-teacher/comments/:studentId',requireRole('teacher'),async(req,res,next)=>{
+ try{
+  const studentId=id(req.params.studentId),classId=id(req.body?.classId),sessionId=id(req.body?.sessionId),term=clean(req.body?.term).toLowerCase(),comment=clean(req.body?.comment);
+  if(!studentId||!classId||!sessionId||!['first','second','third'].includes(term)||comment.length>500)return res.status(400).json({error:'Provide a student, assigned class, session, valid term and comment up to 500 characters'});
+  const [students]=await db.execute('SELECT COALESCE(en.class_id,st.class_id) AS class_id FROM students st LEFT JOIN student_enrollments en ON en.school_id=st.school_id AND en.student_id=st.id AND en.session_id=? WHERE st.id=? AND st.school_id=? AND st.status=\\'active\\' LIMIT 1',[sessionId,studentId,req.user.schoolId]);
+  if(!students.length||String(students[0].class_id)!==String(classId))return res.status(404).json({error:'Student is not in this class for the selected session'});
+  const [assignment]=await db.execute('SELECT id FROM class_teachers WHERE school_id=? AND class_id=? AND teacher_id=?',[req.user.schoolId,classId,req.user.userId]);
+  if(!assignment.length)return res.status(403).json({error:'You are not assigned as class teacher for this class'});
+  const [sessions]=await db.execute('SELECT id FROM academic_sessions WHERE id=? AND school_id=?',[sessionId,req.user.schoolId]);
+  if(!sessions.length)return res.status(404).json({error:'Academic session not found'});
+  await db.execute('INSERT INTO result_comments (school_id,student_id,session_id,term,class_teacher_comment,updated_by) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE class_teacher_comment=VALUES(class_teacher_comment),updated_by=VALUES(updated_by)',[req.user.schoolId,studentId,sessionId,term,comment,req.user.userId]);
+  await audit(req,'result.class_teacher_comment.updated','result_comment',studentId,{sessionId,term});
+  res.json({message:'Class teacher comment saved'});
+ }catch(e){next(e);}
+});
 router.get('/sessions',async(req,res,next)=>{try{const [rows]=await db.execute('SELECT id,name,is_active,created_at FROM academic_sessions WHERE school_id=? ORDER BY name DESC',[req.user.schoolId]);res.json({sessions:rows});}catch(e){next(e);}});
 router.post('/sessions',admin,async(req,res,next)=>{try{const name=clean(req.body?.name);if(!/^\d{4}\/\d{4}$/.test(name))return res.status(400).json({error:'Session must use YYYY/YYYY format'});const [r]=await db.execute('INSERT INTO academic_sessions (school_id,name) VALUES (?,?)',[req.user.schoolId,name]);await audit(req,'session.created','academic_session',r.insertId,{name});res.status(201).json({id:r.insertId,name});}catch(e){if(e.code==='ER_DUP_ENTRY')return res.status(409).json({error:'That academic session already exists'});next(e);}});
 router.patch('/sessions/:id/activate',admin,async(req,res,next)=>{try{const sid=id(req.params.id);if(!sid||!await belongs('academic_sessions',sid,req.user.schoolId))return res.status(404).json({error:'Session not found'});const c=await db.getConnection();try{await c.beginTransaction();await c.execute('UPDATE academic_sessions SET is_active=FALSE WHERE school_id=?',[req.user.schoolId]);await c.execute('UPDATE academic_sessions SET is_active=TRUE WHERE id=? AND school_id=?',[sid,req.user.schoolId]);await c.commit();await audit(req,'session.activated','academic_session',sid);res.json({message:'Academic session activated'});}catch(e){await c.rollback();throw e;}finally{c.release();}}catch(e){next(e);}});
