@@ -15,8 +15,6 @@ function requireActiveSchool(req,res,next){
   if(req.user?.role==='platform_owner')return next();
   if(!req.user?.schoolId)return res.status(403).json({error:'School context missing'});
   if(req.user.schoolStatus!=='approved')return res.status(403).json({error:'School approval is pending'});
-  const ends=req.user.subscriptionEndsAt?new Date(req.user.subscriptionEndsAt):null;
-  if(req.user.subscriptionStatus!=='active'||!ends||ends<=new Date())return res.status(402).json({error:'School subscription is inactive or expired. Records are retained; renew access to continue.'});
   next();
 }
 module.exports={authenticate,requireRole,requireActiveSchool};
