@@ -44,6 +44,15 @@ CREATE TABLE class_subjects (
   CONSTRAINT fk_class_subject_subject FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+-- Convert existing senior-school teacher assignments into the departments represented by their students.
+INSERT IGNORE INTO teacher_assignments (school_id,teacher_id,class_id,department_scope,subject_id)
+SELECT DISTINCT ta.school_id,ta.teacher_id,ta.class_id,st.department,ta.subject_id
+FROM teacher_assignments ta JOIN classes cl ON cl.id=ta.class_id AND cl.school_id=ta.school_id
+JOIN students st ON st.school_id=ta.school_id AND st.class_id=ta.class_id
+WHERE cl.name LIKE 'SS%' AND st.department IN ('Science','Arts','Commercial') AND ta.department_scope='';
+DELETE ta FROM teacher_assignments ta JOIN classes cl ON cl.id=ta.class_id AND cl.school_id=ta.school_id
+WHERE cl.name LIKE 'SS%' AND ta.department_scope='';
+
 CREATE TABLE student_subjects (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   school_id BIGINT UNSIGNED NOT NULL,
@@ -90,13 +99,16 @@ ON DUPLICATE KEY UPDATE active=TRUE;
 -- Preserve historical student-subject links. Existing teacher assignments remain available; new assignments must be registered under an explicit class/department scope.
 INSERT IGNORE INTO class_subjects (school_id,class_id,department_scope,subject_id,is_compulsory)
 SELECT DISTINCT st.school_id,st.class_id,COALESCE(st.department,''),ta.subject_id,FALSE
-FROM students st JOIN teacher_assignments ta ON ta.school_id=st.school_id AND ta.class_id=st.class_id
-WHERE st.department IS NOT NULL OR st.class_id IN (SELECT id FROM classes WHERE name LIKE 'JSS%');
+FROM students st JOIN classes cl ON cl.id=st.class_id AND cl.school_id=st.school_id
+JOIN teacher_assignments ta ON ta.school_id=st.school_id AND ta.class_id=st.class_id AND ta.department_scope=CASE WHEN cl.name LIKE 'JSS%' THEN '' ELSE st.department END
+WHERE st.department IS NOT NULL OR cl.name LIKE 'JSS%';
 INSERT IGNORE INTO student_subjects (school_id, student_id, subject_id)
 SELECT st.school_id, st.id, ta.subject_id
 FROM students st
+JOIN classes cl ON cl.id=st.class_id AND cl.school_id=st.school_id
 JOIN teacher_assignments ta
-  ON ta.school_id=st.school_id AND ta.class_id=st.class_id;
+  ON ta.school_id=st.school_id AND ta.class_id=st.class_id
+ AND ta.department_scope=CASE WHEN cl.name LIKE 'JSS%' THEN '' ELSE st.department END;
 
 INSERT IGNORE INTO student_subjects (school_id, student_id, subject_id)
 SELECT r.school_id, r.student_id, r.subject_id
