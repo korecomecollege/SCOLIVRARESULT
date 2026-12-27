@@ -35,7 +35,7 @@ return;
 const [a,r]=await Promise.all([api('school/my-assignments'),api('school/results')]);
 state.assignments=a.assignments;state.results=r.results;
 $('stats').innerHTML=[['Students',state.students.length],['Classes',state.classes.length],['Subjects',state.subjects.length],['Results in view',state.results.length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');
-renderTeacher();renderResults();
+renderTeacher();
 }
 function adminTermOptions(){return '<option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option>';}
 function adminSessionOptions(){return state.sessions.map(s=>'<option value="'+s.id+'" '+(s.is_active?'selected':'')+'>'+esc(s.name)+(s.is_active?' (Active)':'')+'</option>').join('');}
