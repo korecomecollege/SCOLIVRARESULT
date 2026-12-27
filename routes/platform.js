@@ -8,4 +8,15 @@ router.get('/owner/schools',authenticate,requireRole('platform_owner'),async(_re
 router.patch('/owner/schools/:id/approve',authenticate,requireRole('platform_owner'),async(req,res,next)=>{try{const id=Number(req.params.id);if(!Number.isInteger(id)||id<1)return res.status(400).json({error:'Invalid school id'});const [r]=await db.execute("UPDATE schools SET status='approved' WHERE id=? AND status='pending'",[id]);if(!r.affectedRows)return res.status(404).json({error:'Pending school not found'});await db.execute("UPDATE users SET status='active' WHERE school_id=? AND role='school_admin'",[id]);await audit(req,'school.approved','school',id);res.json({message:'School approved. The school can now access its workspace.'});}catch(e){next(e);}});
 
 router.get('/owner/audit',authenticate,requireRole('platform_owner'),async(_req,res,next)=>{try{const [rows]=await db.execute('SELECT al.id,al.school_id,s.name AS school_name,al.user_id,u.full_name AS actor,al.action,al.entity_type,al.entity_id,al.details,al.ip_address,al.created_at FROM audit_logs al LEFT JOIN schools s ON s.id=al.school_id LEFT JOIN users u ON u.id=al.user_id ORDER BY al.created_at DESC LIMIT 500');res.json({events:rows});}catch(e){next(e);}});
+
+router.post('/student-login',async(req,res,next)=>{try{
+ const admission=typeof req.body?.admissionNumber==='string'?req.body.admissionNumber.trim():'';const pin=typeof req.body?.pin==='string'?req.body.pin.trim():'';
+ if(!admission||!/^\d{6,12}$/.test(pin))return res.status(400).json({error:'Enter a valid admission number and result-card PIN'});
+ const [cards]=await db.execute("SELECT c.id,c.pin_hash,c.student_id,c.school_id,c.session_id,c.term FROM student_result_cards c JOIN students st ON st.id=c.student_id AND st.school_id=c.school_id JOIN schools s ON s.id=c.school_id WHERE st.admission_number=? AND c.status='active' AND (c.expires_at IS NULL OR c.expires_at>NOW()) AND st.status='active' AND s.status='approved' ORDER BY c.created_at DESC LIMIT 12",[admission]);
+ let match=null;for(const card of cards){if(await bcrypt.compare(pin,card.pin_hash)){match=card;break;}}
+ if(!match)return res.status(401).json({error:'Admission number or result-card PIN is incorrect, expired or inactive'});
+ const token=jwt.sign({type:'student',studentId:match.student_id,schoolId:match.school_id,cardId:match.id},process.env.JWT_SECRET,{expiresIn:'12h'});
+ res.json({token,term:match.term,sessionId:match.session_id});
+}catch(e){next(e);}});
+
 module.exports=router;
