@@ -1,3 +1,5 @@
+USE scolivra_results;
+
 -- SCOLIVRA live TiDB migration 003
 -- Target: existing scolivra_results database whose live schema was inspected before preparation.
 -- This is a ONE-TIME migration. Do not run migration 002.
