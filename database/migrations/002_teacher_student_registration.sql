@@ -68,3 +68,15 @@ SET is_compulsory = CASE
   ELSE FALSE
 END
 WHERE name IN ('Agricultural Science','Biology','Chemistry','Civic','Data Processing','Economics','English 1','English 3','Further Mathematics','Geography','Livestock','Marketing','Mathematics','Physics');
+
+-- Preserve existing students' previously assigned class subjects and any subjects
+-- already represented by result records during the transition.
+INSERT IGNORE INTO student_subjects (school_id, student_id, subject_id)
+SELECT st.school_id, st.id, ta.subject_id
+FROM students st
+JOIN teacher_assignments ta
+  ON ta.school_id=st.school_id AND ta.class_id=st.class_id;
+
+INSERT IGNORE INTO student_subjects (school_id, student_id, subject_id)
+SELECT r.school_id, r.student_id, r.subject_id
+FROM results r;
