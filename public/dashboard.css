@@ -197,3 +197,66 @@ body.workspace-role-school_admin .nav{display:none!important}
 .admin-portal .subject-check input:disabled{opacity:1}
 .admin-portal .student-form-actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}
 @media(max-width:700px){.admin-portal .student-register-form{grid-template-columns:1fr}.admin-portal .student-subjects-field,.admin-portal .student-form-actions{grid-column:1}.admin-portal .student-subject-checks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}}
+
+
+/* Teacher workspace: compact, task-focused layout modelled on Korecome's teacher portal. */
+.workspace-role-teacher .dashboard{display:block;max-width:1250px;margin:0 auto;padding:26px 28px}
+.workspace-role-teacher .side{display:none}
+.workspace-role-teacher .main-panel{width:100%;min-width:0}
+.workspace-role-teacher .section-head{margin:8px 0 18px}
+.workspace-role-teacher .section-head h1{font-family:"Segoe UI",Arial,sans-serif!important;font-size:30px!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-teacher .section-head h2{font-family:"Segoe UI",Arial,sans-serif!important;font-size:22px!important;font-weight:700!important;letter-spacing:normal!important}
+.workspace-role-teacher .stat,.workspace-role-teacher .panel,.workspace-role-teacher .tile{border-radius:9px;border-color:#e1e7f0;box-shadow:0 2px 9px #2038580a}
+.workspace-role-teacher .tile h3,.workspace-role-teacher .panel h3{font-family:"Segoe UI",Arial,sans-serif!important;font-size:17px!important;font-weight:700!important;letter-spacing:normal!important;color:#26364c}
+.workspace-role-teacher .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.workspace-role-teacher .stat{padding:16px 18px}
+.workspace-role-teacher .stat strong{font-size:27px;font-weight:700;letter-spacing:normal}
+.workspace-role-teacher .panel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.workspace-role-teacher .data-table th{background:#f0f4fa;color:#294364;font-weight:700;text-transform:none;letter-spacing:normal}
+.workspace-role-teacher .data-table th,.workspace-role-teacher .data-table td{padding:10px 11px}
+.workspace-role-teacher .primary,.workspace-role-teacher button.primary{background:#174ea6;color:#fff;border:0;border-radius:7px;padding:10px 15px;font-weight:700;cursor:pointer}
+.workspace-role-teacher .secondary{background:#eaf0fa;color:#174ea6;border:0;border-radius:7px;padding:10px 15px;font-weight:700;cursor:pointer}
+.workspace-role-teacher .teacher-score-panel{padding:22px}
+.workspace-role-teacher .teacher-panel-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.workspace-role-teacher .teacher-panel-head p{margin:0 0 16px}
+.workspace-role-teacher .teacher-toolbar{display:grid;grid-template-columns:minmax(190px,1.5fr) minmax(170px,1fr) minmax(140px,.8fr) auto;gap:12px;align-items:end}
+.workspace-role-teacher .teacher-toolbar label{display:grid;gap:6px;margin:0;font-size:13px;font-weight:650;color:#40516a}
+.workspace-role-teacher .teacher-toolbar select{width:100%;min-height:42px;padding:9px 10px;border:1px solid #d6deea;border-radius:7px;background:#fff;color:#17243b;font:14px "Segoe UI",Arial,sans-serif}
+.workspace-role-teacher .teacher-message{min-height:20px;margin:12px 0;color:#52627a;font-size:13px}
+.workspace-role-teacher .teacher-sheet-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 14px;background:#f4f7fb;border:1px solid #e3e9f1;border-bottom:0;border-radius:8px 8px 0 0;font-size:13px}
+.workspace-role-teacher .teacher-sheet-heading strong,.workspace-role-teacher .teacher-sheet-heading span{display:block}
+.workspace-role-teacher .teacher-sheet-heading strong{color:#26364c;font-size:15px}
+.workspace-role-teacher .teacher-sheet-heading div span{color:#65738a;margin-top:3px}
+.workspace-role-teacher .teacher-sheet-heading>span{white-space:nowrap;color:#65738a}
+.workspace-role-teacher .teacher-score-grid{width:100%;min-width:780px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.workspace-role-teacher .teacher-score-grid th{background:#f0f4fa;color:#294364;text-align:left;font-weight:700}
+.workspace-role-teacher .teacher-score-grid th,.workspace-role-teacher .teacher-score-grid td{padding:9px 10px;border-bottom:1px solid #e4e9f1;white-space:nowrap;vertical-align:middle}
+.workspace-role-teacher .teacher-score-grid tbody tr:hover{background:#fafbfd}
+.workspace-role-teacher .teacher-score-grid .teacher-student-name{font-weight:650;color:#243247}
+.workspace-role-teacher .teacher-score-input{width:92px;min-width:82px;min-height:39px;padding:7px 8px;border:1px solid #b9c8dc;border-radius:6px;background:#fff;color:#17243b;text-align:center;font:600 15px "Segoe UI",Arial,sans-serif}
+.workspace-role-teacher .teacher-score-input:disabled{background:#f1f3f6;color:#778397;opacity:1}
+.workspace-role-teacher .teacher-score-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px;flex-wrap:wrap}
+.workspace-role-teacher .teacher-score-actions[hidden]{display:none!important}
+.workspace-role-teacher .pill.not_started,.workspace-role-teacher .pill.draft{background:#eef1f5;color:#596579}
+.workspace-role-teacher .pill.submitted{background:#fff4dc;color:#91620b}
+.workspace-role-teacher .pill.approved,.workspace-role-teacher .pill.published{background:#e4f5eb;color:#08734f}
+@media(max-width:900px){
+ .workspace-role-teacher .dashboard{padding:22px 18px}
+ .workspace-role-teacher .teacher-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace-role-teacher .teacher-toolbar button{min-height:42px}
+}
+@media(max-width:600px){
+ .workspace-role-teacher .dashboard{padding:14px 11px}
+ .workspace-role-teacher .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .workspace-role-teacher .stat{padding:13px}
+ .workspace-role-teacher .stat strong{font-size:23px}
+ .workspace-role-teacher .panel-grid{grid-template-columns:1fr}
+ .workspace-role-teacher .section-head{align-items:flex-start;flex-direction:column}
+ .workspace-role-teacher .section-head h1{font-size:27px!important}
+ .workspace-role-teacher .teacher-score-panel{padding:15px}
+ .workspace-role-teacher .teacher-toolbar{grid-template-columns:1fr}
+ .workspace-role-teacher .teacher-toolbar select{font-size:16px;min-height:44px}
+ .workspace-role-teacher .teacher-score-actions{display:grid;grid-template-columns:1fr}
+ .workspace-role-teacher .teacher-score-actions button{width:100%;min-height:44px}
+ .workspace-role-teacher .teacher-sheet-heading{align-items:flex-start;flex-direction:column}
+}
