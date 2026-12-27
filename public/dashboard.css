@@ -186,3 +186,14 @@ body.workspace-role-school_admin .nav{display:none!important}
  .admin-portal table{min-width:680px}
 }
 @media(max-width:380px){.admin-portal .admin-content{padding:15px 10px 28px}.admin-portal .admin-topbar h1{font-size:20px}.admin-portal .grid.stats .panel{padding:11px}.admin-portal .grid.stats b{font-size:21px}}
+
+/* Student registration controls: compact, aligned with the administrator's standard form. */
+.admin-portal .student-register-form{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.admin-portal .student-subjects-field{grid-column:1/-1;border-top:1px solid #e5eaf1;padding-top:16px}
+.admin-portal .student-subjects-field .field-label{font-size:14px;font-weight:700;color:#293b55}
+.admin-portal .student-subject-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 16px;margin-top:12px}
+.admin-portal .subject-check{display:flex;align-items:center;gap:8px;font-size:13px!important;font-weight:400!important;min-height:32px}
+.admin-portal .subject-check input{width:16px;height:16px;min-height:16px;flex:0 0 16px;accent-color:#172f70}
+.admin-portal .subject-check input:disabled{opacity:1}
+.admin-portal .student-form-actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}
+@media(max-width:700px){.admin-portal .student-register-form{grid-template-columns:1fr}.admin-portal .student-subjects-field,.admin-portal .student-form-actions{grid-column:1}.admin-portal .student-subject-checks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}}
