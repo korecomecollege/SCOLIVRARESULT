@@ -172,12 +172,67 @@ if(action==='edit-student'){const id=d.id;delete d.id;await api('school/students
 notice('Saved successfully.');await loadSchool();
 }catch(x){const target={student:'adminStudentMessage',teacher:'adminTeacherMessage',subject:'adminSubjectMessage',session:'adminSessionMessage',assignment:'adminAssignmentMessage','edit-student':'adminStudentMessage'}[action];if($(target))$(target).textContent=x.message;else notice(x.message,true);}
 }
-function renderTeacher(){$('overviewContent').innerHTML='<div class="tile"><h3>My teaching assignments</h3>'+table(['Class','Subject'],state.assignments.map(a=>'<tr><td>'+esc(a.class_name)+'</td><td>'+esc(a.subject_name)+'</td></tr>'))+'</div><div class="tile"><h3>Submission guidance</h3><p>Save incomplete work as a draft. Both CA and exam scores are required to submit. Submitted results are locked pending administrator review.</p></div>';
-const eligible=state.assignments;$('managementContent').innerHTML='<div class="tile"><h3>Assigned classes and subjects</h3>'+table(['Class','Subject'],eligible.map(a=>'<tr><td>'+esc(a.class_name)+'</td><td>'+esc(a.subject_name)+'</td></tr>'))+'</div>';
-$('resultEntry').innerHTML=form('Enter a student result',[{name:'assignment',label:'Teaching assignment',required:true,options:eligible.map(a=>({value:a.class_id+':'+a.subject_id,label:a.class_name+' — '+a.subject_name}))},{name:'studentId',label:'Student',required:true,options:state.students.filter(s=>eligible.some(a=>String(a.class_id)===String(s.class_id))).map(s=>({value:s.id,label:s.admission_number+' — '+s.last_name+' '+s.first_name}))},{name:'sessionId',label:'Academic session',required:true,options:state.sessions.map(s=>({value:s.id,label:s.name}))},{name:'term',label:'Term',required:true,options:[{value:'first',label:'First term'},{value:'second',label:'Second term'},{value:'third',label:'Third term'}]},{name:'caScore',label:'CA score (0–100)',type:'number',min:'0',max:'100',step:'0.01'},{name:'examScore',label:'Exam score (0–100)',type:'number',min:'0',max:'100',step:'0.01'}],'result','Save draft / submit')+'<p class="muted">Select the assignment first, then choose a student registered for that subject.</p>';
-const assignmentSelect=$('resultEntry').querySelector('[name="assignment"]'),studentSelect=$('resultEntry').querySelector('[name="studentId"]');
-const filterStudents=()=>{const [classId,subjectId]=(assignmentSelect.value||'').split(':');const eligibleStudents=state.students.filter(s=>String(s.class_id)===classId&&(s.subject_ids||'').split(',').includes(subjectId));studentSelect.innerHTML='<option value="">Select…</option>'+eligibleStudents.map(s=>'<option value="'+s.id+'">'+esc(s.admission_number+' — '+s.last_name+' '+s.first_name)+'</option>').join('');};
-assignmentSelect.addEventListener('change',filterStudents);filterStudents();
+function renderTeacher(){
+ const nav=$('navLinks');
+ nav.innerHTML='<a href="#overview" class="active">Overview</a><a href="#management">Score entry</a><a href="#results">My submissions</a>';
+ const links=[...nav.querySelectorAll('a')];links.forEach(a=>a.addEventListener('click',()=>{links.forEach(x=>x.classList.remove('active'));a.classList.add('active');}));
+ $('welcome').textContent='Teacher workspace';
+ $('roleText').textContent='Your classes, subject assignments and result submissions';
+ $('stats').innerHTML=[['Assigned subjects',state.assignments.length],['Assigned classes',new Set(state.assignments.map(a=>a.class_id)).size],['Students in your classes',new Set(state.students.filter(s=>state.assignments.some(a=>String(a.class_id)===String(s.class_id))).map(s=>s.id)).size],['Results submitted',state.results.filter(r=>['submitted','approved','published'].includes(r.status)).length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');
+ $('overviewContent').innerHTML='<div class="tile"><h3>My teaching assignments</h3>'+table(['Class','Department','Subject'],state.assignments.map(a=>'<tr><td>'+esc(a.class_name)+'</td><td>'+esc(a.department_scope||'—')+'</td><td>'+esc(a.subject_name)+'</td></tr>'))+'</div><div class="tile"><h3>Result submission</h3><p>Choose an assigned subject, academic session and term to load the class score sheet. Save drafts while you work. Submit only when every student has complete CA and examination scores.</p><button class="primary" type="button" id="teacherStartEntry">Open score entry</button></div>';
+ $('managementContent').innerHTML='<div class="tile teacher-score-panel"><div class="teacher-panel-head"><div><h3>Subject score entry</h3><p class="muted">Enter continuous assessment and examination scores for your assigned students.</p></div></div><div class="teacher-toolbar"><label>Teaching assignment<select id="teacherAssignment"><option value="">Select assignment</option>'+state.assignments.map(a=>'<option value="'+a.id+'">'+esc(a.class_name)+(a.department_scope?' · '+esc(a.department_scope):'')+' — '+esc(a.subject_name)+'</option>').join('')+'</select></label><label>Academic session<select id="teacherSession">'+state.sessions.map(s=>'<option value="'+s.id+'" '+(s.is_active?'selected':'')+'>'+esc(s.name)+(s.is_active?' (Active)':'')+'</option>').join('')+'</select></label><label>Term<select id="teacherTerm"><option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option></select></label><button type="button" class="primary" id="teacherLoadSheet">Load score sheet</button></div><p id="teacherScoreMessage" class="teacher-message" role="status"></p><div id="teacherScoreSheet" class="teacher-score-table"></div><div id="teacherScoreActions" class="teacher-score-actions" hidden><button type="button" class="secondary" id="teacherSaveDraft">Save draft</button><button type="button" class="primary" id="teacherSubmitResults">Submit results</button></div></div>';
+ $('resultEntry').innerHTML='';
+ $('resultsContent').innerHTML='<h3>My result submissions</h3><p class="muted">Track the review status of results you have submitted.</p>'+table(['Student','Class','Subject','Session','Term','CA','Exam','Total','Status'],state.results.map(r=>'<tr><td>'+esc(r.admission_number+' — '+r.last_name+' '+r.first_name)+'</td><td>'+esc(r.class_name)+'</td><td>'+esc(r.subject_name)+'</td><td>'+esc(r.session_name)+'</td><td>'+esc(r.term)+'</td><td>'+esc(r.ca_score??'—')+'</td><td>'+esc(r.exam_score??'—')+'</td><td>'+esc(r.total_score??'—')+'</td><td>'+pill(r.status)+'</td></tr>'));
+ $('teacherStartEntry').addEventListener('click',()=>document.querySelector('#management').scrollIntoView({behavior:'smooth'}));
+ $('teacherLoadSheet').addEventListener('click',loadTeacherScoreSheet);
+ $('teacherSaveDraft').addEventListener('click',()=>saveTeacherScoreSheet(false));
+ $('teacherSubmitResults').addEventListener('click',()=>saveTeacherScoreSheet(true));
+}
+async function loadTeacherScoreSheet(){
+ const assignmentId=$('teacherAssignment').value,sessionId=$('teacherSession').value,term=$('teacherTerm').value;
+ const message=$('teacherScoreMessage'),sheet=$('teacherScoreSheet'),actions=$('teacherScoreActions');
+ if(!assignmentId||!sessionId){message.textContent='Select a teaching assignment and academic session.';actions.hidden=true;sheet.innerHTML='';return;}
+ const assignment=state.assignments.find(a=>String(a.id)===String(assignmentId));
+ if(!assignment){message.textContent='The selected teaching assignment is unavailable.';return;}
+ message.textContent='Loading class score sheet…';sheet.innerHTML='';actions.hidden=true;
+ try{
+  const data=await api('school/results?'+new URLSearchParams({sessionId,term}));
+  const existing=data.results.filter(r=>String(r.subject_id)===String(assignment.subject_id));
+  const resultByStudent=new Map(existing.map(r=>[String(r.student_id),r]));
+  const students=state.students.filter(s=>String(s.class_id)===String(assignment.class_id)&&s.status==='active'&&(s.subject_ids||'').split(',').map(x=>x.trim()).includes(String(assignment.subject_id)));
+  if(!students.length){message.textContent='No active students are registered for this subject in the assigned class.';return;}
+  window.__teacherScoreSheet={assignmentId:Number(assignmentId),sessionId:Number(sessionId),term,students,assignment};
+  sheet.innerHTML='<div class="teacher-sheet-heading"><div><strong>'+esc(assignment.class_name)+(assignment.department_scope?' · '+esc(assignment.department_scope):'')+'</strong><span>'+esc(assignment.subject_name)+'</span></div><span>'+students.length+' student(s)</span></div><div class="table-wrap"><table class="teacher-score-grid"><thead><tr><th>#</th><th>Student</th><th>Admission no.</th><th>Status</th><th>CA score</th><th>Exam score</th><th>Total</th></tr></thead><tbody>'+students.map((s,i)=>{const r=resultByStudent.get(String(s.id)),locked=!!r&&r.status!=='draft';return '<tr data-teacher-student="'+s.id+'"><td>'+(i+1)+'</td><td class="teacher-student-name">'+esc(s.last_name+' '+s.first_name+' '+(s.other_names||''))+'</td><td>'+esc(s.admission_number)+'</td><td><span class="pill '+esc(r?.status||'not_started')+'">'+esc(r?.status||'Not started')+'</span></td><td><input class="teacher-score-input" type="number" min="0" max="100" step="0.01" inputmode="decimal" data-score="ca" value="'+(r?.ca_score??'')+'" '+(locked?'disabled':'')+' aria-label="CA score for '+esc(s.last_name)+'"></td><td><input class="teacher-score-input" type="number" min="0" max="100" step="0.01" inputmode="decimal" data-score="exam" value="'+(r?.exam_score??'')+'" '+(locked?'disabled':'')+' aria-label="Exam score for '+esc(s.last_name)+'"></td><td class="teacher-total">'+(r?.total_score??'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  actions.hidden=false;message.textContent='Score sheet loaded. Submitted, approved and published results are locked; draft and new rows remain editable.';
+ }catch(e){message.textContent=e.message;actions.hidden=true;}
+}
+async function saveTeacherScoreSheet(submit){
+ const ctx=window.__teacherScoreSheet,message=$('teacherScoreMessage');
+ if(!ctx){message.textContent='Load a score sheet first.';return;}
+ const rows=[...document.querySelectorAll('#teacherScoreSheet tr[data-teacher-student]')],pending=rows.map(row=>({row,studentId:Number(row.dataset.teacherStudent),ca:row.querySelector('[data-score="ca"]').value,exam:row.querySelector('[data-score="exam"]').value})).filter(x=>!rowIsLocked(x.row));
+ if(!pending.length){message.textContent='There are no editable student results on this score sheet.';return;}
+ if(submit){
+  const incomplete=pending.filter(x=>x.ca.trim()===''||x.exam.trim()==='');
+  if(incomplete.length){message.textContent='Complete both CA and examination scores for every remaining student before submitting. '+incomplete.length+' student(s) are incomplete.';return;}
+  const invalid=pending.find(x=>!Number.isFinite(Number(x.ca))||!Number.isFinite(Number(x.exam))||Number(x.ca)<0||Number(x.exam)<0||Number(x.ca)>100||Number(x.exam)>100||Number(x.ca)+Number(x.exam)>100);
+  if(invalid){message.textContent='Check the scores. Each score must be between 0 and 100 and the combined score cannot exceed 100.';return;}
+  if(!confirm('Submit results for all '+pending.length+' remaining student(s)? Submitted results will be locked pending administrator review.'))return;
+ }else if(pending.every(x=>x.ca.trim()===''&&x.exam.trim()==='')){message.textContent='Enter at least one score before saving a draft.';return;}
+ message.textContent=submit?'Submitting results…':'Saving draft scores…';
+ let saved=0;
+ try{
+  for(const item of pending){
+   if(!submit&&item.ca.trim()===''&&item.exam.trim()==='')continue;
+   await api('school/results',{method:'POST',body:JSON.stringify({studentId:item.studentId,subjectId:ctx.assignment.subject_id,sessionId:ctx.sessionId,term:ctx.term,caScore:item.ca.trim()===''?null:Number(item.ca),examScore:item.exam.trim()===''?null:Number(item.exam),submit})});
+   saved++;
+  }
+  message.textContent=(submit?'Submitted ':'Saved draft for ')+saved+' student(s).';
+  const latest=await api('school/results');state.results=latest.results;await loadTeacherScoreSheet();renderTeacherSubmissions();
+ }catch(e){message.textContent=(submit?'Submission':'Draft save')+' stopped after '+saved+' student(s): '+e.message+' Reload the score sheet to confirm saved rows.';}
+}
+function rowIsLocked(row){return !!row.querySelector('[data-score="ca"]')?.disabled;}
+function renderTeacherSubmissions(){
+ $('resultsContent').innerHTML='<h3>My result submissions</h3><p class="muted">Track the review status of results you have submitted.</p>'+table(['Student','Class','Subject','Session','Term','CA','Exam','Total','Status'],state.results.map(r=>'<tr><td>'+esc(r.admission_number+' — '+r.last_name+' '+r.first_name)+'</td><td>'+esc(r.class_name)+'</td><td>'+esc(r.subject_name)+'</td><td>'+esc(r.session_name)+'</td><td>'+esc(r.term)+'</td><td>'+esc(r.ca_score??'—')+'</td><td>'+esc(r.exam_score??'—')+'</td><td>'+esc(r.total_score??'—')+'</td><td>'+pill(r.status)+'</td></tr>'));
 }
 function renderResults(){$('resultsContent').innerHTML='<h3>Result records</h3>'+table(['Student','Subject','Session','Term','CA','Exam','Total','Status','Action'],state.results.map(r=>'<tr><td>'+esc(r.admission_number+' '+r.last_name+' '+r.first_name)+'</td><td>'+esc(r.subject_name)+'</td><td>'+esc(r.session_name)+'</td><td>'+esc(r.term)+'</td><td>'+esc(r.ca_score??'—')+'</td><td>'+esc(r.exam_score??'—')+'</td><td>'+esc(r.total_score??'—')+'</td><td>'+pill(r.status)+'</td><td>'+(state.user.role==='school_admin'&&r.status==='submitted'?'<button class="action-btn" data-approve-result="'+r.id+'">Approve</button>':state.user.role==='school_admin'&&r.status==='approved'?'<button class="action-btn" data-publish="'+r.id+'">Publish</button>':'—')+'</td></tr>'));}
 document.addEventListener('submit',async e=>{
