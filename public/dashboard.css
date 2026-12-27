@@ -105,3 +105,84 @@ html body.workspace{font-size:15px!important}
 
 .workspace-role-platform_owner .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-role-platform_owner .owner-approvals{grid-column:1/-1}
 @media(max-width:700px){.workspace-role-platform_owner .stats{grid-template-columns:1fr}}
+
+
+/* School administrator portal — Korecome's clear section-based information architecture,
+   expressed with SCOLIVRA's own navy and gold identity. */
+body.workspace-role-school_admin .nav{display:none!important}
+.admin-portal{display:block!important;width:100%;max-width:none!important;margin:0!important;padding:0!important;min-height:100vh;background:#f4f6fa;color:#243247;font-family:"Segoe UI",Arial,sans-serif!important;font-size:14px!important;line-height:1.5!important}
+.admin-portal .admin-sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:#142b52;color:#fff;display:flex;flex-direction:column;padding:22px 15px;z-index:50;box-shadow:2px 0 12px #12264a12}
+.admin-portal .sidebar-brand{display:flex;align-items:center;gap:11px;padding:5px 8px 24px;border-bottom:1px solid #ffffff26;min-width:0}
+.admin-portal .school-brand-mark{width:42px;height:42px;flex:0 0 42px;border-radius:8px;background:#fff;color:#142b52;display:grid;place-items:center;font-size:21px;font-weight:800}
+.admin-portal .sidebar-brand strong{display:block;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;letter-spacing:.01em;color:#fff}
+.admin-portal .sidebar-brand small{display:block;color:#d6deed;font-size:10px;letter-spacing:1.5px;margin-top:4px}
+.admin-portal .admin-nav{display:grid;gap:6px;padding-top:23px}
+.admin-portal .nav-item{width:100%;text-align:left;background:transparent;color:#dce5f4;padding:12px 13px;border-radius:7px;font-weight:500;font-size:14px;min-height:42px}
+.admin-portal .nav-item:hover{background:#ffffff18}
+.admin-portal .nav-item.active{background:#fff;color:#142b52;font-weight:700}
+.admin-portal .sidebar-footer{margin-top:auto;padding:16px 8px 5px;border-top:1px solid #ffffff26;font-size:12px;color:#fff;overflow-wrap:anywhere}
+.admin-portal .sidebar-footer span{color:#c7d2e5;font-size:11px}
+.admin-portal .admin-main{margin-left:250px;min-height:100vh;min-width:0}
+.admin-portal .admin-content{max-width:1600px;margin:0 auto;padding:28px 32px 48px}
+.admin-portal .admin-topbar{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 0 20px;margin-bottom:22px;border-bottom:1px solid #dfe5ed;background:transparent}
+.admin-portal .admin-topbar h1{margin:3px 0 0;font-family:"Segoe UI",Arial,sans-serif;font-size:27px;line-height:1.25;font-weight:700;letter-spacing:0;color:#26364c}
+.admin-portal .admin-topbar-actions{display:flex;gap:9px;align-items:center}
+.admin-portal .eyebrow{color:#9a772c;font-size:11px;font-weight:700;letter-spacing:1.5px;margin:0 0 6px}
+.admin-portal .admin-section{display:grid;gap:18px}
+.admin-portal .admin-section[hidden]{display:none!important}
+.admin-portal .panel{background:#fff;border:1px solid #e0e6ee;border-radius:9px;padding:21px;box-shadow:0 2px 9px #172b5208;min-width:0}
+.admin-portal .panel h2{font-family:"Segoe UI",Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#293b55;margin:0 0 16px}
+.admin-portal .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.admin-portal .grid.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.admin-portal .grid.stats .panel{font-size:13px;color:#65738a;padding:17px 18px}
+.admin-portal .grid.stats b{display:block;color:#142b52;font-size:27px;font-weight:700;margin-top:7px;font-variant-numeric:tabular-nums}
+.admin-portal label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#40516a;min-width:0}
+.admin-portal input,.admin-portal select,.admin-portal textarea{width:100%;min-height:41px;padding:9px 11px;border:1px solid #d7deea;border-radius:6px;background:#fff;color:#243247;font:14px "Segoe UI",Arial,sans-serif;min-width:0}
+.admin-portal input:focus,.admin-portal select:focus,.admin-portal textarea:focus{outline:2px solid #2457a626;border-color:#2457a6}
+.admin-portal button.btn,.admin-portal .btn{background:#172f70;color:#fff;border:0;border-radius:6px;padding:10px 15px;cursor:pointer;font-size:13px;font-weight:600;min-height:39px}
+.admin-portal button.btn:hover{background:#10275f}
+.admin-portal button.btn.light{background:#f1f4f8;color:#263c5d;border:1px solid #dce3ed}
+.admin-portal .action-btn{background:#edf2fa;color:#1c477f;border:1px solid #dce5f2;border-radius:5px;padding:6px 9px;font-size:12px;min-height:31px;cursor:pointer}
+.admin-portal .muted{color:#718096;font-size:13px;line-height:1.55}
+.admin-portal .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.admin-portal table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px;font-variant-numeric:tabular-nums}
+.admin-portal th{background:#eef2f8;color:#294364;text-align:left;font-weight:700}
+.admin-portal th,.admin-portal td{padding:10px 11px;border-bottom:1px solid #e8edf3;vertical-align:middle;white-space:nowrap}
+.admin-portal tbody tr:hover td{background:#fafbfd}
+.admin-portal .pill{display:inline-block;border-radius:20px;padding:4px 8px;background:#edf1f6;color:#52627a;font-size:11px;text-transform:capitalize}
+.admin-portal .pill.active,.admin-portal .pill.approved,.admin-portal .pill.published{background:#e7f3ed;color:#176b45}
+.admin-portal .pill.pending,.admin-portal .pill.submitted{background:#fff4df;color:#8c641b}
+.admin-portal .pill.disabled,.admin-portal .pill.inactive,.admin-portal .pill.not_started{background:#f0f1f3;color:#667085}
+.admin-portal .admin-filters{margin-bottom:15px;align-items:end}
+.admin-portal .admin-quick-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.admin-portal .admin-quick-links button{background:#f3f6fb;border:1px solid #e0e7f1;color:#1b3d70;border-radius:6px;padding:13px;text-align:left;font-size:13px;font-weight:600;cursor:pointer}
+.admin-portal .admin-quick-links button:hover{background:#eaf0f8}
+.admin-portal .active-session-label{font-size:18px;font-weight:700;color:#172f70;margin:0 0 10px}
+.admin-portal [role=status]{min-height:18px;color:#176b45;font-size:13px;margin:9px 0 0}
+.admin-portal .empty{color:#718096;font-size:13px;padding:10px 0}
+.admin-portal .mobile-sidebar-head{display:none}
+@media(max-width:1000px){.admin-portal .admin-content{padding:24px 22px 40px}.admin-portal .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .admin-portal .admin-sidebar{transform:translateX(-105%);transition:transform .2s ease;box-shadow:8px 0 24px #0003;top:0}
+ .admin-portal .admin-sidebar.open{transform:translateX(0)}
+ .admin-portal .admin-main{margin-left:0}
+ .admin-portal .mobile-sidebar-head{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#142b52;color:#fff;font-weight:700;min-height:54px}
+ .admin-portal .mobile-sidebar-head button{background:#ffffff20;color:#fff;border:0;border-radius:5px;padding:7px 11px;font-size:17px;min-height:35px}
+ .admin-portal .mobile-sidebar-head .admin-refresh-mobile{margin-left:auto;font-size:12px;padding:7px 10px}
+ .admin-portal .admin-content{padding:19px 13px 32px}
+ .admin-portal .admin-topbar{align-items:flex-start;gap:12px}
+ .admin-portal .admin-topbar h1{font-size:22px}
+ .admin-portal .admin-topbar-actions{gap:6px}
+ .admin-portal .admin-topbar-actions .btn{padding:8px 10px;font-size:11px;min-height:35px}
+ .admin-portal .panel{padding:16px;border-radius:8px}
+ .admin-portal .panel h2{font-size:17px}
+ .admin-portal .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .admin-portal .grid.stats .panel{padding:13px}
+ .admin-portal .grid.stats b{font-size:23px}
+ .admin-portal .grid{grid-template-columns:minmax(0,1fr);gap:11px}
+ .admin-portal .admin-quick-links{grid-template-columns:1fr}
+ .admin-portal input,.admin-portal select,.admin-portal textarea{font-size:16px;min-height:44px}
+ .admin-portal .table-wrap{overflow-x:auto}
+ .admin-portal table{min-width:680px}
+}
+@media(max-width:380px){.admin-portal .admin-content{padding:15px 10px 28px}.admin-portal .admin-topbar h1{font-size:20px}.admin-portal .grid.stats .panel{padding:11px}.admin-portal .grid.stats b{font-size:21px}}
