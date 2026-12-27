@@ -24,7 +24,7 @@ $('resultsContent').innerHTML='';
 }
 async function loadSchool(){
 const [me,se,cl,su,st]=await Promise.all([api('school/me'),api('school/sessions'),api('school/classes'),api('school/subjects'),api('school/students')]);
-state.school=me.user;state.sessions=se.sessions;state.classes=cl.classes;state.subjects=su.subjects;state.students=st.students;
+state.school=me.school||me.user;state.sessions=se.sessions;state.classes=cl.classes;state.subjects=su.subjects;state.students=st.students;
 if(state.user.role==='school_admin'){
 const [t,r,audit,a]=await Promise.all([api('school/teachers'),api('school/results'),api('school/audit'),api('school/assignments')]);
 state.teachers=t.teachers;state.results=r.results;state.audit=audit.events;state.assignments=a.assignments;
