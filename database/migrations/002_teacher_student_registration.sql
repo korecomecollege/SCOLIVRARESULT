@@ -9,6 +9,15 @@ ALTER TABLE users
   ADD UNIQUE KEY uq_user_username (username),
   ADD UNIQUE KEY uq_teacher_staff_number (school_id, staff_number);
 
+-- Give existing teacher accounts a unique username while preserving their old email login.
+UPDATE users
+SET
+  surname = COALESCE(surname, SUBSTRING_INDEX(full_name, ' ', -1)),
+  first_name = COALESCE(first_name, SUBSTRING_INDEX(full_name, ' ', 1)),
+  staff_number = COALESCE(staff_number, CONCAT('LEGACY-', id)),
+  username = COALESCE(username, CONCAT('teacher', id))
+WHERE role='teacher';
+
 ALTER TABLE subjects
   ADD COLUMN is_compulsory BOOLEAN NOT NULL DEFAULT FALSE AFTER active;
 
