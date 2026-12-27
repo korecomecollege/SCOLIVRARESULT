@@ -35,7 +35,7 @@ router.get('/results',async(req,res,next)=>{try{
  if(sessionId){where+=' AND r.session_id=?';args.push(sessionId);}
  if(term){where+=' AND r.term=?';args.push(term);}
  if(req.user.role==='teacher'){where+=' AND r.submitted_by=?';args.push(req.user.userId);}
- const [rows]=await db.execute(`SELECT r.id,r.student_id,st.admission_number,st.first_name,st.last_name,r.subject_id,su.name AS subject_name,r.session_id,ac.name AS session_name,r.term,r.ca_score,r.exam_score,r.total_score,r.status FROM results r JOIN students st ON st.id=r.student_id AND st.school_id=r.school_id JOIN subjects su ON su.id=r.subject_id AND su.school_id=r.school_id JOIN academic_sessions ac ON ac.id=r.session_id AND ac.school_id=r.school_id WHERE ${where} ORDER BY st.last_name,st.first_name,su.name LIMIT 2000`,args);
+ const [rows]=await db.execute(`SELECT r.id,r.student_id,st.admission_number,st.first_name,st.last_name,cl.name AS class_name,r.subject_id,su.name AS subject_name,r.session_id,ac.name AS session_name,r.term,r.ca_score,r.exam_score,r.total_score,r.status FROM results r JOIN students st ON st.id=r.student_id AND st.school_id=r.school_id LEFT JOIN classes cl ON cl.id=st.class_id AND cl.school_id=st.school_id JOIN subjects su ON su.id=r.subject_id AND su.school_id=r.school_id JOIN academic_sessions ac ON ac.id=r.session_id AND ac.school_id=r.school_id WHERE ${where} ORDER BY st.last_name,st.first_name,su.name LIMIT 2000`,args);
  res.json({results:rows});
 }catch(e){next(e);}});
 router.post('/results',requireRole('teacher'),async(req,res,next)=>{try{
