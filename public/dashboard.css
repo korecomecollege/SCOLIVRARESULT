@@ -102,3 +102,6 @@ html body.workspace{font-size:15px!important}
  .workspace-role-teacher input,.workspace-role-teacher select,.workspace-role-teacher textarea,
  .workspace-role-student input,.workspace-role-student select,.workspace-role-student textarea{font-size:14px!important}
 }
+
+.workspace-role-platform_owner .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-role-platform_owner .owner-approvals{grid-column:1/-1}
+@media(max-width:700px){.workspace-role-platform_owner .stats{grid-template-columns:1fr}}
