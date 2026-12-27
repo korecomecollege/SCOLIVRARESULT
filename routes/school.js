@@ -73,4 +73,51 @@ router.patch('/teachers/:id/status',admin,async(req,res,next)=>{try{const teache
 router.patch('/subjects/:id/status',admin,async(req,res,next)=>{try{const subjectId=id(req.params.id),active=req.body?.active;if(!subjectId||typeof active!=='boolean')return res.status(400).json({error:'Choose whether the subject should be active'});const [r]=await db.execute('UPDATE subjects SET active=? WHERE id=? AND school_id=?',[active,subjectId,req.user.schoolId]);if(!r.affectedRows)return res.status(404).json({error:'Subject not found'});await audit(req,'subject.status.updated','subject',subjectId,{active});res.json({message:'Subject status updated'});}catch(e){next(e);}});
 router.get('/monitoring',admin,async(req,res,next)=>{try{const sessionId=id(req.query.sessionId),term=clean(req.query.term).toLowerCase();if(!sessionId||!['first','second','third'].includes(term))return res.status(400).json({error:'Select an academic session and term'});if(!await belongs('academic_sessions',sessionId,req.user.schoolId))return res.status(400).json({error:'Selected session does not belong to this school'});const [teacherProgress]=await db.execute("SELECT u.id AS teacher_id,u.full_name AS teacher_name,COUNT(DISTINCT CONCAT(ta.class_id,':',ta.subject_id)) AS assignment_count,COUNT(DISTINCT CONCAT(st.id,':',su.id)) AS expected_entries,COUNT(DISTINCT CASE WHEN r.status IN ('submitted','approved','published') THEN CONCAT(st.id,':',su.id) END) AS completed_entries,COUNT(DISTINCT CASE WHEN r.status='draft' THEN CONCAT(st.id,':',su.id) END) AS draft_entries FROM teacher_assignments ta JOIN users u ON u.id=ta.teacher_id AND u.school_id=ta.school_id JOIN students st ON st.school_id=ta.school_id AND st.class_id=ta.class_id AND st.status='active' JOIN classes cl ON cl.id=st.class_id AND cl.school_id=st.school_id AND ta.department_scope=CASE WHEN cl.name LIKE 'JSS%' THEN '' ELSE st.department END JOIN subjects su ON su.id=ta.subject_id AND su.school_id=ta.school_id JOIN student_subjects ss ON ss.school_id=st.school_id AND ss.student_id=st.id AND ss.subject_id=su.id LEFT JOIN results r ON r.school_id=ta.school_id AND r.student_id=st.id AND r.subject_id=su.id AND r.session_id=? AND r.term=? WHERE ta.school_id=? GROUP BY u.id,u.full_name ORDER BY u.full_name",[sessionId,term,req.user.schoolId]);const [studentCoverage]=await db.execute("SELECT st.id AS student_id,st.admission_number,st.first_name,st.last_name,cl.name AS class_name,su.id AS subject_id,su.name AS subject_name,COALESCE(MAX(r.status),'not_started') AS status FROM students st JOIN classes cl ON cl.id=st.class_id AND cl.school_id=st.school_id JOIN teacher_assignments ta ON ta.school_id=st.school_id AND ta.class_id=st.class_id AND ta.department_scope=CASE WHEN cl.name LIKE 'JSS%' THEN '' ELSE st.department END JOIN subjects su ON su.id=ta.subject_id AND su.school_id=ta.school_id JOIN student_subjects ss ON ss.school_id=st.school_id AND ss.student_id=st.id AND ss.subject_id=su.id LEFT JOIN results r ON r.school_id=st.school_id AND r.student_id=st.id AND r.subject_id=su.id AND r.session_id=? AND r.term=? WHERE st.school_id=? AND st.status='active' GROUP BY st.id,st.admission_number,st.first_name,st.last_name,cl.name,su.id,su.name ORDER BY cl.name,st.last_name,st.first_name,su.name",[sessionId,term,req.user.schoolId]);res.json({teacherProgress,studentCoverage});}catch(e){next(e);}});
 
+
+router.get('/class-teacher-assignments',admin,async(req,res,next)=>{try{
+ const [rows]=await db.execute("SELECT cta.id,cta.teacher_id,cta.class_id,cta.session_id,u.full_name AS teacher_name,cl.name AS class_name,ac.name AS session_name FROM class_teacher_assignments cta JOIN users u ON u.id=cta.teacher_id AND u.school_id=cta.school_id JOIN classes cl ON cl.id=cta.class_id AND cl.school_id=cta.school_id JOIN academic_sessions ac ON ac.id=cta.session_id AND ac.school_id=cta.school_id WHERE cta.school_id=? ORDER BY ac.name DESC,cl.name",[req.user.schoolId]);
+ res.json({assignments:rows});
+}catch(e){next(e);}});
+router.post('/class-teacher-assignments',admin,async(req,res,next)=>{try{
+ const teacherId=id(req.body?.teacherId),classId=id(req.body?.classId),sessionId=id(req.body?.sessionId);
+ if(!teacherId||!classId||!sessionId)return res.status(400).json({error:'Select a teacher, class and academic session'});
+ const [teachers]=await db.execute("SELECT id FROM users WHERE id=? AND school_id=? AND role='teacher' AND status='active'",[teacherId,req.user.schoolId]);
+ if(!teachers.length||!await belongs('classes',classId,req.user.schoolId)||!await belongs('academic_sessions',sessionId,req.user.schoolId))return res.status(400).json({error:'The selected teacher, class or session is invalid'});
+ const [r]=await db.execute('INSERT INTO class_teacher_assignments (school_id,teacher_id,class_id,session_id) VALUES (?,?,?,?)',[req.user.schoolId,teacherId,classId,sessionId]);
+ await audit(req,'class_teacher.assigned','class_teacher_assignment',r.insertId,{teacherId,classId,sessionId});
+ res.status(201).json({id:r.insertId,message:'Class teacher assigned successfully'});
+}catch(e){if(e.code==='ER_DUP_ENTRY')return res.status(409).json({error:'A class teacher is already assigned to this class for the selected session'});next(e);}});
+router.delete('/class-teacher-assignments/:id',admin,async(req,res,next)=>{try{
+ const assignmentId=id(req.params.id);if(!assignmentId)return res.status(400).json({error:'Invalid class teacher assignment'});
+ const [r]=await db.execute('DELETE FROM class_teacher_assignments WHERE id=? AND school_id=?',[assignmentId,req.user.schoolId]);
+ if(!r.affectedRows)return res.status(404).json({error:'Class teacher assignment not found'});
+ await audit(req,'class_teacher.assignment_removed','class_teacher_assignment',assignmentId);
+ res.json({message:'Class teacher assignment removed'});
+}catch(e){next(e);}});
+router.get('/my-class-teacher-assignments',requireRole('teacher'),async(req,res,next)=>{try{
+ const [rows]=await db.execute('SELECT cta.id,cta.class_id,cta.session_id,cl.name AS class_name,ac.name AS session_name FROM class_teacher_assignments cta JOIN classes cl ON cl.id=cta.class_id AND cl.school_id=cta.school_id JOIN academic_sessions ac ON ac.id=cta.session_id AND ac.school_id=cta.school_id WHERE cta.school_id=? AND cta.teacher_id=? ORDER BY ac.name DESC,cl.name',[req.user.schoolId,req.user.userId]);
+ res.json({assignments:rows});
+}catch(e){next(e);}});
+router.get('/class-teacher/students',requireRole('teacher'),async(req,res,next)=>{try{
+ const assignmentId=id(req.query.assignmentId),term=clean(req.query.term).toLowerCase();
+ if(!assignmentId||!['first','second','third'].includes(term))return res.status(400).json({error:'Select an assigned class and valid term'});
+ const [assignments]=await db.execute('SELECT id,class_id,session_id FROM class_teacher_assignments WHERE id=? AND school_id=? AND teacher_id=?',[assignmentId,req.user.schoolId,req.user.userId]);
+ if(!assignments.length)return res.status(403).json({error:'You are not assigned as class teacher for this class'});
+ const a=assignments[0];
+ const [students]=await db.execute("SELECT st.id,st.admission_number,st.first_name,st.last_name,st.other_names,cl.name AS class_name,c.comment_text FROM students st JOIN classes cl ON cl.id=st.class_id AND cl.school_id=st.school_id LEFT JOIN class_teacher_comments c ON c.school_id=st.school_id AND c.student_id=st.id AND c.session_id=? AND c.term=? WHERE st.school_id=? AND st.class_id=? AND st.status='active' ORDER BY st.last_name,st.first_name,st.other_names",[a.session_id,term,req.user.schoolId,a.class_id]);
+ res.json({students,assignment:a});
+}catch(e){next(e);}});
+router.put('/class-teacher/comments/:studentId',requireRole('teacher'),async(req,res,next)=>{try{
+ const studentId=id(req.params.studentId),assignmentId=id(req.body?.assignmentId),term=clean(req.body?.term).toLowerCase(),comment=typeof req.body?.comment==='string'?req.body.comment.trim():'';
+ if(!studentId||!assignmentId||!['first','second','third'].includes(term)||comment.length>2000)return res.status(400).json({error:'Enter a valid class, term and comment (maximum 2,000 characters)'});
+ const [assignments]=await db.execute('SELECT id,class_id,session_id FROM class_teacher_assignments WHERE id=? AND school_id=? AND teacher_id=?',[assignmentId,req.user.schoolId,req.user.userId]);
+ if(!assignments.length)return res.status(403).json({error:'You are not authorised to comment on this class'});
+ const a=assignments[0], [students]=await db.execute("SELECT id FROM students WHERE id=? AND school_id=? AND class_id=? AND status='active'",[studentId,req.user.schoolId,a.class_id]);
+ if(!students.length)return res.status(403).json({error:'Student does not belong to your assigned class'});
+ if(!comment){await db.execute('DELETE FROM class_teacher_comments WHERE school_id=? AND student_id=? AND session_id=? AND term=?',[req.user.schoolId,studentId,a.session_id,term]);return res.json({message:'Class teacher comment cleared'});}
+ await db.execute('INSERT INTO class_teacher_comments (school_id,student_id,session_id,term,teacher_id,comment_text) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE teacher_id=VALUES(teacher_id),comment_text=VALUES(comment_text),updated_at=NOW()',[req.user.schoolId,studentId,a.session_id,term,req.user.userId,comment]);
+ await audit(req,'class_teacher.comment_saved','class_teacher_comment',studentId,{sessionId:a.session_id,term});
+ res.json({message:'Class teacher comment saved'});
+}catch(e){next(e);}});
+
 module.exports=router;
