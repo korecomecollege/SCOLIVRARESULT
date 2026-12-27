@@ -50,8 +50,12 @@ SELECT DISTINCT ta.school_id,ta.teacher_id,ta.class_id,st.department,ta.subject_
 FROM teacher_assignments ta JOIN classes cl ON cl.id=ta.class_id AND cl.school_id=ta.school_id
 JOIN students st ON st.school_id=ta.school_id AND st.class_id=ta.class_id
 WHERE cl.name LIKE 'SS%' AND st.department IN ('Science','Arts','Commercial') AND ta.department_scope='';
+-- Remove the legacy unscoped senior assignment only when every student in that class has a valid department.
+-- If any student is still unclassified, preserve the legacy row for administrative review.
 DELETE ta FROM teacher_assignments ta JOIN classes cl ON cl.id=ta.class_id AND cl.school_id=ta.school_id
-WHERE cl.name LIKE 'SS%' AND ta.department_scope='';
+WHERE cl.name LIKE 'SS%' AND ta.department_scope=''
+AND EXISTS (SELECT 1 FROM students st WHERE st.school_id=ta.school_id AND st.class_id=ta.class_id)
+AND NOT EXISTS (SELECT 1 FROM students st WHERE st.school_id=ta.school_id AND st.class_id=ta.class_id AND (st.department IS NULL OR st.department NOT IN ('Science','Arts','Commercial')));
 
 CREATE TABLE student_subjects (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
