@@ -1,3 +1,7 @@
+-- DEPRECATED: DO NOT EXECUTE THIS MIGRATION AGAINST THE LIVE TiDB SCOLIVRA DATABASE.
+-- The live database uses a different existing schema. Use 003_live_tidb_teacher_student_registration.sql instead.
+-- This file is retained for historical reference only.
+
 -- SCOLIVRA teacher username login, class/department subject allocation and student registration migration.
 -- Run once against the existing SCOLIVRA database. Do not run against Korecome.
 ALTER TABLE users
