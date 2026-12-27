@@ -19,7 +19,7 @@ state.schools=a.schools;
 const pending=a.schools.filter(x=>x.status==='pending');
 const approved=a.schools.filter(x=>x.status==='approved');
 $('stats').innerHTML=[['Registered schools',a.schools.length],['Awaiting approval',pending.length],['Approved schools',approved.length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');
-$('overviewContent').innerHTML='<div class="panel owner-approvals"><h3>School applications</h3><p class="muted">Review school registrations and approve schools to give them access to their workspace. Student card renewal is handled separately for each term.</p>'+table(['School','School URL','Contact email','Registration status','Action'],a.schools.map(s=>'<tr><td>'+esc(s.name)+'</td><td>/'+esc(s.slug)+'</td><td>'+esc(s.contact_email)+'</td><td>'+pill(s.status)+'</td><td>'+(s.status==='pending'?'<button class="action-btn" data-approve="'+s.id+'">Approve school</button>':s.status==='approved'?'<span class="muted">Approved</span>':'—')+'</td></tr>'))+'</div>';
+$('overviewContent').innerHTML='<div class="panel owner-approvals"><h3>School applications</h3><p class="muted">Review school registrations and approve schools to give them access to their workspace. Student card renewal is handled separately for each term.</p>'+table(['School','School URL','Registration status','Action'],a.schools.map(s=>'<tr><td>'+esc(s.name)+'</td><td>/'+esc(s.slug)+'</td><td>'+pill(s.status)+'</td><td>'+(s.status==='pending'?'<button class="action-btn" data-approve="'+s.id+'">Approve school</button>':s.status==='approved'?'<span class="muted">Approved</span>':'—')+'</td></tr>'))+'</div>';
 $('resultsContent').innerHTML='';
 }
 async function loadSchool(){
