@@ -1,6 +1,6 @@
 (()=>{
 const token=sessionStorage.getItem('scolivra_token');if(!token){location.replace('/login.html');return;}
-const $=id=>document.getElementById(id),state={user:null,school:null,sessions:[],classes:[],subjects:[],students:[],teachers:[],assignments:[],results:[],schools:[]};
+const $=id=>document.getElementById(id),state={user:null,school:null,sessions:[],classes:[],subjects:[],students:[],teachers:[],assignments:[],classTeacherAssignments:[],results:[],schools:[]};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=async(path,opts={})=>{const r=await fetch('/api/'+path,{...opts,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(r.status===401){sessionStorage.removeItem('scolivra_token');location.replace('/login.html');throw Error('Session expired. Sign in again.');}if(!r.ok)throw Error(d.error||'Request failed');return d;};
 const notice=(msg,error=false)=>{$('notice').textContent=msg;$('notice').className='notice show'+(error?' error':'');};
@@ -32,8 +32,8 @@ $('stats').innerHTML='';
 renderAdmin();
 return;
 }
-const [a,r]=await Promise.all([api('school/my-assignments'),api('school/results')]);
-state.assignments=a.assignments;state.results=r.results;
+const [a,r,ct]=await Promise.all([api('school/my-assignments'),api('school/results'),api('school/my-class-teacher-assignments')]);
+state.assignments=a.assignments;state.results=r.results;state.classTeacherAssignments=ct.assignments;
 $('stats').innerHTML=[['Students',state.students.length],['Classes',state.classes.length],['Subjects',state.subjects.length],['Results in view',state.results.length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');
 renderTeacher();
 }
@@ -288,6 +288,7 @@ document.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b)return;
 try{
 if(b.dataset.approve)await api('platform/owner/schools/'+b.dataset.approve+'/approve',{method:'PATCH'});
+if(b.dataset.saveClassComment){await saveTeacherClassComment(Number(b.dataset.saveClassComment),b);}
 if(b.dataset.session)await api('school/sessions/'+b.dataset.session+'/activate',{method:'PATCH'});
 if(b.dataset.approveResult)await api('school/results/'+b.dataset.approveResult+'/approve',{method:'PATCH'});
 if(b.dataset.publish)await api('school/results/'+b.dataset.publish+'/publish',{method:'PATCH'});
