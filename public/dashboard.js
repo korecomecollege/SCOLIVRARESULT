@@ -88,7 +88,7 @@ $('adminSidebarToggle').addEventListener('click',()=>{$('schoolAdminSidebar').cl
 root.querySelectorAll('[data-admin-section],[data-admin-go]').forEach(b=>b.addEventListener('click',()=>showAdminSection(b.dataset.adminSection||b.dataset.adminGo)));
 root.querySelectorAll('[data-admin-refresh]').forEach(b=>b.addEventListener('click',loadSchool));
 $('adminLogout').addEventListener('click',()=>{sessionStorage.removeItem('scolivra_token');location.href='/login.html';});
-root.addEventListener('submit',handleAdminSubmit);
+
 }
 function showAdminSection(key){
 window.adminActiveSection=key;
