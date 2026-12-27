@@ -55,8 +55,9 @@ router.post('/results',requireRole('teacher'),async(req,res,next)=>{try{
  const [sessions]=await db.execute('SELECT id FROM academic_sessions WHERE id=? AND school_id=?',[sessionId,req.user.schoolId]);
  if(!sessions.length)return res.status(400).json({error:'Academic session does not belong to this school'});
  const total=ca!==null&&exam!==null?ca+exam:null,status=submit?'submitted':'draft';
- const [existing]=await db.execute('SELECT id,status FROM results WHERE school_id=? AND student_id=? AND subject_id=? AND session_id=? AND term=?',[req.user.schoolId,studentId,subjectId,sessionId,term]);
+ const [existing]=await db.execute('SELECT id,status,submitted_by FROM results WHERE school_id=? AND student_id=? AND subject_id=? AND session_id=? AND term=?',[req.user.schoolId,studentId,subjectId,sessionId,term]);
  if(existing.length&&existing[0].status!=='draft')return res.status(409).json({error:'This result has already been submitted and cannot be overwritten'});
+ if(existing.length&&existing[0].submitted_by&&Number(existing[0].submitted_by)!==Number(req.user.userId))return res.status(403).json({error:'This draft belongs to another teacher account'});
  if(existing.length){await db.execute('UPDATE results SET ca_score=?,exam_score=?,total_score=?,status=?,submitted_by=? WHERE id=? AND school_id=?',[ca,exam,total,status,req.user.userId,existing[0].id,req.user.schoolId]);await audit(req,submit?'result.submitted':'result.draft.updated','result',existing[0].id,{studentId,subjectId,sessionId,term});return res.json({id:existing[0].id,status,message:submit?'Result submitted for review':'Draft saved'});}
  const [created]=await db.execute('INSERT INTO results (school_id,student_id,subject_id,session_id,term,ca_score,exam_score,total_score,status,submitted_by) VALUES (?,?,?,?,?,?,?,?,?,?)',[req.user.schoolId,studentId,subjectId,sessionId,term,ca,exam,total,status,req.user.userId]);
  await audit(req,submit?'result.submitted':'result.draft.created','result',created.insertId,{studentId,subjectId,sessionId,term});res.status(201).json({id:created.insertId,status,message:submit?'Result submitted for review':'Draft saved'});
