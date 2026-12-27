@@ -1,4 +1,4 @@
--- SCOLIVRA teacher username login and student subject registration migration.
+-- SCOLIVRA teacher username login, class/department subject allocation and student registration migration.
 -- Run once against the existing SCOLIVRA database. Do not run against Korecome.
 ALTER TABLE users
   MODIFY email VARCHAR(190) NULL,
@@ -28,6 +28,22 @@ ALTER TABLE students
   ADD KEY idx_student_admission_session (school_id, admission_session_id),
   ADD CONSTRAINT fk_students_admission_session FOREIGN KEY (admission_session_id) REFERENCES academic_sessions(id) ON DELETE RESTRICT;
 
+ALTER TABLE teacher_assignments ADD COLUMN department_scope VARCHAR(20) NOT NULL DEFAULT '' AFTER class_id;
+
+CREATE TABLE class_subjects (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  school_id BIGINT UNSIGNED NOT NULL,
+  class_id BIGINT UNSIGNED NOT NULL,
+  department_scope VARCHAR(20) NOT NULL DEFAULT '',
+  subject_id BIGINT UNSIGNED NOT NULL,
+  is_compulsory BOOLEAN NOT NULL DEFAULT FALSE,
+  UNIQUE KEY uq_class_subject_scope (school_id, class_id, department_scope, subject_id),
+  KEY idx_class_subject_scope (school_id, class_id, department_scope),
+  CONSTRAINT fk_class_subject_school FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_class_subject_class FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_class_subject_subject FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
 CREATE TABLE student_subjects (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   school_id BIGINT UNSIGNED NOT NULL,
@@ -40,16 +56,16 @@ CREATE TABLE student_subjects (
   CONSTRAINT fk_student_subject_subject FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- The three senior secondary levels are available as separate class choices.
+-- All junior and senior secondary levels are available as separate class choices.
 INSERT INTO classes (school_id, name)
 SELECT s.id, c.name
 FROM schools s
 CROSS JOIN (
-  SELECT 'SS1' AS name UNION ALL SELECT 'SS2' UNION ALL SELECT 'SS3'
+  SELECT 'JSS1' AS name UNION ALL SELECT 'JSS2' UNION ALL SELECT 'JSS3' UNION ALL SELECT 'SS1' UNION ALL SELECT 'SS2' UNION ALL SELECT 'SS3'
 ) c
 ON DUPLICATE KEY UPDATE name=VALUES(name);
 
--- Set the requested compulsory/optional subject defaults for every school.
+-- Seed a reusable school subject catalogue. Subjects are not allocated to a class or department until the administrator registers them under that exact scope.
 INSERT INTO subjects (school_id, name, active, is_compulsory)
 SELECT s.id, x.name, TRUE, x.is_compulsory
 FROM schools s
@@ -69,17 +85,9 @@ CROSS JOIN (
   SELECT 'Mathematics', TRUE UNION ALL
   SELECT 'Physics', FALSE
 ) x
-ON DUPLICATE KEY UPDATE active=TRUE, is_compulsory=VALUES(is_compulsory);
+ON DUPLICATE KEY UPDATE active=TRUE;
 
-UPDATE subjects
-SET is_compulsory = CASE
-  WHEN name IN ('Biology','Civic','Data Processing','Economics','English 1','English 3','Mathematics') THEN TRUE
-  ELSE FALSE
-END
-WHERE name IN ('Agricultural Science','Biology','Chemistry','Civic','Data Processing','Economics','English 1','English 3','Further Mathematics','Geography','Livestock','Marketing','Mathematics','Physics');
-
--- Preserve existing students' previously assigned class subjects and any subjects
--- already represented by result records during the transition.
+-- Preserve historical student-subject links. Existing teacher assignments remain available; new assignments must be registered under an explicit class/department scope.
 INSERT IGNORE INTO student_subjects (school_id, student_id, subject_id)
 SELECT st.school_id, st.id, ta.subject_id
 FROM students st
