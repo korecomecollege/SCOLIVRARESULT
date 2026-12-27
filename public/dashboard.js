@@ -39,7 +39,7 @@ renderTeacher();renderResults();
 }
 function adminTermOptions(){return '<option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option>';}
 function adminSessionOptions(){return state.sessions.map(s=>'<option value="'+s.id+'" '+(s.is_active?'selected':'')+'>'+esc(s.name)+(s.is_active?' (Active)':'')+'</option>').join('');}
-function adminClassOptions(){return '<option value="">Select class</option>'+state.classes.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');}
+function adminClassOptions(){return '<option value="">Select class</option>'+state.classes.filter(x=>/^(JSS|SS)[1-3]$/i.test(x.name.trim())).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');}
 function adminSelect(id,label,options){return '<label>'+label+'<select id="'+id+'">'+options+'</select></label>';}
 function renderAdmin(){
 const root=document.querySelector('.dashboard');
