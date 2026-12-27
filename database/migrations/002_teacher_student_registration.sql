@@ -28,7 +28,7 @@ ALTER TABLE students
   ADD KEY idx_student_admission_session (school_id, admission_session_id),
   ADD CONSTRAINT fk_students_admission_session FOREIGN KEY (admission_session_id) REFERENCES academic_sessions(id) ON DELETE RESTRICT;
 
-ALTER TABLE teacher_assignments ADD COLUMN department_scope VARCHAR(20) NOT NULL DEFAULT '' AFTER class_id;
+ALTER TABLE teacher_assignments DROP INDEX uq_teacher_assignment, ADD COLUMN department_scope VARCHAR(20) NOT NULL DEFAULT '' AFTER class_id, ADD UNIQUE KEY uq_teacher_assignment_scope (school_id,teacher_id,class_id,department_scope,subject_id);
 
 CREATE TABLE class_subjects (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -88,6 +88,10 @@ CROSS JOIN (
 ON DUPLICATE KEY UPDATE active=TRUE;
 
 -- Preserve historical student-subject links. Existing teacher assignments remain available; new assignments must be registered under an explicit class/department scope.
+INSERT IGNORE INTO class_subjects (school_id,class_id,department_scope,subject_id,is_compulsory)
+SELECT DISTINCT st.school_id,st.class_id,COALESCE(st.department,''),ta.subject_id,FALSE
+FROM students st JOIN teacher_assignments ta ON ta.school_id=st.school_id AND ta.class_id=st.class_id
+WHERE st.department IS NOT NULL OR st.class_id IN (SELECT id FROM classes WHERE name LIKE 'JSS%');
 INSERT IGNORE INTO student_subjects (school_id, student_id, subject_id)
 SELECT st.school_id, st.id, ta.subject_id
 FROM students st
