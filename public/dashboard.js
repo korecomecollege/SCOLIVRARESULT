@@ -75,6 +75,7 @@ $('adminSessionList').innerHTML=table(['Academic session','Status','Action'],sta
 $('adminAssignmentList').innerHTML=table(['Teacher','Class','Subject','Action'],state.assignments.map(a=>'<tr><td>'+esc(a.teacher_name)+'</td><td>'+esc(a.class_name)+'</td><td>'+esc(a.subject_name)+'</td><td><button type="button" class="action-btn" data-admin-delete-assignment="'+a.id+'">Remove</button></td></tr>'));
 renderAdminResults();
 const activeSection=window.adminActiveSection||'overview';showAdminSection(activeSection);
+const sc=$('adminStudentForm').elements.classId,sd=$('adminStudentDepartment');sc.addEventListener('change',()=>{updateDept('adminStudent');renderStudentSubjects();});sd.addEventListener('change',renderStudentSubjects);updateDept('adminStudent');renderStudentSubjects();
 const search=$('adminStudentSearch');if(search)search.addEventListener('input',()=>{$('adminStudentList').innerHTML=adminStudentTable();});
 const classFilter=$('adminStudentClass');if(classFilter)classFilter.addEventListener('change',()=>{$('adminStudentList').innerHTML=adminStudentTable();});
 ['adminResultSession','adminResultTerm','adminResultStatus'].forEach(id=>$(id).addEventListener('change',renderAdminResults));
@@ -90,6 +91,9 @@ root.querySelectorAll('[data-admin-refresh]').forEach(b=>b.addEventListener('cli
 $('adminLogout').addEventListener('click',()=>{sessionStorage.removeItem('scolivra_token');location.href='/login.html';});
 
 }
+function isJss(classId){const cl=state.classes.find(x=>String(x.id)===String(classId));return !!cl&&/^JSS[1-3]$/i.test(cl.name.trim());}
+function updateDept(prefix){const classId=$(prefix+'Class')?.value||'',junior=isJss(classId),wrap=$(prefix+'DepartmentWrap'),dept=$(prefix+'Department');if(wrap)wrap.hidden=!classId||junior;if(dept){dept.required=!!classId&&!junior;if(junior)dept.value='';}}
+function renderStudentSubjects(){const f=$('adminStudentForm'),classId=f.elements.classId.value,junior=isJss(classId),department=junior?'':($('adminStudentDepartment').value||'');const rows=state.subjects.filter(x=>String(x.class_id)===String(classId)&&String(x.department_scope||'')===department&&x.active);$('adminStudentSubjects').innerHTML=rows.length?rows.map(x=>`<label class='subject-check'><input type='checkbox' name='subjectIds' value='${x.id}' ${x.is_compulsory?'checked disabled':''}><span>${esc(x.name)} — ${x.is_compulsory?'compulsory':'optional'}</span></label>`).join(''):'<p class="muted">No subjects have been registered for this class and department yet.</p>';}
 function showAdminSection(key){
 window.adminActiveSection=key;
 const labels={overview:'Dashboard overview',students:'Student management',teachers:'Teacher management',subjects:'Subject management',sessions:'Academic sessions',results:'Results and publication',monitoring:'Submission Monitoring'};
