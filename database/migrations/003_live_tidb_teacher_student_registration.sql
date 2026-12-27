@@ -11,6 +11,11 @@ USE scolivra_results;
 -- schools=1; classes=0; students=0; subjects=0; teacher_assignments=0;
 -- class_subject_settings=0; results=0; academic_sessions=0.
 --
+-- IMPORTANT FOR TiDB CLOUD SQL EDITOR ON WINDOWS:
+-- Ctrl+Enter / Run executes only the current statement (or selected text).
+-- To execute this complete migration from top to bottom, use Shift+Ctrl+Enter
+-- with no text selected. Confirm the query log shows each statement running.
+-- Do NOT execute only the final verification SELECT; it expects both new tables.
 -- Run statements in order. TiDB DDL auto-commits; if a statement fails, STOP and
 -- report the exact error rather than rerunning the whole file.
 
