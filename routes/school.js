@@ -121,4 +121,23 @@ router.put('/class-teacher/comments/:studentId',requireRole('teacher'),async(req
  res.json({message:'Class teacher comment saved'});
 }catch(e){next(e);}});
 
+
+router.post('/student-cards',admin,async(req,res,next)=>{try{
+ const studentId=id(req.body?.studentId),sessionId=id(req.body?.sessionId),term=clean(req.body?.term).toLowerCase();
+ if(!studentId||!sessionId||!['first','second','third'].includes(term))return res.status(400).json({error:'Select a student, academic session and term'});
+ const [students]=await db.execute("SELECT id,admission_number FROM students WHERE id=? AND school_id=? AND status='active'",[studentId,req.user.schoolId]);
+ const [sessions]=await db.execute('SELECT id,name FROM academic_sessions WHERE id=? AND school_id=?',[sessionId,req.user.schoolId]);
+ if(!students.length||!sessions.length)return res.status(400).json({error:'The selected student or academic session is invalid'});
+ const crypto=require('crypto'),pin=String(crypto.randomInt(10000000,100000000)),hash=await bcrypt.hash(pin,12);
+ const [saved]=await db.execute("INSERT INTO student_result_cards (school_id,student_id,session_id,term,pin_hash,status,created_by,expires_at) VALUES (?,?,?,?,?,'active',?,NULL) ON DUPLICATE KEY UPDATE pin_hash=VALUES(pin_hash),status='active',created_by=VALUES(created_by),expires_at=NULL,last_used_at=NULL,updated_at=NOW()",[req.user.schoolId,studentId,sessionId,term,hash,req.user.userId]);
+ await audit(req,'student.result_card.issued','student_result_card',saved.insertId||null,{studentId,sessionId,term});
+ res.status(201).json({message:'Result card issued. Copy the PIN now; it will not be shown again.',pin,admissionNumber:students[0].admission_number,sessionName:sessions[0].name,term});
+}catch(e){next(e);}});
+router.patch('/student-cards/:id/revoke',admin,async(req,res,next)=>{try{
+ const cardId=id(req.params.id);if(!cardId)return res.status(400).json({error:'Invalid result card'});
+ const [r]=await db.execute("UPDATE student_result_cards SET status='revoked' WHERE id=? AND school_id=?",[cardId,req.user.schoolId]);
+ if(!r.affectedRows)return res.status(404).json({error:'Result card not found'});
+ await audit(req,'student.result_card.revoked','student_result_card',cardId);res.json({message:'Result card revoked'});
+}catch(e){next(e);}});
+
 module.exports=router;
