@@ -317,3 +317,36 @@ body.workspace-role-school_admin .nav{display:none!important}
  .workspace-role-teacher #teacherClassTeacherStudents table{min-width:620px}
  .workspace-role-teacher .teacher-comment-input{min-width:230px}
 }
+
+/* Graded class broadsheet and print/PDF output */
+.broadsheet-actions{display:flex;justify-content:flex-end;margin:12px 0}
+.broadsheet-heading{text-align:center;margin:8px 0 18px}
+.broadsheet-heading h2{margin:0 0 5px;font-size:20px}
+.broadsheet-heading h3{margin:0;font-size:15px;letter-spacing:.08em}
+.broadsheet-heading p{margin:6px 0;color:#586579;text-transform:capitalize}
+#adminBroadsheet table{min-width:900px}
+#adminBroadsheet th,#adminBroadsheet td{white-space:nowrap}
+.broadsheet-grade{font-size:11px;color:#2457a6;font-weight:700}
+@media print{
+ body.print-admin-broadsheet *{visibility:hidden!important}
+ body.print-admin-broadsheet #admin-section-results,
+ body.print-admin-broadsheet #admin-section-results #adminBroadsheet,
+ body.print-admin-broadsheet #admin-section-results #adminBroadsheet *,
+ body.print-admin-broadsheet #admin-section-results #adminBroadsheetActions{visibility:visible!important}
+ body.print-admin-broadsheet .admin-sidebar,
+ body.print-admin-broadsheet .admin-topbar,
+ body.print-admin-broadsheet .mobile-sidebar-head,
+ body.print-admin-broadsheet #notice,
+ body.print-admin-broadsheet #admin-section-results>.panel:not(:has(#adminBroadsheet)),
+ body.print-admin-broadsheet #admin-section-results .section-head,
+ body.print-admin-broadsheet #adminBroadsheetActions{display:none!important}
+ body.print-admin-broadsheet .admin-main,
+ body.print-admin-broadsheet .admin-content,
+ body.print-admin-broadsheet #admin-section-results,
+ body.print-admin-broadsheet #admin-section-results>.panel{display:block!important;position:static!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
+ body.print-admin-broadsheet #adminBroadsheet{overflow:visible!important}
+ body.print-admin-broadsheet #adminBroadsheet table{min-width:0!important;width:100%!important;font-size:8pt!important;border-collapse:collapse!important}
+ body.print-admin-broadsheet #adminBroadsheet th,body.print-admin-broadsheet #adminBroadsheet td{white-space:normal!important;padding:4px!important;border:1px solid #999!important}
+ body.print-admin-broadsheet .broadsheet-heading{margin:0 0 12px}
+ @page{size:landscape A4;margin:10mm}
+}
