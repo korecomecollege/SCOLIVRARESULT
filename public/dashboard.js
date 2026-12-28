@@ -43,7 +43,8 @@ $('stats').innerHTML=[['Students',state.students.length],['Classes',state.classe
 renderTeacher();
 }
 function adminTermOptions(){return '<option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option>';}
-function adminSessionOptions(){return state.sessions.map(s=>'<option value="'+s.id+'" '+(s.is_active?'selected':'')+'>'+esc(s.name)+(s.is_active?' (Active)':'')+'</option>').join('');}\nfunction adminActiveSessionOptions(){const active=state.sessions.filter(s=>Number(s.is_active)===1||s.is_active===true);return active.length?active.map(s=>'<option value="'+s.id+'" selected>'+esc(s.name)+' (Active)</option>').join(''):'<option value="" selected disabled>No active session — activate one under Academic sessions</option>';}
+function adminSessionOptions(){return state.sessions.map(s=>'<option value="'+s.id+'" '+(s.is_active?'selected':'')+'>'+esc(s.name)+(s.is_active?' (Active)':'')+'</option>').join('');}
+function adminActiveSessionOptions(){const active=state.sessions.filter(s=>Number(s.is_active)===1||s.is_active===true);return active.length?active.map(s=>'<option value="'+s.id+'" selected>'+esc(s.name)+' (Active)</option>').join(''):'<option value="" selected disabled>No active session — activate one under Academic sessions</option>';}
 function adminClassOptions(){return '<option value="">Select class</option>'+state.classes.filter(x=>/^(JSS|SS)[1-3]$/i.test(x.name.trim())).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');}
 function adminSelect(id,label,options){return '<label>'+label+'<select id="'+id+'">'+options+'</select></label>';}
 function renderAdmin(){
