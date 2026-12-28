@@ -1,20 +1,39 @@
 (()=>{
- const token=sessionStorage.getItem('scolivra_student_token');if(!token){location.replace('/student-login.html');return;}
- const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const token=sessionStorage.getItem('scolivra_student_token');
+ if(!token){location.replace('/student-login.html');return;}
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const number=v=>{const n=Number(v);return Number.isFinite(n)?n.toFixed(2).replace(/\.00$/,''):'—';};
  async function load(){
-  const r=await fetch('/api/student/result',{headers:{Authorization:'Bearer '+token}}),d=await r.json();
-  if(r.status===401){sessionStorage.removeItem('scolivra_student_token');location.replace('/student-login.html');return;}
-  if(!r.ok)throw Error(d.error||'Unable to load result');
-  const s=d.student,name=[s.last_name,s.first_name,s.other_names].filter(Boolean).join(' ');
-  $('studentName').textContent=name;$('studentSchool').textContent=s.school_name;
-  $('studentDetails').textContent=[s.admission_number,s.class_name,s.department].filter(Boolean).join(' · ');
-  $('studentTerm').textContent=s.session_name+' · '+s.term+' term';
-  if(!d.results.length){$('studentMessage').textContent='Your result has not been published yet. Contact your school if you believe it should be available.';$('studentResult').innerHTML='<p class="student-empty">No published subject results are available for this card yet.</p>';return;}
-  $('studentMessage').textContent='Official published result';
-  $('studentResult').innerHTML='<div class="student-table-wrap"><table class="student-result-table"><thead><tr><th>Subject</th><th>CA</th><th>Exam</th><th>Total</th></tr></thead><tbody>'+d.results.map(x=>'<tr><td>'+esc(x.subject_name)+'</td><td>'+esc(x.ca_score)+'</td><td>'+esc(x.exam_score)+'</td><td>'+esc(x.total_score)+'</td></tr>').join('')+'</tbody></table></div><section class="student-summary"><div><small>SUBJECTS PUBLISHED</small><strong>'+d.results.length+'</strong></div><div><small>TOTAL SCORE</small><strong>'+esc(d.overall_total)+'</strong></div><div><small>AVERAGE</small><strong>'+esc(d.overall_average)+'%</strong></div></section>';
-  if(d.class_teacher_comment){$('studentComments').hidden=false;$('studentClassComment').textContent=d.class_teacher_comment;}
+  const response=await fetch('/api/student/result',{headers:{Authorization:'Bearer '+token}});
+  const data=await response.json();
+  if(response.status===401){sessionStorage.removeItem('scolivra_student_token');location.replace('/student-login.html');return;}
+  if(!response.ok)throw Error(data.error||'Unable to load result. Please try again.');
+  const s=data.student||{};
+  const fullName=[s.last_name,s.first_name,s.other_names].filter(Boolean).join(' ')||'Student';
+  $('studentSchool').textContent=s.school_name||'School workspace';
+  $('reportSchoolName').textContent=s.school_name||'School';
+  $('studentName').textContent=fullName;
+  $('studentAdmission').textContent=s.admission_number||'—';
+  $('studentClass').textContent=s.class_name||'—';
+  $('studentDepartment').textContent=s.department||'—';
+  $('studentTerm').textContent=[s.session_name,s.term? s.term+' term':''].filter(Boolean).join(' · ');
+  if(!Array.isArray(data.results)||!data.results.length){
+   $('studentMessage').textContent='Your result has not been published yet. Contact your school if you believe it should be available.';
+   return;
+  }
+  $('studentMessage').textContent='';
+  $('studentReport').hidden=false;
+  $('studentResult').innerHTML='<div class="student-table-wrap"><table class="student-result-table"><thead><tr><th>SUBJECT</th><th>CONTINUOUS ASSESSMENT</th><th>EXAMINATION</th><th>TOTAL</th></tr></thead><tbody>'+data.results.map(item=>'<tr><td>'+esc(item.subject_name)+'</td><td>'+esc(number(item.ca_score))+'</td><td>'+esc(number(item.exam_score))+'</td><td><strong>'+esc(number(item.total_score))+'</strong></td></tr>').join('')+'</tbody></table></div>';
+  $('summarySubjects').textContent=String(data.results.length);
+  $('summaryTotal').textContent=number(data.overall_total);
+  $('summaryAverage').textContent=data.overall_average==null?'—':number(data.overall_average)+'%';
+  if(data.class_teacher_comment){
+   $('studentComments').hidden=false;
+   $('studentClassComment').textContent=data.class_teacher_comment;
+  }
  }
  $('studentLogout').addEventListener('click',()=>{sessionStorage.removeItem('scolivra_student_token');location.href='/student-login.html';});
  $('studentPrint').addEventListener('click',()=>window.print());
- load().catch(e=>{$('studentMessage').textContent=e.message;});
+ load().catch(error=>{$('studentMessage').textContent=error.message;});
 })();
