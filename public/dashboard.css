@@ -354,3 +354,87 @@ body.workspace-role-school_admin .nav{display:none!important}
 .broadsheet-missing{color:#a33b32;font-weight:700;font-size:11px}
 .broadsheet-pending{color:#8a6417;font-size:11px;font-weight:600;white-space:normal}
 #adminBroadsheet td{vertical-align:middle}
+
+
+/* SCOLIVRA workspace visual system — aligned with the staff sign-in page */
+html body.workspace{
+  background:#f4f6fa!important;color:#26364c!important;
+  font-family:"Segoe UI",Arial,sans-serif!important;font-size:14px!important;
+}
+html body.workspace .nav{
+  background:#fff!important;border-bottom:1px solid #e3e8f0!important;
+  box-shadow:none!important;color:#142b52!important;
+}
+html body.workspace .workspace-nav span{color:#425574!important}
+html body.workspace .school-identity{color:#142b52!important;font-weight:700}
+html body.workspace .dashboard{color:#26364c}
+html body.workspace .eyebrow{color:#94732d!important;font-size:10px;font-weight:800;letter-spacing:.13em}
+html body.workspace .muted{color:#657087!important}
+html body.workspace .panel,html body.workspace .tile,html body.workspace .stat{
+  background:#fff!important;border:1px solid #e3e8f0!important;border-radius:9px!important;
+  box-shadow:0 5px 20px #142b5208!important;
+}
+html body.workspace .panel h2,html body.workspace .panel h3,
+html body.workspace .tile h3,html body.workspace .section-head h1,
+html body.workspace .section-head h2{color:#142b52!important;font-family:"Segoe UI",Arial,sans-serif!important;letter-spacing:normal!important}
+html body.workspace .data-table th{background:#f1f4f9!important;color:#294364!important;border-color:#e3e8f0!important}
+html body.workspace .data-table td{color:#344968;border-color:#e8edf3!important}
+html body.workspace input,html body.workspace select,html body.workspace textarea{
+  border:1px solid #d8dfeb!important;border-radius:5px!important;background:#fff!important;color:#142b52!important;
+}
+html body.workspace input:focus,html body.workspace select:focus,html body.workspace textarea:focus{
+  outline:none!important;border-color:#2457a6!important;box-shadow:0 0 0 3px #2457a618!important;
+}
+html body.workspace button.primary,html body.workspace .btn:not(.light),
+html body.workspace .teacher-score-actions .primary,html body.workspace .teacher-toolbar .primary{
+  background:#142b52!important;color:#fff!important;border:1px solid #142b52!important;border-radius:5px!important;
+}
+html body.workspace button.primary:hover,html body.workspace .btn:not(.light):hover{background:#2457a6!important}
+html body.workspace button.secondary,html body.workspace .btn.light,
+html body.workspace .teacher-score-actions .secondary{
+  background:#f1f4f9!important;color:#294364!important;border:1px solid #dce3ed!important;border-radius:5px!important;
+}
+html body.workspace .action-btn{background:#edf2fa!important;color:#2457a6!important;border:1px solid #dce5f2!important;border-radius:5px!important}
+html body.workspace .pill{border-radius:4px!important}
+html body.workspace .notice.show{background:#edf5ef!important;color:#176b45!important;border:1px solid #d8e9dc}
+html body.workspace .notice.error{background:#fff0ed!important;color:#a33b37!important;border-color:#f2d8d4}
+
+/* Administrator navigation and workspace header */
+html body.workspace .admin-sidebar{background:#142b52!important;border-right:0!important;box-shadow:5px 0 24px #142b5212}
+html body.workspace .admin-sidebar .sidebar-brand,
+html body.workspace .admin-sidebar .sidebar-footer{border-color:#ffffff20!important}
+html body.workspace .admin-sidebar .sidebar-brand strong,
+html body.workspace .admin-sidebar .sidebar-footer{color:#fff!important}
+html body.workspace .admin-sidebar .sidebar-brand small,
+html body.workspace .admin-sidebar .sidebar-footer span{color:#cbd5e5!important}
+html body.workspace .admin-sidebar .school-brand-mark{background:#c9a34a!important;color:#142b52!important}
+html body.workspace .admin-sidebar .nav-item{color:#dce5f2!important;border-radius:5px!important}
+html body.workspace .admin-sidebar .nav-item:hover,
+html body.workspace .admin-sidebar .nav-item.active{background:#ffffff18!important;color:#f0d58e!important}
+html body.workspace .admin-main{background:#f4f6fa!important}
+html body.workspace .admin-topbar{border-bottom:1px solid #e3e8f0!important}
+html body.workspace .admin-topbar h1{color:#142b52!important;font-family:"Segoe UI",Arial,sans-serif!important;font-weight:700!important}
+html body.workspace .admin-topbar .eyebrow{color:#94732d!important}
+html body.workspace .admin-portal .panel{border-radius:8px!important}
+html body.workspace .admin-portal .grid.stats .panel{border-top:2px solid #c9a34a!important}
+html body.workspace .admin-quick-links button{background:#f4f6fa!important;border-color:#e0e7f1!important;color:#142b52!important}
+html body.workspace .admin-quick-links button:hover{background:#eaf0f8!important;border-color:#c9a34a!important}
+html body.workspace .active-session-label{color:#2457a6!important}
+
+/* Teacher workspace */
+html body.workspace.workspace-role-teacher .teacher-korecome-panel{
+  border:1px solid #e3e8f0!important;border-radius:8px!important;
+  box-shadow:0 5px 20px #142b5208!important;
+}
+html body.workspace.workspace-role-teacher .teacher-korecome-panel h2{color:#142b52!important}
+html body.workspace.workspace-role-teacher .teacher-sheet-heading{background:#f1f4f9!important;border-color:#e3e8f0!important}
+html body.workspace.workspace-role-teacher .teacher-sheet-heading strong{color:#142b52!important}
+html body.workspace.workspace-role-teacher .teacher-score-grid th{background:#f1f4f9!important;color:#294364!important}
+html body.workspace.workspace-role-teacher .teacher-score-input{border-color:#d8dfeb!important;border-radius:5px!important}
+html body.workspace.workspace-role-teacher #teacherClassTeacherStudents button{background:#142b52!important;border-radius:5px!important}
+
+@media(max-width:700px){
+ html body.workspace .admin-portal .mobile-sidebar-head{background:#142b52!important}
+ html body.workspace .admin-portal .admin-content{background:#f4f6fa!important}
+ html body.workspace .admin-portal .admin-topbar{border:0!important}
+}
