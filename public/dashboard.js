@@ -175,21 +175,44 @@ try{for(const r of rows)await api('school/results/'+r.id+'/publish',{method:'PAT
 function renderAdminBroadsheet(){
  const target=$('adminBroadsheet');if(!target)return;
  const classId=$('adminBroadsheetClass').value,session=$('adminBroadsheetSession').value,term=$('adminBroadsheetTerm').value;
- const rows=state.results.filter(r=>String(r.class_id||'')===classId&&String(r.session_id)===session&&r.term===term&&r.status==='published');
- const subjectNames=[...new Set(rows.map(r=>r.subject_name))].sort((a,b)=>a.localeCompare(b));
- if(!rows.length){target.innerHTML='<p class="empty">No published results found for this class, session and term.</p>';if($('adminBroadsheetActions'))$('adminBroadsheetActions').hidden=true;return;}
- const students=[...new Map(rows.map(r=>[String(r.student_id),{id:r.student_id,name:r.last_name+' '+r.first_name,admission:r.admission_number}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
+ const allRows=state.results.filter(r=>String(r.class_id||'')===classId&&String(r.session_id)===session&&r.term===term);
+ const published=allRows.filter(r=>r.status==='published');
+ const classStudents=state.students.filter(s=>String(s.class_id)===classId&&s.status==='active')
+  .sort((a,b)=>(a.last_name+' '+a.first_name).localeCompare(b.last_name+' '+b.first_name));
+ const classOfferings=state.subjects.filter(x=>String(x.class_id)===classId&&x.active!==false&&Number(x.active)!==0);
+ const subjectMap=new Map();
+ classOfferings.forEach(x=>{if(x.department_scope){const key=String(x.department_scope);if(!subjectMap.has(key))subjectMap.set(key,[]);subjectMap.get(key).push(x);}});
+ const subjectNames=[...new Set(classOfferings.map(x=>x.name))].sort((a,b)=>a.localeCompare(b));
+ if(!classStudents.length){target.innerHTML='<p class="empty">No active students are registered in this class.</p>';if($('adminBroadsheetActions'))$('adminBroadsheetActions').hidden=true;return;}
+ if(!subjectNames.length){target.innerHTML='<p class="empty">No active subjects are allocated to this class.</p>';if($('adminBroadsheetActions'))$('adminBroadsheetActions').hidden=true;return;}
  const band=(score,rules)=>rules.find(x=>Number(score)>=Number(x.min_score)&&Number(score)<=Number(x.max_score));
- const heads=['Admission No.','Student',...subjectNames.map(n=>n+' (Score / Grade)'),'Total','Average','Principal comment'];
- const body=students.map(s=>{
-  const own=rows.filter(r=>String(r.student_id)===String(s.id));
-  const scores=subjectNames.map(name=>{const x=own.find(r=>r.subject_name===name);if(!x)return '<span class="muted">—</span>';const g=band(x.total_score,state.gradeRules);return '<strong>'+esc(Number(x.total_score).toFixed(2))+'</strong>'+(g?' <span class="broadsheet-grade">('+esc(g.grade_label)+')</span>':'');});
-  const total=own.reduce((sum,r)=>sum+Number(r.total_score||0),0),average=own.length?total/own.length:null,comment=average===null?null:band(average,state.principalRules);
-  return '<tr><td>'+esc(s.admission)+'</td><td>'+esc(s.name)+'</td>'+scores.map(x=>'<td>'+x+'</td>').join('')+'<td><strong>'+total.toFixed(2)+'</strong></td><td><strong>'+(average===null?'—':average.toFixed(2))+'</strong></td><td>'+esc(comment?.principal_comment||'—')+'</td></tr>';
+ const heads=['Admission No.','Student',...subjectNames.map(n=>n+' (Score / Grade)'),'Total','Average','Completion','Principal comment'];
+ const body=classStudents.map(s=>{
+  const registered=new Set(String(s.subject_ids||'').split(',').map(x=>x.trim()).filter(Boolean));
+  const eligible=classOfferings.filter(x=>(!x.department_scope||x.department_scope===s.department)&&registered.has(String(x.id)));
+  const own=published.filter(r=>String(r.student_id)===String(s.id));
+  const expected=eligible.length,completed=eligible.filter(x=>own.some(r=>String(r.subject_id)===String(x.id))).length;
+  const scores=subjectNames.map(name=>{
+   const offering=eligible.find(x=>x.name===name);
+   if(!offering)return '<span class="muted">N/A</span>';
+   const result=own.find(r=>String(r.subject_id)===String(offering.id));
+   if(!result){
+    const pending=allRows.find(r=>String(r.student_id)===String(s.id)&&String(r.subject_id)===String(offering.id));
+    return pending?'<span class="broadsheet-pending">'+esc(pending.status==='approved'?'Approved · awaiting publication':pending.status==='submitted'?'Submitted · awaiting approval':'Draft')+'</span>':'<span class="broadsheet-missing">Missing</span>';
+   }
+   const grade=band(result.total_score,state.gradeRules);
+   return '<strong>'+esc(Number(result.total_score).toFixed(2))+'</strong>'+(grade?' <span class="broadsheet-grade">('+esc(grade.grade_label)+')</span>':'');
+  });
+  const complete=expected>0&&completed===expected;
+  const total=complete?own.filter(r=>eligible.some(x=>String(x.id)===String(r.subject_id))).reduce((sum,r)=>sum+Number(r.total_score||0),0):null;
+  const average=total===null?null:total/expected,comment=average===null?null:band(average,state.principalRules);
+  const completion=expected===0?'No subjects registered':completed+'/'+expected+(complete?' · Complete':' · Incomplete');
+  return '<tr><td>'+esc(s.admission_number)+'</td><td>'+esc(s.last_name+' '+s.first_name+' '+(s.other_names||''))+'</td>'+scores.map(x=>'<td>'+x+'</td>').join('')+'<td><strong>'+(total===null?'—':total.toFixed(2))+'</strong></td><td><strong>'+(average===null?'—':average.toFixed(2))+'</strong></td><td>'+esc(completion)+'</td><td>'+esc(comment?.principal_comment||'—')+'</td></tr>';
  });
  const sessionName=state.sessions.find(x=>String(x.id)===session)?.name||'';
  const className=state.classes.find(x=>String(x.id)===classId)?.name||'';
- target.innerHTML='<div class="broadsheet-heading"><h2>'+esc(state.school?.name||state.user.school_name||'School')+'</h2><h3>CLASS RESULT BROADSHEET</h3><p>'+esc(className)+' · '+esc(sessionName)+' · '+esc(term)+' term</p></div>'+table(heads,body);
+ const completeCount=classStudents.filter(s=>{const reg=classOfferings.filter(x=>(!x.department_scope||x.department_scope===s.department)&&String(s.subject_ids||'').split(',').map(v=>v.trim()).includes(String(x.id)));return reg.length>0&&reg.every(x=>published.some(r=>String(r.student_id)===String(s.id)&&String(r.subject_id)===String(x.id)));}).length;
+ target.innerHTML='<div class="broadsheet-heading"><h2>'+esc(state.school?.name||state.user.school_name||'School')+'</h2><h3>CLASS RESULT BROADSHEET</h3><p>'+esc(className)+' · '+esc(sessionName)+' · '+esc(term)+' term</p><p>'+classStudents.length+' active students · '+completeCount+' complete</p></div>'+table(heads,body);
  if($('adminBroadsheetActions'))$('adminBroadsheetActions').hidden=false;
 }
 async function loadAdminMonitoring(){
