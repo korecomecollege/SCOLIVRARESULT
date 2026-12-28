@@ -1,6 +1,6 @@
 (()=>{
 const token=sessionStorage.getItem('scolivra_token');if(!token){location.replace('/login.html');return;}
-const $=id=>document.getElementById(id),state={user:null,school:null,sessions:[],classes:[],subjects:[],students:[],teachers:[],assignments:[],classTeacherAssignments:[],results:[],schools:[]};
+const $=id=>document.getElementById(id),state={user:null,school:null,sessions:[],classes:[],subjects:[],students:[],teachers:[],assignments:[],classTeacherAssignments:[],results:[],gradeRules:[],principalRules:[],schools:[]};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=async(path,opts={})=>{const r=await fetch('/api/'+path,{...opts,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(r.status===401){sessionStorage.removeItem('scolivra_token');location.replace('/login.html');throw Error('Session expired. Sign in again.');}if(!r.ok)throw Error(d.error||'Request failed');return d;};
 const notice=(msg,error=false)=>{$('notice').textContent=msg;$('notice').className='notice show'+(error?' error':'');};
@@ -30,8 +30,8 @@ async function loadSchool(){
 const [me,se,cl,su,st]=await Promise.all([api('school/me'),api('school/sessions'),api('school/classes'),api('school/subjects'),api('school/students')]);
 state.school=me.school||me.user;state.sessions=se.sessions;state.classes=cl.classes;state.subjects=su.subjects;state.students=st.students;
 if(state.user.role==='school_admin'){
-const [t,r,audit,a,ct]=await Promise.all([api('school/teachers'),api('school/results'),api('school/audit'),api('school/assignments'),api('school/class-teacher-assignments')]);
-state.teachers=t.teachers;state.results=r.results;state.audit=audit.events;state.assignments=a.assignments;state.classTeacherAssignments=ct.assignments;
+const [t,r,audit,a,ct,rules]=await Promise.all([api('school/teachers'),api('school/results'),api('school/audit'),api('school/assignments'),api('school/class-teacher-assignments'),api('school/result-rules')]);
+state.teachers=t.teachers;state.results=r.results;state.audit=audit.events;state.assignments=a.assignments;state.classTeacherAssignments=ct.assignments;state.gradeRules=rules.gradeRules;state.principalRules=rules.principalRules;
 $('stats').innerHTML='';
 renderAdmin();
 loadAdminClassTeacherAssignments();
@@ -53,7 +53,7 @@ root.className='admin-portal';
 root.innerHTML=
 '<aside class="admin-sidebar" id="schoolAdminSidebar"><div class="sidebar-brand"><div class="school-brand-mark">'+esc((state.school?.name||state.user.school_name||'S').slice(0,1).toUpperCase())+'</div><div><strong>'+esc(state.school?.name||state.user.school_name||'School')+'</strong><small>ADMIN PORTAL</small></div></div>'+
 '<nav class="admin-nav">'+
-[['overview','Overview'],['students','Students'],['teachers','Teachers'],['subjects','Subjects'],['sessions','Academic sessions'],['results','Results'],['monitoring','Submission Monitoring']].map(x=>'<button type="button" class="nav-item" data-admin-section="'+x[0]+'">'+x[1]+'</button>').join('')+
+[['overview','Overview'],['students','Students'],['teachers','Teachers'],['subjects','Subjects'],['sessions','Academic sessions'],['results','Results'],['monitoring','Submission Monitoring'],['grading','Grading & comments']].map(x=>'<button type="button" class="nav-item" data-admin-section="'+x[0]+'">'+x[1]+'</button>').join('')+
 '</nav><div class="sidebar-footer">'+esc(state.school?.name||state.user.school_name||'School')+'<br><span>School administrator workspace</span></div></aside>'+
 '<div class="admin-main"><div class="mobile-sidebar-head"><button type="button" id="adminSidebarToggle" aria-label="Open navigation">☰</button><span id="adminMobileTitle">Dashboard overview</span><button type="button" class="admin-refresh-mobile" data-admin-refresh>Refresh</button></div>'+
 '<div class="admin-content"><div id="notice" role="status" class="notice"></div><header class="admin-topbar"><div><p class="eyebrow">'+esc(state.school?.name||state.user.school_name||'SCHOOL WORKSPACE').toUpperCase()+'</p><h1 id="adminSectionTitle">Dashboard overview</h1></div><div class="admin-topbar-actions"><button type="button" class="btn light" data-admin-refresh>Refresh data</button><button type="button" class="btn" id="adminLogout">Sign out</button></div></header>'+
@@ -67,7 +67,7 @@ root.innerHTML=
 '<section class="admin-section" id="admin-section-subjects" hidden><section class="panel"><h2>Subject management</h2><form class="grid" data-admin-action="subject"><label>Class<select name="classId" id="adminSubjectClass" required>'+adminClassOptions()+'</select></label><label id="adminSubjectDepartmentWrap" hidden>Department<select name="department" id="adminSubjectDepartment"><option value="">Select department</option><option value="Science">Science</option><option value="Arts">Arts</option><option value="Commercial">Commercial</option></select></label><label>Subject name<input name="name" required></label><label>Subject code<input name="code" maxlength="30"></label><label><input type="checkbox" name="isCompulsory" value="true"> Compulsory subject</label><div><button class="btn">Register subject</button></div></form><p id="adminSubjectMessage" role="status"></p><div class="table-wrap" id="adminSubjectList"></div></section></section>'+
 '<section class="admin-section" id="admin-section-sessions" hidden><section class="panel"><h2>Create academic session</h2><form class="grid" data-admin-action="session"><label>Academic session (YYYY/YYYY)<input name="name" required pattern="[0-9]{4}/[0-9]{4}" placeholder="2026/2027"></label><div><button class="btn">Create session</button></div></form><p id="adminSessionMessage" role="status"></p></section><section class="panel"><h2>Academic sessions</h2><div class="table-wrap" id="adminSessionList"></div></section></section>'+
 '<section class="admin-section" id="admin-section-results" hidden><section class="panel"><h2>Student result lookup</h2><p class="muted">Search a student by name or admission number and review published results for a selected session and term.</p><div class="grid admin-filters"><label>Academic session<select id="adminLookupSession">'+adminSessionOptions()+'</select></label><label>Term<select id="adminLookupTerm">'+adminTermOptions()+'</select></label><label>Student name or admission number<input id="adminResultLookupSearch" type="search" placeholder="Enter student name or admission number"></label></div><div class="table-wrap" id="adminLookupResults"></div></section><section class="panel"><h2>Result review and publication</h2><p class="muted">Review submitted scores, approve verified results and publish approved results for students.</p><div class="grid admin-filters">'+adminSelect('adminResultSession','Academic session',adminSessionOptions())+adminSelect('adminResultTerm','Term',adminTermOptions())+adminSelect('adminResultStatus','Result status','<option value="">All statuses</option><option value="draft">Draft</option><option value="submitted">Submitted</option><option value="approved">Approved</option><option value="published">Published</option>')+'</div><p id="adminResultReadiness" class="muted"></p><button type="button" class="btn" id="adminBulkPublish">Publish all approved results</button><div class="table-wrap" id="adminResultsList"></div></section><section class="panel"><h2>Published class broadsheet</h2><p class="muted">Generate a class-level view of published results for a selected academic session and term.</p><div class="grid admin-filters"><label>Academic session<select id="adminBroadsheetSession">'+adminSessionOptions()+'</select></label><label>Term<select id="adminBroadsheetTerm">'+adminTermOptions()+'</select></label><label>Class<select id="adminBroadsheetClass">'+state.classes.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></label><div><button type="button" class="btn" id="adminGenerateBroadsheet">Generate broadsheet</button></div></div><div class="table-wrap" id="adminBroadsheet"></div></section></section>'+
-'<section class="admin-section" id="admin-section-monitoring" hidden><section class="panel"><h2>Submission Monitoring</h2><p class="muted">Compare expected student-subject entries with submitted, approved and published results for the selected session and term.</p><div class="grid admin-filters">'+adminSelect('adminMonitorSession','Academic session',adminSessionOptions())+adminSelect('adminMonitorTerm','Term',adminTermOptions())+'<label>Teacher<select id="adminMonitorTeacher"><option value="">All teachers</option>'+state.teachers.map(t=>'<option value="'+t.id+'">'+esc(t.full_name)+'</option>').join('')+'</select></label><div><button type="button" class="btn" id="adminMonitoringRefresh">Refresh report</button></div></div><p id="adminMonitoringMessage" role="status"></p></section><section class="panel"><h2>Teacher Progress</h2><p class="muted">Submitted+ includes Submitted, Approved and Published results. Drafts and missing entries remain outstanding.</p><div class="table-wrap" id="adminTeacherProgress"></div></section><section class="panel"><h2>Student Subject Coverage</h2><p class="muted">Each row represents a student and a subject assigned to that student&#39;s class.</p><div class="table-wrap" id="adminStudentCoverage"></div></section></section>'+
+'<section class="admin-section" id="admin-section-grading" hidden><section class="panel"><h2>Subject grading scale</h2><p class="muted">Edit score ranges, letter grades and descriptions. Bands must cover 0–100 without gaps or overlaps.</p><div class="table-wrap" id="adminGradeRules"></div><button type="button" class="btn light" id="adminAddGradeRule">Add grade band</button></section><section class="panel"><h2>Automatic principal comments</h2><p class="muted">The comment is selected using the student's overall average for the term.</p><div class="table-wrap" id="adminPrincipalRules"></div><button type="button" class="btn light" id="adminAddPrincipalRule">Add comment band</button></section><section class="panel"><button type="button" class="btn" id="adminSaveResultRules">Save grading and comment rules</button><p id="adminRulesMessage" role="status"></p></section></section><section class="admin-section" id="admin-section-monitoring" hidden><section class="panel"><h2>Submission Monitoring</h2><p class="muted">Compare expected student-subject entries with submitted, approved and published results for the selected session and term.</p><div class="grid admin-filters">'+adminSelect('adminMonitorSession','Academic session',adminSessionOptions())+adminSelect('adminMonitorTerm','Term',adminTermOptions())+'<label>Teacher<select id="adminMonitorTeacher"><option value="">All teachers</option>'+state.teachers.map(t=>'<option value="'+t.id+'">'+esc(t.full_name)+'</option>').join('')+'</select></label><div><button type="button" class="btn" id="adminMonitoringRefresh">Refresh report</button></div></div><p id="adminMonitoringMessage" role="status"></p></section><section class="panel"><h2>Teacher Progress</h2><p class="muted">Submitted+ includes Submitted, Approved and Published results. Drafts and missing entries remain outstanding.</p><div class="table-wrap" id="adminTeacherProgress"></div></section><section class="panel"><h2>Student Subject Coverage</h2><p class="muted">Each row represents a student and a subject assigned to that student&#39;s class.</p><div class="table-wrap" id="adminStudentCoverage"></div></section></section>'+
 '</div></div>';
 const stats=[['Students',state.students.filter(s=>s.status==='active').length],['Teachers',state.teachers.length],['Subjects',state.subjects.filter(s=>s.active).length],['Pending results',state.results.filter(r=>r.status==='submitted').length]];
 $('adminStats').innerHTML=stats.map(x=>'<div class="panel"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
@@ -90,6 +90,7 @@ const classFilter=$('adminStudentClassFilter');if(classFilter)classFilter.addEve
 $('adminBulkPublish').addEventListener('click',bulkPublishApproved);
 $('adminGenerateBroadsheet').addEventListener('click',renderAdminBroadsheet);
 $('adminMonitoringRefresh').addEventListener('click',loadAdminMonitoring);
+renderResultRules();$('adminAddGradeRule').addEventListener('click',()=>addRuleRow('grade'));$('adminAddPrincipalRule').addEventListener('click',()=>addRuleRow('principal'));$('adminSaveResultRules').addEventListener('click',saveResultRules);
 $('adminMonitorTeacher').addEventListener('change',()=>{if(window.adminMonitoringData)renderAdminMonitoring(window.adminMonitoringData);});
 $('adminSidebarToggle').addEventListener('click',()=>{$('schoolAdminSidebar').classList.toggle('open');});
 root.querySelectorAll('[data-admin-section],[data-admin-go]').forEach(b=>b.addEventListener('click',()=>showAdminSection(b.dataset.adminSection||b.dataset.adminGo)));
@@ -97,13 +98,43 @@ root.querySelectorAll('[data-admin-refresh]').forEach(b=>b.addEventListener('cli
 $('adminLogout').addEventListener('click',()=>{sessionStorage.removeItem('scolivra_token');location.href='/login.html';});
 
 }
+
+function makeRuleRow(type,r={}){
+ const principal=type==='principal';
+ return '<tr><td><input type="number" min="0" max="100" step="0.01" data-rule-min value="'+esc(r.min_score??0)+'"></td><td><input type="number" min="0" max="100" step="0.01" data-rule-max value="'+esc(r.max_score??100)+'"></td>'+
+ (principal?'<td colspan="2"><input maxlength="255" data-rule-comment value="'+esc(r.principal_comment||'')+'" placeholder="Principal comment"></td>':'<td><input maxlength="20" data-rule-label value="'+esc(r.grade_label||'')+'" placeholder="Grade"></td><td><input maxlength="120" data-rule-remark value="'+esc(r.grade_remark||'')+'" placeholder="Description"></td>')+
+ '<td><button type="button" class="action-btn" data-remove-rule>Remove</button></td></tr>';
+}
+function renderResultRules(){
+ if(!$('adminGradeRules'))return;
+ $('adminGradeRules').innerHTML='<table class="data-table"><thead><tr><th>Minimum</th><th>Maximum</th><th>Grade</th><th>Description</th><th></th></tr></thead><tbody>'+state.gradeRules.map(r=>makeRuleRow('grade',r)).join('')+'</tbody></table>';
+ $('adminPrincipalRules').innerHTML='<table class="data-table"><thead><tr><th>Minimum</th><th>Maximum</th><th colspan="2">Principal comment</th><th></th></tr></thead><tbody>'+state.principalRules.map(r=>makeRuleRow('principal',r)).join('')+'</tbody></table>';
+}
+function addRuleRow(type){const target=$(type==='grade'?'adminGradeRules':'adminPrincipalRules');const body=target?.querySelector('tbody');if(body)body.insertAdjacentHTML('beforeend',makeRuleRow(type));}
+function collectRuleRows(target,type){
+ return [...$(target).querySelectorAll('tbody tr')].map(row=>type==='grade'?{
+ min_score:Number(row.querySelector('[data-rule-min]').value),max_score:Number(row.querySelector('[data-rule-max]').value),
+ grade_label:row.querySelector('[data-rule-label]').value.trim(),grade_remark:row.querySelector('[data-rule-remark]').value.trim()
+ }:{
+ min_score:Number(row.querySelector('[data-rule-min]').value),max_score:Number(row.querySelector('[data-rule-max]').value),
+ principal_comment:row.querySelector('[data-rule-comment]').value.trim()
+ });
+}
+async function saveResultRules(){
+ const message=$('adminRulesMessage');message.textContent='Saving…';
+ try{const gradeRules=collectRuleRows('adminGradeRules','grade'),principalRules=collectRuleRows('adminPrincipalRules','principal');
+ const result=await api('school/result-rules',{method:'PUT',body:JSON.stringify({gradeRules,principalRules})});
+ state.gradeRules=gradeRules;state.principalRules=principalRules;message.textContent=result.message;
+ }catch(e){message.textContent=e.message;}
+}
+
 function isJss(classId){const cl=state.classes.find(x=>String(x.id)===String(classId));return !!cl&&/^JSS[1-3]$/i.test(cl.name.trim());}
 function updateDept(prefix){const classId=$(prefix+'Class')?.value||'',junior=isJss(classId),wrap=$(prefix+'DepartmentWrap'),dept=$(prefix+'Department');if(wrap)wrap.hidden=!classId||junior;if(dept){dept.required=!!classId&&!junior;if(junior)dept.value="";}}
 function renderStudentSubjects(){const f=$('adminStudentForm'),classId=f.elements.classId.value,junior=isJss(classId),department=junior?'':($('adminStudentDepartment').value||'');const rows=state.subjects.filter(x=>String(x.class_id)===String(classId)&&String(x.department_scope||'')===department&&x.active);$('adminStudentSubjects').innerHTML=rows.length?rows.map(x=>`<label class='subject-check'><input type='checkbox' name='subjectIds' value='${x.id}' ${x.is_compulsory?'checked disabled':''}><span>${esc(x.name)} — ${x.is_compulsory?'compulsory':'optional'}</span></label>`).join(''):'<p class="muted">No subjects have been registered for this class and department yet.</p>';}
 function refreshAssignmentSubjects(){const classId=$('adminAssignmentClass').value,junior=isJss(classId),department=junior?'':$('adminAssignmentDepartment').value;const rows=state.subjects.filter(x=>String(x.class_id)===String(classId)&&String(x.department_scope||'')===department&&x.active);$('adminAssignmentSubject').innerHTML='<option value="">Select subject</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');}
 function showAdminSection(key){
 window.adminActiveSection=key;
-const labels={overview:'Dashboard overview',students:'Student management',teachers:'Teacher management',subjects:'Subject management',sessions:'Academic sessions',results:'Results and publication',monitoring:'Submission Monitoring'};
+const labels={overview:'Dashboard overview',students:'Student management',teachers:'Teacher management',subjects:'Subject management',sessions:'Academic sessions',results:'Results and publication',monitoring:'Submission Monitoring',grading:'Grading & comments'};
 document.querySelectorAll('.admin-section').forEach(x=>x.hidden=x.id!=='admin-section-'+key);
 document.querySelectorAll('[data-admin-section]').forEach(x=>x.classList.toggle('active',x.dataset.adminSection===key));
 if($('adminSectionTitle'))$('adminSectionTitle').textContent=labels[key]||'School administration';
@@ -296,6 +327,7 @@ document.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b)return;
 try{
 if(b.dataset.approve)await api('platform/owner/schools/'+b.dataset.approve+'/approve',{method:'PATCH'});
+if(b.hasAttribute('data-remove-rule')){b.closest('tr')?.remove();}
 if(b.dataset.saveClassComment){await saveTeacherClassComment(Number(b.dataset.saveClassComment),b);}
 if(b.dataset.session)await api('school/sessions/'+b.dataset.session+'/activate',{method:'PATCH'});
 if(b.dataset.approveResult)await api('school/results/'+b.dataset.approveResult+'/approve',{method:'PATCH'});
