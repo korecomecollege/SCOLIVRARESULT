@@ -186,29 +186,36 @@ function renderAdminBroadsheet(){
  if(!classStudents.length){target.innerHTML='<p class="empty">No active students are registered in this class.</p>';if($('adminBroadsheetActions'))$('adminBroadsheetActions').hidden=true;return;}
  if(!subjectNames.length){target.innerHTML='<p class="empty">No active subjects are allocated to this class.</p>';if($('adminBroadsheetActions'))$('adminBroadsheetActions').hidden=true;return;}
  const band=(score,rules)=>rules.find(x=>Number(score)>=Number(x.min_score)&&Number(score)<=Number(x.max_score));
- const heads=['Admission No.','Student',...subjectNames.map(n=>n+' (Score / Grade)'),'Total','Average','Completion','Principal comment'];
- const body=classStudents.map(s=>{
-  const registered=new Set(String(s.subject_ids||'').split(',').map(x=>x.trim()).filter(Boolean));
-  const eligible=classOfferings.filter(x=>(!x.department_scope||x.department_scope===s.department)&&registered.has(String(x.id)));
-  const own=published.filter(r=>String(r.student_id)===String(s.id));
-  const expected=eligible.length,completed=eligible.filter(x=>own.some(r=>String(r.subject_id)===String(x.id))).length;
-  const scores=subjectNames.map(name=>{
-   const offering=eligible.find(x=>x.name===name);
-   if(!offering)return '<span class="muted">N/A</span>';
-   const result=own.find(r=>String(r.subject_id)===String(offering.id));
-   if(!result){
-    const pending=allRows.find(r=>String(r.student_id)===String(s.id)&&String(r.subject_id)===String(offering.id));
-    return pending?'<span class="broadsheet-pending">'+esc(pending.status==='approved'?'Approved · awaiting publication':pending.status==='submitted'?'Submitted · awaiting approval':'Draft')+'</span>':'<span class="broadsheet-missing">Missing</span>';
-   }
-   const grade=band(result.total_score,state.gradeRules);
-   return '<strong>'+esc(Number(result.total_score).toFixed(2))+'</strong>'+(grade?' <span class="broadsheet-grade">('+esc(grade.grade_label)+')</span>':'');
+ const heads=['Position','Admission No.','Student',...subjectNames.map(n=>n+' (Score / Grade)'),'Total','Average','Completion','Principal comment'];
+ const computed=classStudents.map(s=>{
+   const registered=new Set(String(s.subject_ids||'').split(',').map(x=>x.trim()).filter(Boolean));
+   const eligible=classOfferings.filter(x=>(!x.department_scope||x.department_scope===s.department)&&registered.has(String(x.id)));
+   const own=published.filter(r=>String(r.student_id)===String(s.id));
+   const expected=eligible.length,completed=eligible.filter(x=>own.some(r=>String(r.subject_id)===String(x.id))).length;
+   const scores=subjectNames.map(name=>{
+    const offering=eligible.find(x=>x.name===name);
+    if(!offering)return '<span class="muted">N/A</span>';
+    const result=own.find(r=>String(r.subject_id)===String(offering.id));
+    if(!result){
+     const pending=allRows.find(r=>String(r.student_id)===String(s.id)&&String(r.subject_id)===String(offering.id));
+     return pending?'<span class="broadsheet-pending">'+esc(pending.status==='approved'?'Approved · awaiting publication':pending.status==='submitted'?'Submitted · awaiting approval':'Draft')+'</span>':'<span class="broadsheet-missing">Missing</span>';
+    }
+    const grade=band(result.total_score,state.gradeRules);
+    return '<strong>'+esc(Number(result.total_score).toFixed(2))+'</strong>'+(grade?' <span class="broadsheet-grade">('+esc(grade.grade_label)+')</span>':'');
+   });
+   const complete=expected>0&&completed===expected;
+   const total=complete?own.filter(r=>eligible.some(x=>String(x.id)===String(r.subject_id))).reduce((sum,r)=>sum+Number(r.total_score||0),0):null;
+   const average=total===null?null:Number((total/expected).toFixed(2)),comment=average===null?null:band(average,state.principalRules);
+   const completion=expected===0?'No subjects registered':completed+'/'+expected+(complete?' · Complete':' · Incomplete');
+   return {student:s,scores,total,average,comment,completion,complete};
   });
-  const complete=expected>0&&completed===expected;
-  const total=complete?own.filter(r=>eligible.some(x=>String(x.id)===String(r.subject_id))).reduce((sum,r)=>sum+Number(r.total_score||0),0):null;
-  const average=total===null?null:total/expected,comment=average===null?null:band(average,state.principalRules);
-  const completion=expected===0?'No subjects registered':completed+'/'+expected+(complete?' · Complete':' · Incomplete');
-  return '<tr><td>'+esc(s.admission_number)+'</td><td>'+esc(s.last_name+' '+s.first_name+' '+(s.other_names||''))+'</td>'+scores.map(x=>'<td>'+x+'</td>').join('')+'<td><strong>'+(total===null?'—':total.toFixed(2))+'</strong></td><td><strong>'+(average===null?'—':average.toFixed(2))+'</strong></td><td>'+esc(completion)+'</td><td>'+esc(comment?.principal_comment||'—')+'</td></tr>';
- });
+ const ranked=[...computed].filter(x=>x.complete&&x.average!==null).sort((a,b)=>b.average-a.average);
+ const positions=new Map();let previousAverage=null,currentPosition=0;
+ ranked.forEach((item,index)=>{if(previousAverage===null||item.average!==previousAverage)currentPosition=index+1;positions.set(String(item.student.id),currentPosition);previousAverage=item.average;});
+ const body=computed.map(item=>{
+   const s=item.student,position=positions.get(String(s.id));
+   return '<tr><td>'+(position?'<strong>'+position+'</strong>':'—')+'</td><td>'+esc(s.admission_number)+'</td><td>'+esc(s.last_name+' '+s.first_name+' '+(s.other_names||''))+'</td>'+item.scores.map(x=>'<td>'+x+'</td>').join('')+'<td><strong>'+(item.total===null?'—':item.total.toFixed(2))+'</strong></td><td><strong>'+(item.average===null?'—':item.average.toFixed(2))+'</strong></td><td>'+esc(item.completion)+'</td><td>'+esc(item.comment?.principal_comment||'—')+'</td></tr>';
+  });
  const sessionName=state.sessions.find(x=>String(x.id)===session)?.name||'';
  const className=state.classes.find(x=>String(x.id)===classId)?.name||'';
  const completeCount=classStudents.filter(s=>{const reg=classOfferings.filter(x=>(!x.department_scope||x.department_scope===s.department)&&String(s.subject_ids||'').split(',').map(v=>v.trim()).includes(String(x.id)));return reg.length>0&&reg.every(x=>published.some(r=>String(r.student_id)===String(s.id)&&String(r.subject_id)===String(x.id)));}).length;
