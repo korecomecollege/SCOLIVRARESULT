@@ -183,7 +183,6 @@ function renderAdminBroadsheet(){
   const registeredIds=[...new Set(classStudents.flatMap(s=>String(s.subject_ids||'').split(',').map(x=>x.trim()).filter(Boolean)))];
   const classSubjects=registeredIds.map(id=>subjectById.get(id)).filter(x=>x&&x.active!==false&&Number(x.active)!==0);
   const subjectNames=[...new Set(classSubjects.map(x=>x.name))].sort((a,b)=>a.localeCompare(b));
- const subjectNames=[...new Set(classOfferings.map(x=>x.name))].sort((a,b)=>a.localeCompare(b));
  if(!classStudents.length){target.innerHTML='<p class="empty">No active students are registered in this class.</p>';if($('adminBroadsheetActions'))$('adminBroadsheetActions').hidden=true;return;}
  if(!subjectNames.length){target.innerHTML='<p class="empty">No subjects have been selected for students in this class.</p>';if($('adminBroadsheetActions'))$('adminBroadsheetActions').hidden=true;return;}
  const band=(score,rules)=>rules.find(x=>Number(score)>=Number(x.min_score)&&Number(score)<=Number(x.max_score));
