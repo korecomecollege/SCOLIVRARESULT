@@ -117,3 +117,48 @@ html body.public-home .home-footer span:last-child{font-weight:700;letter-spacin
  html body.public-home .home-register-card{padding:22px 17px}
  html body.public-home .home-benefits{width:calc(100% - 24px)}
 }
+
+
+/* School and staff sign-in — matched to the student access experience */
+html body.staff-access{min-height:100vh;background:#f4f6fa;color:#142b52}
+html body.staff-access .staff-access-nav{height:72px;min-height:72px;padding:0 clamp(20px,6vw,88px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e3e8f0}
+html body.staff-access .staff-wordmark{font-size:20px;font-weight:800;letter-spacing:.13em;color:#142b52;text-decoration:none}
+html body.staff-access .staff-wordmark span{color:#c9a34a}
+html body.staff-access .staff-access-nav>a:last-child{font-size:13px;font-weight:650;color:#425574;text-decoration:none}
+html body.staff-access .staff-access-nav>a:last-child:hover{color:#2457a6}
+html body.staff-access .staff-login-wrap{width:min(1120px,calc(100% - 48px));min-height:calc(100vh - 72px);margin:0 auto;padding:clamp(36px,7vh,78px) 0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.85fr);align-items:center;gap:clamp(38px,7vw,100px)}
+html body.staff-access .staff-login-intro{position:relative;isolation:isolate;min-height:440px;padding:clamp(34px,5vw,62px);display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:#142b52;border-radius:10px;color:#fff}
+html body.staff-access .staff-login-intro:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-120px;bottom:-155px;border:1px solid #ffffff22;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
+html body.staff-access .staff-kicker{margin:0;color:#94732d;font-size:10px;letter-spacing:.15em;font-weight:800}
+html body.staff-access .staff-login-intro .staff-kicker{color:#e2c77f}
+html body.staff-access .staff-login-intro h1{max-width:510px;margin:20px 0 16px;color:#fff;font-size:clamp(34px,4.2vw,54px);line-height:1.12!important;letter-spacing:-.035em;font-weight:700}
+html body.staff-access .staff-login-intro>p:last-child{max-width:440px;margin:0;color:#d5deed;font-size:15px;line-height:1.8!important}
+html body.staff-access .staff-login-card{width:100%;max-width:470px;justify-self:center;padding:clamp(26px,4vw,42px);display:grid;gap:22px;background:#fff;border:1px solid #e3e8f0;border-radius:9px;box-shadow:0 18px 55px #142b520d}
+html body.staff-access .staff-login-card>div h2{margin:8px 0 0;color:#142b52;font-size:27px;line-height:1.25!important}
+html body.staff-access .staff-login-card>div>p:last-child{margin:7px 0 0;color:#657087;font-size:13px}
+html body.staff-access .staff-login-card label{display:grid;gap:8px;color:#344968;font-size:12px;font-weight:700}
+html body.staff-access .staff-login-card input{width:100%;height:48px;padding:0 13px;border:1px solid #d8dfeb;border-radius:5px;background:#fff;color:#142b52;font:400 14px "Segoe UI",Arial,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+html body.staff-access .staff-login-card input::placeholder{color:#98a2b3}
+html body.staff-access .staff-login-card input:focus{border-color:#2457a6;box-shadow:0 0 0 3px #2457a618}
+html body.staff-access .staff-login-card .staff-primary{height:48px;width:100%;border:0;border-radius:5px;background:#142b52;color:#fff;font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .15s,transform .15s}
+html body.staff-access .staff-login-card .staff-primary:hover{background:#2457a6;transform:translateY(-1px)}
+html body.staff-access .staff-login-card .staff-primary:disabled{opacity:.65;cursor:wait;transform:none}
+html body.staff-access #message{min-height:18px;margin:-10px 0 0;color:#a33b37;font-size:12px}
+html body.staff-access .staff-login-card>small{padding-top:15px;border-top:1px solid #e3e8f0;color:#657087;font-size:11px;line-height:1.65!important}
+@media(max-width:760px){
+ html body.staff-access .staff-access-nav{height:64px;min-height:64px;padding:0 18px}
+ html body.staff-access .staff-login-wrap{width:min(100% - 32px,500px);min-height:calc(100vh - 64px);padding:28px 0 38px;grid-template-columns:1fr;gap:18px}
+ html body.staff-access .staff-login-intro{min-height:0;padding:27px 25px;border-radius:8px}
+ html body.staff-access .staff-login-intro h1{font-size:32px;margin:13px 0 10px}
+ html body.staff-access .staff-login-intro>p:last-child{font-size:13px;line-height:1.65!important}
+ html body.staff-access .staff-login-card{max-width:none;padding:26px 22px;gap:18px;box-shadow:0 8px 28px #142b520b}
+ html body.staff-access .staff-login-card>div h2{font-size:24px}
+}
+@media(max-width:380px){
+ html body.staff-access .staff-access-nav{padding:0 14px}
+ html body.staff-access .staff-access-nav>a:last-child{font-size:11px}
+ html body.staff-access .staff-login-wrap{width:calc(100% - 24px)}
+ html body.staff-access .staff-login-intro{padding:23px 20px}
+ html body.staff-access .staff-login-intro h1{font-size:29px}
+ html body.staff-access .staff-login-card{padding:23px 18px}
+}
