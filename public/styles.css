@@ -162,3 +162,15 @@ html body.staff-access .staff-login-card>small{padding-top:15px;border-top:1px s
  html body.staff-access .staff-login-intro h1{font-size:29px}
  html body.staff-access .staff-login-card{padding:23px 18px}
 }
+
+
+/* Approved SCOLIVRA full logo */
+.brand-full-logo{display:block;width:clamp(154px,19vw,218px);height:auto;max-height:54px;object-fit:contain;object-position:left center}
+.staff-wordmark,.student-wordmark{display:inline-flex;align-items:center;text-decoration:none}
+.staff-wordmark .brand-full-logo,.student-wordmark .brand-full-logo{width:190px;max-height:52px}
+.workspace .brand-full-logo{width:190px;max-height:50px}
+@media(max-width:650px){
+ .brand-full-logo{width:176px;max-height:46px}
+ .staff-wordmark .brand-full-logo,.student-wordmark .brand-full-logo{width:164px;max-height:44px}
+ .workspace .brand-full-logo{width:160px;max-height:44px}
+}
