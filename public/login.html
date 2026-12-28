@@ -1,1 +1,51 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | SCOLIVRA</title><link rel="stylesheet" href="/styles.css"></head><body><header class="nav"><div><a class="navlink" href="/">Back to public site</a> · <a class="navlink" href="/student-login.html">Student result access</a></div></header><main class="register"><div><div class="eyebrow">Secure access</div><h2>Welcome back.</h2><p>Sign in to your approved SCOLIVRA account.</p></div><form id="loginForm"><label>Username<input name="username" type="text" autocomplete="username" required></label><label>Password<input name="password" type="password" required></label><button class="primary">Sign in</button><p id="message" role="status"></p></form></main><script>document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,m=document.getElementById('message'),b=f.querySelector('button');b.disabled=true;try{const r=await fetch('/api/platform/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});const d=await r.json();if(!r.ok)throw Error(d.error||'Login failed');sessionStorage.setItem('scolivra_token',d.token);m.textContent='Signed in. Opening your workspace…';window.location.href='/dashboard.html';}catch(x){m.textContent=x.message;}finally{b.disabled=false;}});</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b52">
+<title>School / Staff Sign In | SCOLIVRA</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="staff-access">
+<header class="staff-access-nav">
+  <a href="/" class="staff-wordmark">SCOLIVRA<span>.</span></a>
+  <a href="/student-login.html">Student result access</a>
+</header>
+<main class="staff-login-wrap">
+  <section class="staff-login-intro">
+    <p class="staff-kicker">SCHOOL &amp; STAFF WORKSPACE</p>
+    <h1>Your school records, all in one place.</h1>
+    <p>Sign in to your approved SCOLIVRA workspace to manage academic records, results and school activities.</p>
+  </section>
+  <form id="loginForm" class="staff-login-card">
+    <div>
+      <p class="staff-kicker">SECURE WORKSPACE ACCESS</p>
+      <h2>Welcome back</h2>
+      <p>Enter your account details to continue.</p>
+    </div>
+    <label>Username<input name="username" type="text" autocomplete="username" required placeholder="Enter your username"></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+    <button class="staff-primary" type="submit">Sign in to workspace</button>
+    <p id="message" role="status"></p>
+    <small>Access is available to approved school administrators, teachers and platform staff.</small>
+  </form>
+</main>
+<script>
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.currentTarget,m=document.getElementById('message'),b=f.querySelector('button');
+  b.disabled=true;
+  try{
+    const r=await fetch('/api/platform/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+    const d=await r.json();
+    if(!r.ok)throw Error(d.error||'Login failed');
+    sessionStorage.setItem('scolivra_token',d.token);
+    m.textContent='Signed in. Opening your workspace…';
+    window.location.href='/dashboard.html';
+  }catch(x){m.textContent=x.message;}
+  finally{b.disabled=false;}
+});
+</script>
+</body>
+</html>
