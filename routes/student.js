@@ -32,9 +32,14 @@ router.get('/result',async(req,res,next)=>{try{
  WHERE r.school_id=? AND r.student_id=? AND r.session_id=? AND r.term=? AND r.status='published'
  ORDER BY su.name`,[req.student.schoolId,req.student.id,card.session_id,card.term]);
  const [comments]=await db.execute(`SELECT comment_text FROM class_teacher_comments WHERE school_id=? AND student_id=? AND session_id=? AND term=? LIMIT 1`,[req.student.schoolId,req.student.id,card.session_id,card.term]);
+ const [rules]=await db.execute("SELECT rule_type,min_score,max_score,grade_label,grade_remark,principal_comment FROM school_result_rules WHERE school_id=? AND active=1 ORDER BY min_score DESC",[req.student.schoolId]);
+ const grades=rules.filter(x=>x.rule_type==='grade');
+ const principalRules=rules.filter(x=>x.rule_type==='principal_comment');
+ const gradedResults=results.map(r=>{const band=grades.find(x=>Number(r.total_score)>=Number(x.min_score)&&Number(r.total_score)<=Number(x.max_score));return {...r,grade:band?.grade_label||null,grade_remark:band?.grade_remark||null};});
  const total=results.reduce((sum,r)=>sum+Number(r.total_score||0),0);
  const average=results.length?Number((total/results.length).toFixed(2)):null;
+ const principal=average===null?null:(principalRules.find(x=>average>=Number(x.min_score)&&average<=Number(x.max_score))?.principal_comment||null);
  await db.execute('UPDATE student_result_cards SET last_used_at=NOW() WHERE id=? AND school_id=?',[req.student.cardId,req.student.schoolId]);
- res.json({student:card,subjects,results,overall_total:results.length?Number(total.toFixed(2)):null,overall_average:average,class_teacher_comment:comments[0]?.comment_text||null});
+ res.json({student:card,subjects,results:gradedResults,overall_total:results.length?Number(total.toFixed(2)):null,overall_average:average,class_teacher_comment:comments[0]?.comment_text||null,principal_comment:principal});
 }catch(e){next(e);}});
 module.exports=router;
