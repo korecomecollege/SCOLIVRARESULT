@@ -24,10 +24,11 @@
   }
   $('studentMessage').textContent='';
   $('studentReport').hidden=false;
-  $('studentResult').innerHTML='<div class="student-table-wrap"><table class="student-result-table"><thead><tr><th>SUBJECT</th><th>CONTINUOUS ASSESSMENT</th><th>EXAMINATION</th><th>TOTAL</th></tr></thead><tbody>'+data.results.map(item=>'<tr><td>'+esc(item.subject_name)+'</td><td>'+esc(number(item.ca_score))+'</td><td>'+esc(number(item.exam_score))+'</td><td><strong>'+esc(number(item.total_score))+'</strong></td></tr>').join('')+'</tbody></table></div>';
+  $('studentResult').innerHTML='<div class="student-table-wrap"><table class="student-result-table"><thead><tr><th>SUBJECT</th><th>CONTINUOUS ASSESSMENT</th><th>EXAMINATION</th><th>TOTAL</th><th>GRADE</th></tr></thead><tbody>'+data.results.map(item=>'<tr><td>'+esc(item.subject_name)+'</td><td>'+esc(number(item.ca_score))+'</td><td>'+esc(number(item.exam_score))+'</td><td><strong>'+esc(number(item.total_score))+'</strong></td><td><strong>'+esc(item.grade||'—')+'</strong><small>'+esc(item.grade_remark||'')+'</small></td></tr>').join('')+'</tbody></table></div>';
   $('summarySubjects').textContent=String(data.results.length);
   $('summaryTotal').textContent=number(data.overall_total);
   $('summaryAverage').textContent=data.overall_average==null?'—':number(data.overall_average)+'%';
+  if(data.principal_comment){$('studentPrincipalComments').hidden=false;$('studentPrincipalComment').textContent=data.principal_comment;}
   if(data.class_teacher_comment){
    $('studentComments').hidden=false;
    $('studentClassComment').textContent=data.class_teacher_comment;
