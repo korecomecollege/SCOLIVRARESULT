@@ -4,6 +4,9 @@ const helmet=require('helmet');
 const cors=require('cors');
 
 const app=express();
+// Vercel terminates the client connection at its proxy and forwards the original IP.
+// Trust the single platform proxy so express-rate-limit can safely read X-Forwarded-For.
+app.set('trust proxy',1);
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({origin:process.env.APP_URL||'http://localhost:3000'}));
