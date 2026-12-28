@@ -122,6 +122,68 @@ router.put('/class-teacher/comments/:studentId',requireRole('teacher'),async(req
 }catch(e){next(e);}});
 
 
+
+const defaultGradeRules=[
+ {min_score:75,max_score:100,grade_label:'A1',grade_remark:'Excellent'},
+ {min_score:70,max_score:74.99,grade_label:'B2',grade_remark:'Very Good'},
+ {min_score:65,max_score:69.99,grade_label:'B3',grade_remark:'Good'},
+ {min_score:60,max_score:64.99,grade_label:'C4',grade_remark:'Credit'},
+ {min_score:55,max_score:59.99,grade_label:'C5',grade_remark:'Credit'},
+ {min_score:50,max_score:54.99,grade_label:'C6',grade_remark:'Credit'},
+ {min_score:45,max_score:49.99,grade_label:'D7',grade_remark:'Pass'},
+ {min_score:40,max_score:44.99,grade_label:'E8',grade_remark:'Pass'},
+ {min_score:0,max_score:39.99,grade_label:'F9',grade_remark:'Fail'}
+];
+const defaultPrincipalRules=[
+ {min_score:75,max_score:100,principal_comment:'Outstanding'},
+ {min_score:65,max_score:74.99,principal_comment:'Commendable'},
+ {min_score:50,max_score:64.99,principal_comment:'Average'},
+ {min_score:40,max_score:49.99,principal_comment:'Weak'},
+ {min_score:0,max_score:39.99,principal_comment:'Poor'}
+];
+async function ensureResultRules(schoolId){
+ for(const [type,rows] of [['grade',defaultGradeRules],['principal_comment',defaultPrincipalRules]]){
+  const [existing]=await db.execute('SELECT id FROM school_result_rules WHERE school_id=? AND rule_type=? LIMIT 1',[schoolId,type]);
+  if(!existing.length)for(let i=0;i<rows.length;i++){const r=rows[i];await db.execute('INSERT INTO school_result_rules (school_id,rule_type,min_score,max_score,grade_label,grade_remark,principal_comment,sort_order,active) VALUES (?,?,?,?,?,?,?,?,1)',[schoolId,type,r.min_score,r.max_score,r.grade_label||null,r.grade_remark||null,r.principal_comment||null,i]);}
+ }
+}
+function validateRuleBands(rows,type){
+ if(!Array.isArray(rows)||!rows.length||rows.length>20)return 'Each rule set must contain between 1 and 20 bands';
+ const normalized=rows.map(r=>({min:Number(r.min_score),max:Number(r.max_score),label:clean(r.grade_label),remark:clean(r.grade_remark),comment:clean(r.principal_comment)})).sort((a,b)=>a.min-b.min);
+ let next=0;
+ for(const r of normalized){
+  if(!Number.isFinite(r.min)||!Number.isFinite(r.max)||r.min<0||r.max>100||r.min>r.max)return 'Score bands must be valid values between 0 and 100';
+  if(Math.round(r.min*100)!==next)return 'Score bands must cover 0–100 without gaps or overlaps';
+  if(type==='grade'&&(!r.label||r.label.length>20||r.remark.length>120||r.comment))return 'Each grade band needs a grade and optional remark only';
+  if(type==='principal_comment'&&(!r.comment||r.comment.length>255||r.label||r.remark))return 'Each principal band needs a comment only';
+  next=Math.round(r.max*100)+1;
+ }
+ if(next!==10001)return 'Score bands must cover the full range from 0 to 100';
+ return null;
+}
+router.get('/result-rules',admin,async(req,res,next)=>{try{
+ await ensureResultRules(req.user.schoolId);
+ const [rows]=await db.execute('SELECT id,rule_type,min_score,max_score,grade_label,grade_remark,principal_comment,sort_order,active FROM school_result_rules WHERE school_id=? AND active=1 ORDER BY rule_type,min_score DESC',[req.user.schoolId]);
+ res.json({gradeRules:rows.filter(x=>x.rule_type==='grade'),principalRules:rows.filter(x=>x.rule_type==='principal_comment')});
+}catch(e){next(e);}});
+router.put('/result-rules',admin,async(req,res,next)=>{
+ const grade=req.body?.gradeRules,principal=req.body?.principalRules;
+ const invalid=validateRuleBands(grade,'grade')||validateRuleBands(principal,'principal_comment');
+ if(invalid)return res.status(400).json({error:invalid});
+ const conn=await db.getConnection();
+ try{
+  await conn.beginTransaction();
+  await conn.execute('DELETE FROM school_result_rules WHERE school_id=?',[req.user.schoolId]);
+  for(const [type,rows] of [['grade',grade],['principal_comment',principal]])for(let i=0;i<rows.length;i++){
+   const r=rows[i];
+   await conn.execute('INSERT INTO school_result_rules (school_id,rule_type,min_score,max_score,grade_label,grade_remark,principal_comment,sort_order,active) VALUES (?,?,?,?,?,?,?,?,1)',[req.user.schoolId,type,Number(r.min_score),Number(r.max_score),type==='grade'?clean(r.grade_label):null,type==='grade'?(clean(r.grade_remark)||null):null,type==='principal_comment'?clean(r.principal_comment):null,i]);
+  }
+  await conn.commit();
+  await audit(req,'result.rules.updated','school_result_rules',null,{gradeBands:grade.length,principalBands:principal.length});
+  res.json({message:'Grading and principal comment rules saved'});
+ }catch(e){await conn.rollback();next(e);}finally{conn.release();}
+});
+
 router.post('/student-cards',admin,async(req,res,next)=>{try{
  const studentId=id(req.body?.studentId),sessionId=id(req.body?.sessionId),term=clean(req.body?.term).toLowerCase();
  if(!studentId||!sessionId||!['first','second','third'].includes(term))return res.status(400).json({error:'Select a student, academic session and term'});
