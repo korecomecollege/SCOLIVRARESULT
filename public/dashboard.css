@@ -350,3 +350,7 @@ body.workspace-role-school_admin .nav{display:none!important}
  body.print-admin-broadsheet .broadsheet-heading{margin:0 0 12px}
  @page{size:landscape A4;margin:10mm}
 }
+
+.broadsheet-missing{color:#a33b32;font-weight:700;font-size:11px}
+.broadsheet-pending{color:#8a6417;font-size:11px;font-weight:600;white-space:normal}
+#adminBroadsheet td{vertical-align:middle}
