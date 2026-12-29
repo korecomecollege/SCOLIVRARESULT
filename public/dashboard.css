@@ -448,3 +448,8 @@ html body.workspace.workspace-role-teacher #teacherClassTeacherStudents button{b
 .school-logo-preview-wrap{display:grid;gap:8px;align-content:start}
 .school-logo-preview{width:150px;height:110px;object-fit:contain;padding:8px;border:1px solid #dce4ef;border-radius:9px;background:#fff}
 @media(max-width:650px){.subject-edit-form{grid-template-columns:1fr}.subject-edit-form h3,.subject-edit-form .form-actions{grid-column:auto}}
+
+
+/* School-owned identity in authenticated workspaces */
+.workspace-school-logo{width:38px;height:38px;object-fit:contain;display:block;border-radius:4px;background:#fff}.school-identity{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--scolivra-navy)}.school-brand-logo{width:54px;height:54px;flex:0 0 54px;object-fit:contain;background:#fff;border-radius:5px}.sidebar-brand{align-items:center}.school-brand-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center}
+@media(max-width:650px){.workspace-school-logo{width:32px;height:32px}.school-brand-logo{width:42px;height:42px;flex-basis:42px}}
