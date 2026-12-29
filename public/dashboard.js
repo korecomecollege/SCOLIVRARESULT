@@ -28,7 +28,7 @@ async function loadAdminClassTeacherAssignments(){
 }
 async function loadSchool(){
 const [me,se,cl,su,st]=await Promise.all([api('school/me'),api('school/sessions'),api('school/classes'),api('school/subjects'),api('school/students')]);
-state.school=me.school||me.user;state.sessions=se.sessions;state.classes=cl.classes;state.subjects=su.subjects;state.students=st.students;
+state.school=me.school||me.user;const schoolIdentity=$('schoolIdentity');if(schoolIdentity&&state.school){schoolIdentity.innerHTML=(state.school.logo_url?'<img class="workspace-school-logo" src="'+esc(state.school.logo_url)+'" alt="">':'')+'<span>'+esc(state.school.name||'School workspace')+'</span>';schoolIdentity.setAttribute('aria-label',state.school.name||'School workspace');}state.sessions=se.sessions;state.classes=cl.classes;state.subjects=su.subjects;state.students=st.students;
 if(state.user.role==='school_admin'){
 const [t,r,audit,a,ct,rules]=await Promise.all([api('school/teachers'),api('school/results'),api('school/audit'),api('school/assignments'),api('school/class-teacher-assignments'),api('school/result-rules')]);
 state.teachers=t.teachers;state.results=r.results;state.audit=audit.events;state.assignments=a.assignments;state.classTeacherAssignments=ct.assignments;state.gradeRules=rules.gradeRules;state.principalRules=rules.principalRules;
@@ -52,7 +52,7 @@ const root=document.querySelector('.dashboard');
 window.adminMonitoringData=null;
 root.className='admin-portal';
 root.innerHTML=
-'<aside class="admin-sidebar" id="schoolAdminSidebar"><div class="sidebar-brand"><div class="school-brand-mark">'+esc((state.school?.name||state.user.school_name||'S').slice(0,1).toUpperCase())+'</div><div><strong>'+esc(state.school?.name||state.user.school_name||'School')+'</strong><small>ADMIN PORTAL</small></div></div>'+
+'<aside class="admin-sidebar" id="schoolAdminSidebar"><div class="sidebar-brand">'+(state.school?.logo_url?'<img class="school-brand-logo" src="'+esc(state.school.logo_url)+'" alt="">':'<div class="school-brand-mark">'+esc((state.school?.name||state.user.school_name||'S').slice(0,1).toUpperCase())+'</div>')+'<div><strong>'+esc(state.school?.name||state.user.school_name||'School')+'</strong><small>ADMIN PORTAL</small></div></div>'+
 '<nav class="admin-nav">'+
 [['overview','Overview'],['students','Students'],['teachers','Teachers'],['subjects','Subjects'],['sessions','Academic sessions'],['results','Results'],['monitoring','Submission Monitoring'],['grading','Grading & comments'],['settings','Settings']].map(x=>'<button type="button" class="nav-item" data-admin-section="'+x[0]+'">'+x[1]+'</button>').join('')+
 '</nav><div class="sidebar-footer">'+esc(state.school?.name||state.user.school_name||'School')+'<br><span>School administrator workspace</span></div></aside>'+
