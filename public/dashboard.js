@@ -86,7 +86,7 @@ const profileForm=document.querySelector('form[data-admin-action="school-profile
 const activeSection=window.adminActiveSection||'overview';showAdminSection(activeSection);
 const sc=$('adminStudentForm').elements.classId,sd=$('adminStudentDepartment');sc.addEventListener('change',()=>{updateDept('adminStudent');renderStudentSubjects();});sd.addEventListener('change',renderStudentSubjects);updateDept('adminStudent');renderStudentSubjects();$('adminAssignmentClass').addEventListener('change',()=>{updateDept('adminAssignment');refreshAssignmentSubjects();});$('adminAssignmentDepartment').addEventListener('change',refreshAssignmentSubjects);updateDept('adminSubject');updateDept('adminAssignment');
 const search=$('adminStudentSearch');if(search)search.addEventListener('input',()=>{setHTML('adminStudentList',adminStudentTable());});
-const classFilter=$('adminStudentClassFilter');if(classFilter)classFilter.addEventListener('change',()=>{setHTML('adminStudentList',adminStudentTable());}));
+const classFilter=$('adminStudentClassFilter');if(classFilter)classFilter.addEventListener('change',()=>{setHTML('adminStudentList',adminStudentTable());});
 ['adminResultSession','adminResultTerm','adminResultStatus'].forEach(id=>$(id).addEventListener('change',renderAdminResults));
 ['adminLookupSession','adminLookupTerm','adminResultLookupSearch'].forEach(id=>$(id).addEventListener('input',renderAdminLookup));
 ['adminLookupSession','adminLookupTerm'].forEach(id=>$(id).addEventListener('change',renderAdminLookup));
