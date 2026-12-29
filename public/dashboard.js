@@ -225,7 +225,7 @@ function renderAdminBroadsheet(){
  target.innerHTML='<div class="broadsheet-heading"><h2>'+esc(state.school?.name||state.user.school_name||'School')+'</h2><h3>CLASS RESULT BROADSHEET</h3><p>'+esc(className)+' · '+esc(sessionName)+' · '+esc(term)+' term</p><p>'+classStudents.length+' active students · '+completeCount+' complete</p></div>'+table(heads,body);
  if($('adminBroadsheetActions'))$('adminBroadsheetActions').hidden=false;
 }
-async function loadAdminMonitoring(){
+async async function loadAdminMonitoring(){
 try{
 const sessionId=$('adminMonitorSession')?.value||state.sessions.find(s=>s.is_active)?.id,term=$('adminMonitorTerm')?.value||'first';
 if(!sessionId){$('adminMonitoringMessage').textContent='Create an academic session before viewing monitoring.';return;}
