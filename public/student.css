@@ -82,3 +82,5 @@
  .student-login-intro h1{font-size:29px}
  .student-login-card{padding:23px 18px}
 }
+
+.report-school-contact{margin:6px 0 0!important;font-size:10px!important;line-height:1.45!important;color:#5c6d86!important;overflow-wrap:anywhere}.report-brand-mark img{width:100%;height:100%;object-fit:contain;border-radius:4px}.report-brand-mark:has(img[hidden]){display:grid;place-items:center}
