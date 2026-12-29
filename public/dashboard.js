@@ -3,7 +3,7 @@ const token=sessionStorage.getItem('scolivra_token');if(!token){location.replace
 const $=id=>document.getElementById(id),state={user:null,school:null,sessions:[],classes:[],subjects:[],students:[],teachers:[],assignments:[],classTeacherAssignments:[],results:[],gradeRules:[],principalRules:[],schools:[]};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=async(path,opts={})=>{const r=await fetch('/api/'+path,{...opts,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(r.status===401){sessionStorage.removeItem('scolivra_token');location.replace('/login.html');throw Error('Session expired. Sign in again.');}if(!r.ok)throw Error(d.error||'Request failed');return d;};
-const notice=(msg,error=false)=>{$('notice').textContent=msg;$('notice').className='notice show'+(error?' error':'');};
+const notice=(msg,error=false)=>{const n=$('notice');if(!n)return;if(!error){n.textContent='';n.className='notice';return;}n.textContent=msg;n.className='notice show error';};
 const form=(title,fields,submit,label='Save')=>'<div class="tile"><h3>'+title+'</h3><form class="form-grid" data-action="'+submit+'">'+fields.map(f=>'<label>'+f.label+(f.options?'<select name="'+f.name+'" '+(f.required?'required':'')+'><option value="">Select…</option>'+f.options.map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>').join('')+'</select>':'<input name="'+f.name+'" type="'+(f.type||'text')+'" '+(f.required?'required':'')+' '+(f.min?'min="'+f.min+'"':'')+' '+(f.max?'max="'+f.max+'"':'')+' '+(f.step?'step="'+f.step+'"':'')+' placeholder="'+esc(f.placeholder||'')+'">')+'</label>').join('')+'<div class="form-actions"><button class="primary">'+label+'</button></div></form></div>';
 const table=(heads,rows)=>rows.length?'<table class="data-table"><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>':'<p class="empty">No records available yet.</p>';
 const pill=s=>'<span class="pill '+esc(s)+'">'+esc(s)+'</span>';
@@ -24,7 +24,7 @@ $('resultsContent').innerHTML='';
 }
 async function loadAdminClassTeacherAssignments(){
  const target=$('adminClassTeacherList');if(!target)return;
- target.innerHTML=table(['Teacher','Class','Session','Action'],state.classTeacherAssignments.map(a=>'<tr><td>'+esc(a.teacher_name)+'</td><td>'+esc(a.class_name)+'</td><td>'+esc(a.session_name)+'</td><td><button type="button" class="action-btn" data-admin-delete-class-teacher="'+a.id+'">Remove</button></td></tr>'));
+ if(!target)return;target.innerHTML=table(['Teacher','Class','Session','Action'],state.classTeacherAssignments.map(a=>'<tr><td>'+esc(a.teacher_name)+'</td><td>'+esc(a.class_name)+'</td><td>'+esc(a.session_name)+'</td><td><button type="button" class="action-btn" data-admin-delete-class-teacher="'+a.id+'">Remove</button></td></tr>'));
 }
 async function loadSchool(){
 const [me,se,cl,su,st]=await Promise.all([api('school/me'),api('school/sessions'),api('school/classes'),api('school/subjects'),api('school/students')]);
@@ -254,7 +254,7 @@ if(action==='assignment')await api('school/assignments',{method:'POST',body:JSON
 if(action==='class-teacher')await api('school/class-teacher-assignments',{method:'POST',body:JSON.stringify(d)});
 if(action==='student-card'){const card=await api('school/student-cards',{method:'POST',body:JSON.stringify(d)});$('adminStudentCardMessage').textContent='Admission number: '+card.admissionNumber+' · '+card.sessionName+' · '+card.term+' term · PIN: '+card.pin+'. Copy this PIN now; it will not be displayed again.';f.reset();return;}
 if(action==='edit-student'){const id=d.id;delete d.id;await api('school/students/'+id,{method:'PATCH',body:JSON.stringify(d)});}
-notice(action==='session'?(window.__sessionCreateMessage||'Academic session created. Check its activation status below.'):'Saved successfully.');await loadSchool();
+await loadSchool();
 }catch(x){const target={student:'adminStudentMessage',teacher:'adminTeacherMessage',subject:'adminSubjectMessage','school-profile':'adminSchoolProfileMessage','edit-subject':'adminSubjectMessage',session:'adminSessionMessage',assignment:'adminAssignmentMessage','class-teacher':'adminClassTeacherMessage','edit-student':'adminStudentMessage'}[action];if($(target))$(target).textContent=x.message;else notice(x.message,true);}
 }
 function renderTeacher(){
