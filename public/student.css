@@ -95,3 +95,5 @@
 /* School identity replaces platform branding inside the student workspace. */
 .student-school-logo{width:44px;height:44px;object-fit:contain;display:block;flex:0 0 44px}.student-wordmark{display:inline-flex;align-items:center;gap:10px;max-width:min(58vw,420px);font-size:14px;letter-spacing:0;color:var(--student-ink)}.student-wordmark span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.report-brand-mark{overflow:hidden;background:#fff}.report-brand-mark:has(img:not([hidden])){border:0;border-radius:0}.report-brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
 @media(max-width:680px){.student-school-logo{width:36px;height:36px;flex-basis:36px}.student-wordmark{font-size:12px;gap:7px}}
+
+.report-footer strong{letter-spacing:0;color:var(--student-ink);font-size:12px}
