@@ -12,7 +12,7 @@
   const s=data.student||{};
   const fullName=[s.last_name,s.first_name,s.other_names].filter(Boolean).join(' ')||'Student';
   $('studentSchool').textContent=s.school_name||'School workspace';const schoolBrand=document.querySelector('.student-wordmark');if(schoolBrand){schoolBrand.removeAttribute('href');schoolBrand.innerHTML=s.logo_url?'<img class="student-school-logo" src="'+esc(s.logo_url)+'" alt="'+esc(s.school_name||'School logo')+'"><span>'+esc(s.school_name||'')+'</span>':'<span>'+esc(s.school_name||'School workspace')+'</span>';}
-  $('reportSchoolName').textContent=s.school_name||'School';
+  $('reportSchoolName').textContent=s.school_name||'School';const footerSchool=$('reportFooterSchool');if(footerSchool)footerSchool.textContent=s.school_name||'School';
   const logo=$('reportSchoolLogo');if(s.logo_url){logo.src=s.logo_url;logo.hidden=false;}else{logo.removeAttribute('src');logo.hidden=true;}
   $('reportSchoolContact').textContent=[s.address,s.contact_phone,s.contact_email].filter(Boolean).join(' · ');
   $('studentName').textContent=fullName;
