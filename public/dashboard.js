@@ -367,7 +367,7 @@ if(f.matches('form[data-admin-action]')){await handleAdminSubmit(e);return;}
 if(!f.matches('form[data-action]'))return;
 e.preventDefault();const a=f.dataset.action,d=Object.fromEntries(new FormData(f));
 try{if(a==='session')await api('school/sessions',{method:'POST',body:JSON.stringify(d)});if(a==='class')await api('school/classes',{method:'POST',body:JSON.stringify(d)});if(a==='subject')await api('school/subjects',{method:'POST',body:JSON.stringify(d)});if(a==='teacher')await api('school/teachers',{method:'POST',body:JSON.stringify(d)});if(a==='assignment')await api('school/assignments',{method:'POST',body:JSON.stringify(d)});if(a==='student')await api('school/students',{method:'POST',body:JSON.stringify(d)});if(a==='result'){const [classId,subjectId]=d.assignment.split(':');const save=async submit=>api('school/results',{method:'POST',body:JSON.stringify({studentId:Number(d.studentId),subjectId:Number(subjectId),sessionId:Number(d.sessionId),term:d.term,caScore:d.caScore,examScore:d.examScore,submit})});await save(false);if(confirm('Draft saved. Submit this result for administrator review now?'))await save(true);}
-notice('Saved successfully.');await boot();}catch(x){notice(x.message,true);}
+await boot();}catch(x){notice(x.message,true);}
 });
 document.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b)return;
