@@ -11,16 +11,16 @@ async function boot(){try{const d=await api('platform/me');state.user=d.user;con
 async function loadOwner(){
 document.querySelector('#management').hidden=true;
 document.querySelector('#results').hidden=true;
-document.querySelector('#navLinks').innerHTML='<a href="#overview" class="active">School approvals</a>';
+if(document.querySelector('#navLinks'))document.querySelector('#navLinks').innerHTML='<a href="#overview" class="active">School approvals</a>';
 $('welcome').textContent='Platform Owner';
 $('roleText').textContent='School registration approvals';
 const a=await api('platform/owner/schools');
 state.schools=a.schools;
 const pending=a.schools.filter(x=>x.status==='pending');
 const approved=a.schools.filter(x=>x.status==='approved');
-$('stats').innerHTML=[['Registered schools',a.schools.length],['Awaiting approval',pending.length],['Approved schools',approved.length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');
-$('overviewContent').innerHTML='<div class="panel owner-approvals"><h3>School applications</h3><p class="muted">Review school registrations and approve schools to give them access to their workspace. Student card renewal is handled separately for each term.</p>'+table(['School','School URL','Registration status','Action'],a.schools.map(s=>'<tr><td>'+esc(s.name)+'</td><td>/'+esc(s.slug)+'</td><td>'+pill(s.status)+'</td><td>'+(s.status==='pending'?'<button class="action-btn" data-approve="'+s.id+'">Approve school</button>':s.status==='approved'?'<span class="muted">Approved</span>':'—')+'</td></tr>'))+'</div>';
-$('resultsContent').innerHTML='';
+setHTML('stats',[['Registered schools',a.schools.length],['Awaiting approval',pending.length],['Approved schools',approved.length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join(''));
+setHTML('overviewContent','<div class="panel owner-approvals"><h3>School applications</h3><p class="muted">Review school registrations and approve schools to give them access to their workspace. Student card renewal is handled separately for each term.</p>'+table(['School','School URL','Registration status','Action'],a.schools.map(s=>'<tr><td>'+esc(s.name)+'</td><td>/'+esc(s.slug)+'</td><td>'+pill(s.status)+'</td><td>'+(s.status==='pending'?'<button class="action-btn" data-approve="'+s.id+'">Approve school</button>':s.status==='approved'?'<span class="muted">Approved</span>':'—')+'</td></tr>'))+'</div>');
+setHTML('resultsContent','');
 }
 async function loadAdminClassTeacherAssignments(){
  const target=$('adminClassTeacherList');if(!target)return;
@@ -32,14 +32,14 @@ state.school=me.school||me.user;let schoolFavicon=document.querySelector('link[r
 if(state.user.role==='school_admin'){
 const [t,r,audit,a,ct,rules]=await Promise.all([api('school/teachers'),api('school/results'),api('school/audit'),api('school/assignments'),api('school/class-teacher-assignments'),api('school/result-rules')]);
 state.teachers=t.teachers;state.results=r.results;state.audit=audit.events;state.assignments=a.assignments;state.classTeacherAssignments=ct.assignments;state.gradeRules=rules.gradeRules;state.principalRules=rules.principalRules;
-$('stats').innerHTML='';
+setHTML('stats','');
 renderAdmin();
 loadAdminClassTeacherAssignments();
 return;
 }
 const [a,r,ct]=await Promise.all([api('school/my-assignments'),api('school/results'),api('school/my-class-teacher-assignments')]);
 state.assignments=a.assignments;state.results=r.results;state.classTeacherAssignments=ct.assignments;
-$('stats').innerHTML=[['Students',state.students.length],['Classes',state.classes.length],['Subjects',state.subjects.length],['Results in view',state.results.length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');
+setHTML('stats',[['Students',state.students.length],['Classes',state.classes.length],['Subjects',state.subjects.length],['Results in view',state.results.length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join(''));
 renderTeacher();
 }
 function adminTermOptions(){return '<option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option>';}
@@ -258,16 +258,16 @@ f.reset();await loadSchool();notice('Saved successfully.');
 }catch(x){const target={student:'adminStudentMessage',teacher:'adminTeacherMessage',subject:'adminSubjectMessage','school-profile':'adminSchoolProfileMessage','edit-subject':'adminSubjectMessage',session:'adminSessionMessage',assignment:'adminAssignmentMessage','class-teacher':'adminClassTeacherMessage','edit-student':'adminStudentMessage'}[action];if($(target))$(target).textContent=x.message;else notice(x.message,true);}
 }
 function renderTeacher(){
- const nav=$('navLinks');
+ const nav=$('navLinks');if(!nav)return;
  nav.innerHTML='<a href="#teacher-score-entry" class="active">Subject score entry</a><a href="#teacher-class-comments">Class teacher comments</a>';
  const links=[...nav.querySelectorAll('a')];
  links.forEach(a=>a.addEventListener('click',()=>{links.forEach(x=>x.classList.remove('active'));a.classList.add('active');}));
  $('welcome').textContent='Teacher Portal';
  $('roleText').textContent='Enter subject scores and manage your assigned class comments.';
- $('stats').innerHTML='';
- $('overviewContent').innerHTML='';
- $('managementContent').innerHTML='';
- $('resultsContent').innerHTML='';
+ setHTML('stats','');
+ setHTML('overviewContent','');
+ setHTML('managementContent','');
+ setHTML('resultsContent','');
  $('overview').hidden=true;
  $('management').hidden=false;
  $('results').hidden=true;
@@ -282,7 +282,7 @@ function renderTeacher(){
  '<div class="teacher-toolbar teacher-comment-toolbar"><label>Assigned class<select id="teacherClassTeacherClass"><option value="">Select assigned class</option>'+((state.classTeacherAssignments||[]).map(a=>'<option value="'+a.id+'">'+esc(a.class_name)+' — '+esc(a.session_name)+'</option>').join(''))+'</select></label>'+
  '<label>Term<select id="teacherClassTeacherTerm"><option value="first">First Term</option><option value="second">Second Term</option><option value="third">Third Term</option></select></label>'+
  '<button type="button" class="primary" id="teacherLoadClass">Load class</button></div><div class="table-wrap" id="teacherClassTeacherStudents"></div><p id="teacherClassTeacherMessage" role="status"></p></section>';
- $('resultEntry').innerHTML='';
+ setHTML('resultEntry','');
  $('teacherLoadSheet').addEventListener('click',loadTeacherScoreSheet);
  $('teacherSaveDraft').addEventListener('click',()=>saveTeacherScoreSheet(false));
  $('teacherSubmitResults').addEventListener('click',()=>saveTeacherScoreSheet(true));
