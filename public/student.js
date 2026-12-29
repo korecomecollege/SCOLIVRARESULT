@@ -13,6 +13,8 @@
   const fullName=[s.last_name,s.first_name,s.other_names].filter(Boolean).join(' ')||'Student';
   $('studentSchool').textContent=s.school_name||'School workspace';
   $('reportSchoolName').textContent=s.school_name||'School';
+  const logo=$('reportSchoolLogo');if(s.logo_url){logo.src=s.logo_url;logo.hidden=false;}else{logo.removeAttribute('src');logo.hidden=true;}
+  $('reportSchoolContact').textContent=[s.address,s.contact_phone,s.contact_email].filter(Boolean).join(' · ');
   $('studentName').textContent=fullName;
   $('studentAdmission').textContent=s.admission_number||'—';
   $('studentClass').textContent=s.class_name||'—';
