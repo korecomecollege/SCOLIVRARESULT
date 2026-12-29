@@ -18,7 +18,7 @@ router.get('/me',async(req,res,next)=>{try{
 }catch(e){next(e);}});
 
 router.get('/result',async(req,res,next)=>{try{
- const [cards]=await db.execute(`SELECT c.session_id,c.term,ac.name AS session_name,st.id AS student_id,st.admission_number,st.first_name,st.last_name,st.other_names,st.department,cl.name AS class_name,s.name AS school_name
+ const [cards]=await db.execute(`SELECT c.session_id,c.term,ac.name AS session_name,st.id AS student_id,st.admission_number,st.first_name,st.last_name,st.other_names,st.department,cl.name AS class_name,s.name AS school_name,s.contact_email,s.address,s.contact_phone,s.logo_url
  FROM student_result_cards c
  JOIN students st ON st.id=c.student_id AND st.school_id=c.school_id
  JOIN classes cl ON cl.id=st.class_id AND cl.school_id=st.school_id
