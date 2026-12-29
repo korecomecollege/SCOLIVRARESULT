@@ -85,7 +85,7 @@ renderAdminResults();
 const profileForm=document.querySelector('form[data-admin-action="school-profile"]');if(profileForm){profileForm.elements.name.value=state.school?.name||'';profileForm.elements.contactEmail.value=state.school?.contact_email||'';profileForm.elements.contactPhone.value=state.school?.contact_phone||'';profileForm.elements.address.value=state.school?.address||'';profileForm.elements.logoUrl.value=state.school?.logo_url||'';const preview=$('adminSchoolLogoPreview');if(preview){preview.hidden=!state.school?.logo_url;preview.src=state.school?.logo_url||'';}profileForm.elements.logoUrl.addEventListener('input',()=>{const value=profileForm.elements.logoUrl.value.trim();preview.hidden=!value;preview.src=value;});}
 const activeSection=window.adminActiveSection||'overview';showAdminSection(activeSection);
 const sc=$('adminStudentForm').elements.classId,sd=$('adminStudentDepartment');sc.addEventListener('change',()=>{updateDept('adminStudent');renderStudentSubjects();});sd.addEventListener('change',renderStudentSubjects);updateDept('adminStudent');renderStudentSubjects();$('adminAssignmentClass').addEventListener('change',()=>{updateDept('adminAssignment');refreshAssignmentSubjects();});$('adminAssignmentDepartment').addEventListener('change',refreshAssignmentSubjects);updateDept('adminSubject');updateDept('adminAssignment');
-const search=$('adminStudentSearch');if(search)search.addEventListener('input',()=>{setHTML('adminStudentList',adminStudentTable());}));
+const search=$('adminStudentSearch');if(search)search.addEventListener('input',()=>{setHTML('adminStudentList',adminStudentTable());});
 const classFilter=$('adminStudentClassFilter');if(classFilter)classFilter.addEventListener('change',()=>{setHTML('adminStudentList',adminStudentTable());}));
 ['adminResultSession','adminResultTerm','adminResultStatus'].forEach(id=>$(id).addEventListener('change',renderAdminResults));
 ['adminLookupSession','adminLookupTerm','adminResultLookupSearch'].forEach(id=>$(id).addEventListener('input',renderAdminLookup));
@@ -164,7 +164,7 @@ setHTML('adminResultsList',table(['Student','Admission No.','Class','Subject','S
 function renderAdminLookup(){
 if(!$('adminLookupResults'))return;
 const q=($('adminResultLookupSearch').value||'').trim().toLowerCase(),session=$('adminLookupSession').value,term=$('adminLookupTerm').value;
-if(q.length<2){setHTML('adminLookupResults','<p class="empty">Enter at least two characters to search published student results.</p>';return);}
+if(q.length<2){setHTML('adminLookupResults','<p class="empty">Enter at least two characters to search published student results.</p>');return;}
 const rows=state.results.filter(r=>r.status==='published'&&String(r.session_id)===session&&r.term===term&&[r.admission_number,r.first_name,r.last_name].join(' ').toLowerCase().includes(q));
 setHTML('adminLookupResults',table(['Student','Admission No.','Class','Subject','CA','Exam','Total'],rows.map(r=>'<tr><td>'+esc(r.last_name+' '+r.first_name)+'</td><td>'+esc(r.admission_number)+'</td><td>'+esc(r.class_name||'—')+'</td><td>'+esc(r.subject_name)+'</td><td>'+esc(r.ca_score??'—')+'</td><td>'+esc(r.exam_score??'—')+'</td><td>'+esc(r.total_score??'—')+'</td></tr>')));
 }
