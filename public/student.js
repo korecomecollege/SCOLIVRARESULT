@@ -11,7 +11,7 @@
   if(!response.ok)throw Error(data.error||'Unable to load result. Please try again.');
   const s=data.student||{};
   const fullName=[s.last_name,s.first_name,s.other_names].filter(Boolean).join(' ')||'Student';
-  $('studentSchool').textContent=s.school_name||'School workspace';const schoolBrand=document.querySelector('.student-wordmark');if(schoolBrand){schoolBrand.removeAttribute('href');schoolBrand.innerHTML=s.logo_url?'<img class="student-school-logo" src="'+esc(s.logo_url)+'" alt="'+esc(s.school_name||'School logo')+'"><span>'+esc(s.school_name||'')+'</span>':'<span>'+esc(s.school_name||'School workspace')+'</span>';}
+  $('studentSchool').textContent=s.school_name||'School workspace';let favicon=document.querySelector('link[rel="icon"]');if(s.logo_url){if(!favicon){favicon=document.createElement('link');favicon.rel='icon';document.head.appendChild(favicon);}favicon.removeAttribute('type');favicon.href=s.logo_url;}else if(favicon){favicon.remove();}const schoolBrand=document.querySelector('.student-wordmark');if(schoolBrand){schoolBrand.removeAttribute('href');schoolBrand.innerHTML=s.logo_url?'<img class="student-school-logo" src="'+esc(s.logo_url)+'" alt="'+esc(s.school_name||'School logo')+'"><span>'+esc(s.school_name||'')+'</span>':'<span>'+esc(s.school_name||'School workspace')+'</span>';}
   $('reportSchoolName').textContent=s.school_name||'School';const footerSchool=$('reportFooterSchool');if(footerSchool)footerSchool.textContent=s.school_name||'School';
   const logo=$('reportSchoolLogo');if(s.logo_url){logo.src=s.logo_url;logo.hidden=false;}else{logo.removeAttribute('src');logo.hidden=true;}
   $('reportSchoolContact').textContent=[s.address,s.contact_phone,s.contact_email].filter(Boolean).join(' · ');
