@@ -458,3 +458,34 @@ html body.workspace.workspace-role-teacher #teacherClassTeacherStudents button{b
 .admin-portal #notice.notice{position:fixed;z-index:1200;left:50%;right:auto;top:auto;bottom:22px;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));margin:0;box-shadow:0 8px 28px rgba(20,43,82,.16);border-radius:9px;padding:13px 17px;text-align:center}
 .admin-portal #notice.notice:not(.show){display:none}
 @media(max-width:600px){.admin-portal #notice.notice{bottom:14px;width:calc(100vw - 24px);font-size:13px}}
+
+/* Platform Owner bulk student PIN cards */
+.owner-pin-stats,.owner-pin-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.owner-pin-stats>div,.owner-pin-report>div{padding:13px;border:1px solid #e1e7f0;border-radius:7px;background:#f8faff;display:grid;gap:5px}
+.owner-pin-stats span,.owner-pin-report span{font-size:12px;color:#64748b}
+.owner-pin-stats strong,.owner-pin-report strong{font-size:22px;color:#142b52}
+.owner-bulk-pin-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;padding:16px;margin:16px 0;background:#f8faff;border:1px solid #e1e7f0;border-radius:8px}
+.owner-bulk-pin-form label{display:grid;gap:7px;font-size:13px;font-weight:600;color:#425574}
+.owner-bulk-pin-form select{width:100%;padding:11px}
+.owner-bulk-pin-form .form-actions{grid-column:1/-1}
+.owner-pin-report{padding:14px;border:1px solid #dce5f2;border-radius:8px;background:#fff}
+.owner-pin-report h4,.owner-pin-report p{grid-column:1/-1;margin:0;color:#142b52}
+.owner-print-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:18px 0}
+.owner-print-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.owner-pin-card{border:1px dashed #9aa8bd;border-radius:9px;padding:15px;background:#fff;color:#142b52;break-inside:avoid;min-height:210px}
+.owner-card-brand{font-size:21px;font-weight:800;letter-spacing:.1em;color:#142b52}
+.owner-card-subtitle{font-size:9px;letter-spacing:.14em;color:#94732d;font-weight:800;margin:3px 0 12px}
+.owner-card-school{font-weight:700;font-size:13px;margin-bottom:7px}
+.owner-card-name{font-size:14px;font-weight:700;text-transform:uppercase}
+.owner-card-detail{font-size:11px;color:#475569;margin-top:3px}
+.owner-card-pin-label{font-size:9px;font-weight:800;letter-spacing:.12em;color:#64748b;margin-top:12px}
+.owner-card-pin{font-size:26px;font-weight:900;letter-spacing:.18em;color:#142b52;margin:2px 0}
+.owner-card-footer{font-size:9px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:7px;margin-top:5px}
+@media(max-width:700px){.owner-bulk-pin-form{grid-template-columns:1fr}.owner-print-cards{grid-template-columns:1fr}.owner-print-toolbar{align-items:flex-start;flex-direction:column}}
+@media print{
+ body.print-owner-pins *{visibility:hidden!important}
+ body.print-owner-pins #ownerPrintablePinCards,body.print-owner-pins #ownerPrintablePinCards *{visibility:visible!important}
+ body.print-owner-pins #ownerPrintablePinCards{position:absolute;left:0;top:0;width:100%;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7mm}
+ body.print-owner-pins .owner-pin-card{border:1px dashed #777;border-radius:0;min-height:55mm;padding:5mm;box-shadow:none}
+ @page{size:A4 portrait;margin:10mm}
+}
