@@ -30,11 +30,29 @@ async function loadSchool(){
 const [me,se,cl,su,st]=await Promise.all([api('school/me'),api('school/sessions'),api('school/classes'),api('school/subjects'),api('school/students')]);
 state.school=me.school||me.user;let schoolFavicon=document.querySelector('link[rel="icon"]');if(state.school.logo_url){if(!schoolFavicon){schoolFavicon=document.createElement('link');schoolFavicon.rel='icon';document.head.appendChild(schoolFavicon);}schoolFavicon.removeAttribute('type');schoolFavicon.href=state.school.logo_url;}const schoolIdentity=$('schoolIdentity');if(schoolIdentity&&state.school){schoolIdentity.innerHTML=(state.school.logo_url?'<img class="workspace-school-logo" src="'+esc(state.school.logo_url)+'" alt="">':'')+'<span>'+esc(state.school.name||'School workspace')+'</span>';schoolIdentity.setAttribute('aria-label',state.school.name||'School workspace');}state.sessions=se.sessions;state.classes=cl.classes;state.subjects=su.subjects;state.students=st.students;
 if(state.user.role==='school_admin'){
-const [t,r,audit,a,ct,rules]=await Promise.all([api('school/teachers'),api('school/results'),api('school/audit'),api('school/assignments'),api('school/class-teacher-assignments'),api('school/result-rules')]);
-state.teachers=t.teachers;state.results=r.results;state.audit=audit.events;state.assignments=a.assignments;state.classTeacherAssignments=ct.assignments;state.gradeRules=rules.gradeRules;state.principalRules=rules.principalRules;
+// Load each management dataset independently so one optional endpoint cannot
+// prevent the entire administrator workspace from rendering after sign-in.
+const requests=await Promise.allSettled([
+api('school/teachers'),api('school/results'),api('school/audit'),
+api('school/assignments'),api('school/class-teacher-assignments'),api('school/result-rules')
+]);
+const defaults=[{teachers:[]},{results:[]},{events:[]},{assignments:[]},{assignments:[]},{gradeRules:[],principalRules:[]}];
+const names=['teacher records','results','audit history','teacher assignments','class teacher assignments','grading rules'];
+const failures=[];
+requests.forEach((item,i)=>{
+ const data=item.status==='fulfilled'?item.value:defaults[i];
+ if(item.status==='rejected')failures.push(names[i]+': '+(item.reason?.message||'Unable to load'));
+ if(i===0)state.teachers=data.teachers||[];
+ if(i===1)state.results=data.results||[];
+ if(i===2)state.audit=data.events||[];
+ if(i===3)state.assignments=data.assignments||[];
+ if(i===4)state.classTeacherAssignments=data.assignments||[];
+ if(i===5){state.gradeRules=data.gradeRules||[];state.principalRules=data.principalRules||[];}
+});
 setHTML('stats','');
 renderAdmin();
 loadAdminClassTeacherAssignments();
+if(failures.length)notice('Some workspace data could not be loaded. '+failures.join(' · '),true);
 return;
 }
 const [a,r,ct]=await Promise.all([api('school/my-assignments'),api('school/results'),api('school/my-class-teacher-assignments')]);
