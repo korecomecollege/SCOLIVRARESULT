@@ -514,13 +514,13 @@ body.has-school-brand input:focus,body.has-school-brand select:focus,body.has-sc
 @media print{body.print-owner-pins *{visibility:hidden!important}body.print-owner-pins #ownerPrintablePinCards,body.print-owner-pins #ownerPrintablePinCards *{visibility:visible!important}body.print-owner-pins #ownerPrintablePinCards{position:absolute;left:0;top:0;width:100%;padding:0;display:grid;grid-template-columns:repeat(2,89mm);grid-auto-rows:51mm;gap:4mm 5mm;justify-content:center}body.print-owner-pins .owner-pin-card{width:89mm;height:51mm;min-height:51mm;border:0;border-radius:2.5mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 portrait;margin:10mm}}
 
 /* Apply each school's palette to all school-facing workspaces. */
-body.has-school-brand.admin-portal{background:var(--school-background)!important}
+body.has-school-brand .admin-portal{background:var(--school-background)!important}
 body.has-school-brand.workspace .side{border-top:3px solid var(--school-accent)}
 body.has-school-brand.workspace .side nav a.active,body.has-school-brand.workspace .side nav a:hover{background:color-mix(in srgb,var(--school-primary) 10%,white)!important;color:var(--school-primary)!important}
 body.has-school-brand.workspace .section-head h1,body.has-school-brand.workspace .section-head h2,body.has-school-brand.workspace .panel h2,body.has-school-brand.workspace .panel h3,body.has-school-brand.workspace .tile h3{color:var(--school-primary)!important}
 body.has-school-brand.workspace .pill.active,body.has-school-brand.workspace .pill.published,body.has-school-brand.workspace .pill.approved{background:color-mix(in srgb,var(--school-secondary) 12%,white)!important;color:var(--school-primary)!important}
-body.has-school-brand.admin-portal .admin-topbar{border-color:color-mix(in srgb,var(--school-primary) 16%,white)}
-body.has-school-brand.admin-portal .admin-stat,body.has-school-brand.admin-portal .admin-content .panel{border-top-color:color-mix(in srgb,var(--school-primary) 22%,white)}
-body.has-school-brand.admin-portal .admin-nav .nav-item:hover{background:color-mix(in srgb,var(--school-secondary) 28%,transparent)!important}
-body.has-school-brand.admin-portal .admin-nav .nav-item.active{box-shadow:inset 3px 0 var(--school-accent)}
-body.has-school-brand.admin-portal .admin-content .eyebrow{color:var(--school-accent)!important}
+body.has-school-brand .admin-portal .admin-topbar{border-color:color-mix(in srgb,var(--school-primary) 16%,white)}
+body.has-school-brand .admin-portal .admin-stat,body.has-school-brand .admin-portal .admin-content .panel{border-top-color:color-mix(in srgb,var(--school-primary) 22%,white)}
+body.has-school-brand .admin-portal .admin-nav .nav-item:hover{background:color-mix(in srgb,var(--school-secondary) 28%,transparent)!important}
+body.has-school-brand .admin-portal .admin-nav .nav-item.active{box-shadow:inset 3px 0 var(--school-accent)}
+body.has-school-brand .admin-portal .admin-content .eyebrow{color:var(--school-accent)!important}
