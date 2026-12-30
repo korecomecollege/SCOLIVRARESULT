@@ -11,9 +11,10 @@ router.patch('/owner/schools/:id/approve',authenticate,requireRole('platform_own
 router.get('/owner/schools/:id/students',authenticate,requireRole('platform_owner'),async(req,res,next)=>{try{
  const schoolId=Number(req.params.id);if(!Number.isSafeInteger(schoolId)||schoolId<1)return res.status(400).json({error:'Invalid school'});
  const [schools]=await db.execute("SELECT id,name,status FROM schools WHERE id=?",[schoolId]);if(!schools.length)return res.status(404).json({error:'School not found'});
- const [students]=await db.execute("SELECT st.id,st.admission_number,st.first_name,st.last_name,st.other_names,st.status,cl.name AS class_name FROM students st LEFT JOIN classes cl ON cl.id=st.class_id AND cl.school_id=st.school_id WHERE st.school_id=? ORDER BY st.last_name,st.first_name LIMIT 2000",[schoolId]);
+ const [students]=await db.execute("SELECT st.id,st.class_id,st.admission_number,st.first_name,st.last_name,st.other_names,st.status,cl.name AS class_name FROM students st LEFT JOIN classes cl ON cl.id=st.class_id AND cl.school_id=st.school_id WHERE st.school_id=? ORDER BY st.last_name,st.first_name LIMIT 2000",[schoolId]);
  const [sessions]=await db.execute("SELECT id,name,is_active FROM academic_sessions WHERE school_id=? ORDER BY name DESC",[schoolId]);
- res.json({school:schools[0],students,sessions});
+ const [classes]=await db.execute("SELECT id,name FROM classes WHERE school_id=? ORDER BY name",[schoolId]);
+ res.json({school:schools[0],students,sessions,classes});
 }catch(e){next(e);}});
 router.post('/owner/schools/:id/student-cards',authenticate,requireRole('platform_owner'),async(req,res,next)=>{try{
  const schoolId=Number(req.params.id),studentId=Number(req.body?.studentId),sessionId=Number(req.body?.sessionId),term=typeof req.body?.term==='string'?req.body.term.trim().toLowerCase():'';
@@ -28,6 +29,27 @@ router.post('/owner/schools/:id/student-cards',authenticate,requireRole('platfor
  res.status(201).json({message:'Result PIN issued. Copy it now; it will not be shown again.',pin,admissionNumber:students[0].admission_number,sessionName:sessions[0].name,term});
 }catch(e){next(e);}});
 
+
+router.post('/owner/schools/:id/student-cards/bulk',authenticate,requireRole('platform_owner'),async(req,res,next)=>{let conn;try{
+ const schoolId=Number(req.params.id),sessionId=Number(req.body?.sessionId),term=typeof req.body?.term==='string'?req.body.term.trim().toLowerCase():'',classId=req.body?.classId?Number(req.body.classId):null;
+ if(!Number.isSafeInteger(schoolId)||schoolId<1||!Number.isSafeInteger(sessionId)||sessionId<1||!['first','second','third'].includes(term)||(classId!==null&&(!Number.isSafeInteger(classId)||classId<1)))return res.status(400).json({error:'Select a valid school, session, term and class filter'});
+ const [[school]]=await db.execute("SELECT id,name,status FROM schools WHERE id=? AND status='approved'",[schoolId]);if(!school)return res.status(404).json({error:'Approved school not found'});
+ const [[session]]=await db.execute("SELECT id,name FROM academic_sessions WHERE id=? AND school_id=?",[sessionId,schoolId]);if(!session)return res.status(400).json({error:'The selected session does not belong to this school'});
+ if(classId){const [[cl]]=await db.execute("SELECT id FROM classes WHERE id=? AND school_id=?",[classId,schoolId]);if(!cl)return res.status(400).json({error:'The selected class does not belong to this school'});}
+ conn=await db.getConnection();await conn.beginTransaction();
+ const sql="SELECT st.id,st.admission_number,st.first_name,st.last_name,st.other_names,cl.name AS class_name,c.id AS card_id,c.status AS card_status FROM students st LEFT JOIN classes cl ON cl.id=st.class_id AND cl.school_id=st.school_id LEFT JOIN student_result_cards c ON c.school_id=st.school_id AND c.student_id=st.id AND c.session_id=? AND c.term=? WHERE st.school_id=? AND st.status='active'"+(classId?" AND st.class_id=?":"")+" ORDER BY st.last_name,st.first_name FOR UPDATE";
+ const params=classId?[sessionId,term,schoolId,classId]:[sessionId,term,schoolId];const [students]=await conn.execute(sql,params);
+ const crypto=require('crypto'),cards=[];let alreadyIssued=0;
+ for(const student of students){
+  if(student.card_status==='active'){alreadyIssued++;continue;}
+  const pin=String(crypto.randomInt(100000,1000000)),hash=await bcrypt.hash(pin,12);
+  await conn.execute("INSERT INTO student_result_cards (school_id,student_id,session_id,term,pin_hash,status,created_by,expires_at,last_used_at) VALUES (?,?,?,?,?,'active',?,NULL,NULL) ON DUPLICATE KEY UPDATE pin_hash=VALUES(pin_hash),status='active',created_by=VALUES(created_by),expires_at=NULL,last_used_at=NULL,updated_at=NOW()",[schoolId,student.id,sessionId,term,hash,req.user.userId]);
+  cards.push({studentId:student.id,admissionNumber:student.admission_number,studentName:[student.last_name,student.first_name,student.other_names].filter(Boolean).join(' '),className:student.class_name||'',pin});
+ }
+ await conn.commit();
+ await audit({...req,user:{...req.user,schoolId}},'student.result_cards.bulk_issued','student_result_card',null,{schoolId,sessionId,term,classId,generated:cards.length,alreadyIssued,total:students.length});
+ res.status(201).json({message:'Bulk PIN generation completed. Existing active PINs were left unchanged.',schoolName:school.name,sessionName:session.name,term,totalStudents:students.length,alreadyIssued,generated:cards.length,notGenerated:students.length-alreadyIssued-cards.length,cards});
+}catch(e){if(conn)try{await conn.rollback();}catch{}next(e);}finally{if(conn)conn.release();}});
 
 router.get('/owner/audit',authenticate,requireRole('platform_owner'),async(_req,res,next)=>{try{const [rows]=await db.execute('SELECT al.id,al.school_id,s.name AS school_name,al.user_id,u.full_name AS actor,al.action,al.entity_type,al.entity_id,al.details,al.ip_address,al.created_at FROM audit_logs al LEFT JOIN schools s ON s.id=al.school_id LEFT JOIN users u ON u.id=al.user_id ORDER BY al.created_at DESC LIMIT 500');res.json({events:rows});}catch(e){next(e);}});
 
