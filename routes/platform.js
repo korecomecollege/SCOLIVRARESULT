@@ -33,7 +33,7 @@ router.post('/owner/schools/:id/student-cards',authenticate,requireRole('platfor
 router.post('/owner/schools/:id/student-cards/bulk',authenticate,requireRole('platform_owner'),async(req,res,next)=>{let conn;try{
  const schoolId=Number(req.params.id),sessionId=Number(req.body?.sessionId),term=typeof req.body?.term==='string'?req.body.term.trim().toLowerCase():'',classId=req.body?.classId?Number(req.body.classId):null;
  if(!Number.isSafeInteger(schoolId)||schoolId<1||!Number.isSafeInteger(sessionId)||sessionId<1||!['first','second','third'].includes(term)||(classId!==null&&(!Number.isSafeInteger(classId)||classId<1)))return res.status(400).json({error:'Select a valid school, session, term and class filter'});
- const [[school]]=await db.execute("SELECT id,name,status FROM schools WHERE id=? AND status='approved'",[schoolId]);if(!school)return res.status(404).json({error:'Approved school not found'});
+ const [[school]]=await db.execute("SELECT id,name,status,logo_url,brand_primary,brand_secondary,brand_accent,brand_background FROM schools WHERE id=? AND status='approved'",[schoolId]);if(!school)return res.status(404).json({error:'Approved school not found'});
  const [[session]]=await db.execute("SELECT id,name FROM academic_sessions WHERE id=? AND school_id=?",[sessionId,schoolId]);if(!session)return res.status(400).json({error:'The selected session does not belong to this school'});
  if(classId){const [[cl]]=await db.execute("SELECT id FROM classes WHERE id=? AND school_id=?",[classId,schoolId]);if(!cl)return res.status(400).json({error:'The selected class does not belong to this school'});}
  conn=await db.getConnection();await conn.beginTransaction();
@@ -48,7 +48,7 @@ router.post('/owner/schools/:id/student-cards/bulk',authenticate,requireRole('pl
  }
  await conn.commit();
  await audit({...req,user:{...req.user,schoolId}},'student.result_cards.bulk_issued','student_result_card',null,{schoolId,sessionId,term,classId,generated:cards.length,alreadyIssued,total:students.length});
- res.status(201).json({message:'Bulk PIN generation completed. Existing active PINs were left unchanged.',schoolName:school.name,sessionName:session.name,term,totalStudents:students.length,alreadyIssued,generated:cards.length,notGenerated:students.length-alreadyIssued-cards.length,cards});
+ res.status(201).json({message:'Bulk PIN generation completed. Existing active PINs were left unchanged.',schoolName:school.name,schoolLogo:school.logo_url||'',brandPrimary:school.brand_primary||'#173B70',brandSecondary:school.brand_secondary||'#2457A6',brandAccent:school.brand_accent||'#D6A743',brandBackground:school.brand_background||'#F3F6FB',sessionName:session.name,term,totalStudents:students.length,alreadyIssued,generated:cards.length,notGenerated:students.length-alreadyIssued-cards.length,cards});
 }catch(e){if(conn)try{await conn.rollback();}catch{}next(e);}finally{if(conn)conn.release();}});
 
 router.get('/owner/audit',authenticate,requireRole('platform_owner'),async(_req,res,next)=>{try{const [rows]=await db.execute('SELECT al.id,al.school_id,s.name AS school_name,al.user_id,u.full_name AS actor,al.action,al.entity_type,al.entity_id,al.details,al.ip_address,al.created_at FROM audit_logs al LEFT JOIN schools s ON s.id=al.school_id LEFT JOIN users u ON u.id=al.user_id ORDER BY al.created_at DESC LIMIT 500');res.json({events:rows});}catch(e){next(e);}});
