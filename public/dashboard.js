@@ -397,6 +397,10 @@ await boot();}catch(x){notice(x.message,true);}
 document.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b)return;
 try{
+if(b.id==='adminLogout'){sessionStorage.removeItem('scolivra_token');location.href='/login.html';return;}
+if(b.hasAttribute('data-admin-refresh')){await loadSchool();return;}
+if(b.dataset.adminSection){showAdminSection(b.dataset.adminSection);return;}
+if(b.dataset.adminGo){showAdminSection(b.dataset.adminGo);return;}
 if(b.dataset.approve)await api('platform/owner/schools/'+b.dataset.approve+'/approve',{method:'PATCH'});
 if(b.hasAttribute('data-remove-rule')){b.closest('tr')?.remove();}
 if(b.dataset.saveClassComment){await saveTeacherClassComment(Number(b.dataset.saveClassComment),b);}
@@ -415,5 +419,5 @@ if(b.dataset.adminDeleteClassTeacher){if(!confirm('Remove this class teacher ass
 if(b.dataset.approve||b.dataset.session||b.dataset.approveResult||b.dataset.publish){await boot();}
 }catch(x){notice(x.message,true);}
 });
-$('refresh').addEventListener('click',boot);$('logout').addEventListener('click',()=>{sessionStorage.removeItem('scolivra_token');location.href='/login.html';});document.querySelectorAll('#navLinks a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('#navLinks a').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));boot();
+if($('refresh'))$('refresh').addEventListener('click',boot);if($('logout'))$('logout').addEventListener('click',()=>{sessionStorage.removeItem('scolivra_token');location.href='/login.html';});document.querySelectorAll('#navLinks a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('#navLinks a').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));boot();
 })();
