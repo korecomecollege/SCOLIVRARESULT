@@ -419,6 +419,7 @@ document.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b)return;
 try{
 if(b.id==='ownerLoadStudents'){await loadOwnerStudents();return;}
+if(b.id==='ownerPrintPinCards'){const cards=$('ownerPrintablePinCards');if(!cards)return;document.body.classList.add('print-owner-pins');const cleanup=()=>{document.body.classList.remove('print-owner-pins');window.removeEventListener('afterprint',cleanup);};window.addEventListener('afterprint',cleanup);window.print();return;}
 if(b.id==='adminLogout'){sessionStorage.removeItem('scolivra_token');location.href='/login.html';return;}
 if(b.hasAttribute('data-admin-refresh')){await loadSchool();return;}
 if(b.dataset.adminSection){showAdminSection(b.dataset.adminSection);return;}
