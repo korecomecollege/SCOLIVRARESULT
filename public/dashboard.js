@@ -77,7 +77,7 @@ requests.forEach((item,i)=>{
 });
 setHTML('stats','');
 renderAdmin();
-const brandForm=$('admin-section-settings')?.querySelector('form[data-admin-action="school-profile"]');if(brandForm){for(const [field,value] of Object.entries({brandPrimary:state.school.brand_primary||'#173B70',brandSecondary:state.school.brand_secondary||'#2457A6',brandAccent:state.school.brand_accent||'#D6A743',brandBackground:state.school.brand_background||'#F3F6FB'})){const control=brandForm.elements.namedItem(field);if(control)control.value=value;}}
+const brandForm=$('admin-section-settings')?.querySelector('form[data-admin-action="school-profile"]');if(brandForm){for(const [field,value] of Object.entries({name:state.school.name,contactEmail:state.school.contact_email,contactPhone:state.school.contact_phone,address:state.school.address,brandPrimary:state.school.brand_primary||'#173B70',brandSecondary:state.school.brand_secondary||'#2457A6',brandAccent:state.school.brand_accent||'#D6A743',brandBackground:state.school.brand_background||'#F3F6FB'})){const control=brandForm.elements.namedItem(field);if(control)control.value=value;}}
 loadAdminClassTeacherAssignments();
 if(failures.length)notice('Some workspace data could not be loaded. '+failures.join(' · '),true);
 return;
