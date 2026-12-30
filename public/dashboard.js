@@ -55,10 +55,13 @@ loadAdminClassTeacherAssignments();
 if(failures.length)notice('Some workspace data could not be loaded. '+failures.join(' · '),true);
 return;
 }
-const [a,r,ct]=await Promise.all([api('school/my-assignments'),api('school/results'),api('school/my-class-teacher-assignments')]);
-state.assignments=a.assignments;state.results=r.results;state.classTeacherAssignments=ct.assignments;
+const requests=await Promise.allSettled([api('school/my-assignments'),api('school/results'),api('school/my-class-teacher-assignments')]);
+const defaults=[{assignments:[]},{results:[]},{assignments:[]}];
+const failures=[];
+requests.forEach((item,i)=>{const d=item.status==='fulfilled'?item.value:defaults[i];if(item.status==='rejected')failures.push(item.reason?.message||'Unable to load teacher data');if(i===0)state.assignments=d.assignments||[];if(i===1)state.results=d.results||[];if(i===2)state.classTeacherAssignments=d.assignments||[];});
 setHTML('stats',[['Students',state.students.length],['Classes',state.classes.length],['Subjects',state.subjects.length],['Results in view',state.results.length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join(''));
 renderTeacher();
+if(failures.length)notice('Some teacher data could not be loaded. '+failures.join(' · '),true);
 }
 function adminTermOptions(){return '<option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option>';}
 function adminSessionOptions(){return state.sessions.map(s=>'<option value="'+s.id+'" '+(s.is_active?'selected':'')+'>'+esc(s.name)+(s.is_active?' (Active)':'')+'</option>').join('');}
