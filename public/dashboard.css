@@ -544,3 +544,26 @@ body.has-school-brand .admin-portal .admin-content .eyebrow{color:var(--school-a
  body.print-owner-pins .owner-pin-card{display:flex!important;position:relative!important;width:89mm!important;height:51mm!important;min-width:89mm!important;max-width:89mm!important;min-height:51mm!important;max-height:51mm!important;margin:0!important;padding:0!important;border:0!important;border-radius:2.5mm!important;box-shadow:none!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  body.print-owner-pins .owner-print-toolbar{display:none!important}
 }
+
+
+/* Platform Owner: refined school student records and PIN management panel. */
+.owner-school-management{position:relative;overflow:hidden;padding:clamp(20px,3vw,30px);border:1px solid #e2e8f1;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#fbfcff 100%);box-shadow:0 10px 30px rgba(20,43,82,.055)}
+.owner-school-management:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#142b52 0%,#315b91 62%,#d6a743 100%)}
+.owner-records-heading{display:flex;align-items:flex-start;gap:15px;margin-bottom:24px}
+.owner-records-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:13px;background:#edf2f9;color:#18365f;font-size:25px;font-weight:700}
+.owner-records-heading>div:last-child{min-width:0}
+.owner-section-kicker{display:block;margin:1px 0 5px;color:#a27b2e;font-size:10px;font-weight:800;letter-spacing:.16em}
+.owner-records-heading h3{margin:0 0 7px;color:#142b52;font-size:19px;font-weight:750;letter-spacing:-.025em}
+.owner-records-heading .muted{max-width:680px;margin:0;color:#64748b;font-size:13px;line-height:1.65}
+.owner-school-picker{display:grid;grid-template-columns:minmax(240px,1fr) auto;gap:18px;align-items:end;padding:19px;background:#f5f7fb;border:1px solid #e7ecf3;border-radius:12px}
+.owner-school-picker label{display:grid;gap:8px;min-width:0}
+.owner-school-picker label>span{color:#253b5b;font-size:12px;font-weight:700}
+.owner-school-picker select{width:100%;min-height:46px;padding:0 14px;border:1px solid #cfd8e5;border-radius:9px;background:#fff;color:#1e293b;font:inherit;font-size:14px;outline:none;transition:border-color .18s,box-shadow .18s}
+.owner-school-picker select:focus{border-color:#315b91;box-shadow:0 0 0 3px rgba(49,91,145,.13)}
+.owner-school-picker label small{color:#8290a3;font-size:11px;line-height:1.45}
+.owner-open-students{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:46px;padding:0 19px;border:1px solid #142b52;border-radius:9px;background:#142b52;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 4px 10px rgba(20,43,82,.12);transition:transform .18s,background .18s,box-shadow .18s}
+.owner-open-students:hover{transform:translateY(-1px);background:#24466f;box-shadow:0 7px 16px rgba(20,43,82,.17)}
+.owner-open-students span:last-child{color:#e8c66f;font-size:19px;line-height:1}
+.owner-student-management:empty{display:none}
+.owner-student-management:not(:empty){margin-top:24px;padding-top:22px;border-top:1px solid #e8edf4}
+@media(max-width:640px){.owner-school-management{padding:19px 15px;border-radius:13px}.owner-records-heading{gap:11px}.owner-records-icon{flex-basis:40px;width:40px;height:40px;border-radius:11px;font-size:22px}.owner-records-heading h3{font-size:17px}.owner-school-picker{grid-template-columns:1fr;gap:14px;padding:14px}.owner-open-students{width:100%}}
