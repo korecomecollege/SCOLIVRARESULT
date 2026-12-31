@@ -8,6 +8,20 @@ router.post('/login',async(req,res,next)=>{try{const {username,password}=req.bod
 router.get('/me',authenticate,async(req,res,next)=>{try{const [rows]=await db.execute('SELECT id,full_name,username,role,status,school_id FROM users WHERE id=?',[req.user.userId]);if(!rows.length)return res.status(404).json({error:'Account not found'});res.json({user:rows[0]});}catch(e){next(e);}});
 router.get('/owner/schools',authenticate,requireRole('platform_owner'),async(_req,res,next)=>{try{const [rows]=await db.execute('SELECT id,name,slug,status,created_at FROM schools ORDER BY created_at DESC');res.json({schools:rows});}catch(e){next(e);}});
 router.patch('/owner/schools/:id/approve',authenticate,requireRole('platform_owner'),async(req,res,next)=>{try{const id=Number(req.params.id);if(!Number.isInteger(id)||id<1)return res.status(400).json({error:'Invalid school id'});const [r]=await db.execute("UPDATE schools SET status='approved' WHERE id=? AND status='pending'",[id]);if(!r.affectedRows)return res.status(404).json({error:'Pending school not found'});await db.execute("UPDATE users SET status='active' WHERE school_id=? AND role='school_admin'",[id]);await audit(req,'school.approved','school',id);res.json({message:'School approved. The school can now access its workspace.'});}catch(e){next(e);}});
+router.post('/owner/distinction-gate/reset-student-access',authenticate,requireRole('platform_owner'),async(req,res,next)=>{let conn;try{
+ conn=await db.getConnection();await conn.beginTransaction();
+ const [[school]]=await conn.execute("SELECT id,name FROM schools WHERE LOWER(TRIM(name))='distinction gate school' FOR UPDATE");
+ if(!school){await conn.rollback();return res.status(404).json({error:'Distinction Gate School was not found in the registered schools table.'});}
+ const [students]=await conn.execute("SELECT id FROM students WHERE school_id=? ORDER BY id FOR UPDATE",[school.id]);
+ if(students.length>99999)throw new Error('The school exceeds the five-digit admission-number capacity.');
+ const [collisions]=await conn.execute("SELECT id FROM students WHERE school_id<>? AND admission_number REGEXP '^DGS[0-9]{5}$' LIMIT 1",[school.id]);
+ if(collisions.length)throw new Error('DGS admission-number range is already in use by another school. No changes were made.');
+ for(const st of students)await conn.execute("UPDATE students SET admission_number=? WHERE id=? AND school_id=?",['TMPDGS'+String(st.id),st.id,school.id]);
+ let number=1;for(const st of students){await conn.execute("UPDATE students SET admission_number=? WHERE id=? AND school_id=?",['DGS'+String(number++).padStart(5,'0'),st.id,school.id]);}
+ const [pins]=await conn.execute("UPDATE student_result_cards SET status='inactive',updated_at=NOW() WHERE school_id=? AND status='active'",[school.id]);
+ await audit({...req,user:{...req.user,schoolId:school.id}},'school.student_access_reset','school',school.id,{admissionNumbersUpdated:students.length,pinsDeactivated:pins.affectedRows,prefix:'DGS'});
+ await conn.commit();res.json({message:'Distinction Gate student access reset completed.',studentsUpdated:students.length,pinsDeactivated:pins.affectedRows,admissionPrefix:'DGS',firstAdmissionNumber:students.length?'DGS00001':null,lastAdmissionNumber:students.length?'DGS'+String(students.length).padStart(5,'0'):null});
+}catch(e){if(conn)try{await conn.rollback();}catch{}next(e);}finally{if(conn)conn.release();}});
 router.post('/owner/schools/:id/reset-student-access',authenticate,requireRole('platform_owner'),async(req,res,next)=>{let conn;try{
  const schoolId=Number(req.params.id);if(!Number.isSafeInteger(schoolId)||schoolId<1)return res.status(400).json({error:'Invalid school'});
  conn=await db.getConnection();await conn.beginTransaction();
