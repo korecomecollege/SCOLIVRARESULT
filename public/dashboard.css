@@ -524,3 +524,23 @@ body.has-school-brand .admin-portal .admin-stat,body.has-school-brand .admin-por
 body.has-school-brand .admin-portal .admin-nav .nav-item:hover{background:color-mix(in srgb,var(--school-secondary) 28%,transparent)!important}
 body.has-school-brand .admin-portal .admin-nav .nav-item.active{box-shadow:inset 3px 0 var(--school-accent)}
 body.has-school-brand .admin-portal .admin-content .eyebrow{color:var(--school-accent)!important}
+
+
+/* A4 PIN-card sheet layout: ten true-size cards per page. */
+.owner-print-cards{display:flex;flex-direction:column;align-items:center;gap:18px;padding:16px;background:#eef1f5;overflow-x:auto}
+.owner-print-page{box-sizing:border-box;width:190mm;min-height:277mm;padding:3mm;background:#fff;display:grid;grid-template-columns:repeat(2,89mm);grid-template-rows:repeat(5,51mm);grid-auto-rows:51mm;gap:4mm 5mm;justify-content:center;align-content:start;box-shadow:0 2px 14px #172b4d18;break-after:page;page-break-after:always}
+.owner-print-page:last-child{break-after:auto;page-break-after:auto}
+.owner-print-page .owner-pin-card{width:89mm;height:51mm;min-width:89mm;min-height:51mm;max-height:51mm;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid}
+@media(max-width:700px){.owner-print-cards{align-items:flex-start}.owner-print-page{transform-origin:top left}}
+@media print{
+ @page{size:A4 portrait;margin:10mm}
+ html,body{width:190mm!important;margin:0!important;padding:0!important;background:#fff!important}
+ body.print-owner-pins *{visibility:hidden!important}
+ body.print-owner-pins #ownerPrintablePinCards,
+ body.print-owner-pins #ownerPrintablePinCards *{visibility:visible!important}
+ body.print-owner-pins #ownerPrintablePinCards{position:static!important;display:block!important;width:190mm!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+ body.print-owner-pins .owner-print-page{position:relative!important;display:grid!important;width:190mm!important;height:277mm!important;min-height:277mm!important;max-height:277mm!important;box-sizing:border-box!important;margin:0!important;padding:3mm!important;grid-template-columns:repeat(2,89mm)!important;grid-template-rows:repeat(5,51mm)!important;grid-auto-rows:51mm!important;gap:4mm 5mm!important;justify-content:center!important;align-content:start!important;overflow:hidden!important;box-shadow:none!important;break-after:page!important;page-break-after:always!important}
+ body.print-owner-pins .owner-print-page:last-child{break-after:auto!important;page-break-after:auto!important}
+ body.print-owner-pins .owner-pin-card{display:flex!important;position:relative!important;width:89mm!important;height:51mm!important;min-width:89mm!important;max-width:89mm!important;min-height:51mm!important;max-height:51mm!important;margin:0!important;padding:0!important;border:0!important;border-radius:2.5mm!important;box-shadow:none!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ body.print-owner-pins .owner-print-toolbar{display:none!important}
+}
