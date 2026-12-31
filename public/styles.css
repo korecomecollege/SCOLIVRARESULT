@@ -185,3 +185,15 @@ html body.staff-access .staff-wordmark .brand-symbol-only{width:44px;height:44px
 
 /* Consistent SCOLIVRA emblem + wordmark on public and access pages */
 .staff-wordmark .brand-lockup,.student-wordmark .brand-lockup{display:inline-flex;align-items:center;gap:9px}.staff-wordmark .brand-lockup strong,.student-wordmark .brand-lockup strong{font:750 17px/1.1 'Segoe UI',Arial,sans-serif;letter-spacing:.12em;color:#142b52}.staff-wordmark .brand-lockup small,.student-wordmark .brand-lockup small{display:block;font:700 7px/1.2 'Segoe UI',Arial,sans-serif;letter-spacing:.09em;color:#7a8497}.staff-wordmark .brand-symbol-only,.student-wordmark .brand-symbol-only{width:42px;height:42px;flex-basis:42px}
+
+
+/* SCOLIVRA signature wordmark: custom typographic lockup */
+.brand-lockup{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;text-decoration:none;color:var(--scolivra-navy,#142b52)}
+.brand-lockup>span{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.brand-lockup strong{display:block;font-family:"Avenir Next","Segoe UI",Arial,sans-serif;font-size:clamp(17px,1.55vw,21px);font-weight:850;line-height:.98;letter-spacing:.19em;color:#142b52;font-variant-ligatures:none;text-transform:uppercase}
+.brand-lockup small{display:block;font-family:"Segoe UI",Arial,sans-serif;font-size:7px;font-weight:750;line-height:1.2;letter-spacing:.145em;color:#9a762e;text-transform:uppercase}
+.brand-lockup .brand-symbol-only{display:block;width:45px;height:45px;flex:0 0 45px;object-fit:contain}
+.staff-wordmark.brand-lockup,.student-wordmark.brand-lockup{gap:10px}
+.staff-wordmark.brand-lockup strong,.student-wordmark.brand-lockup strong{font-size:18px;letter-spacing:.18em}
+.workspace .brand-lockup strong{font-size:17px}
+@media(max-width:650px){.brand-lockup{gap:8px}.brand-lockup .brand-symbol-only{width:39px;height:39px;flex-basis:39px}.brand-lockup strong,.staff-wordmark.brand-lockup strong,.student-wordmark.brand-lockup strong{font-size:15px;letter-spacing:.16em}.brand-lockup small{font-size:6px;letter-spacing:.11em}}
