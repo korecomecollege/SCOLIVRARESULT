@@ -1,1 +1,57 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="SCOLIVRA — Simplifying Academic Excellence."><title>SCOLIVRA | Simplifying Academic Excellence</title><link rel="stylesheet" href="/styles.css"></head><body><header class="nav"><a class="brand" href="/">SCOLIVRA<span>.</span></a><div class="nav-actions"><a class="navlink" href="#register">Register your school</a><a class="navlink" href="/preview.html">Explore platform preview</a><a class="navlink" href="/?preview=1#register">Try demo registration</a></div></header><main><section class="hero"><div class="eyebrow">A smarter way to manage school results</div><h1>Academic excellence,<br><em>made simpler.</em></h1><p>One secure platform for schools to manage academic sessions, student records, teacher submissions and published results.</p><div class="actions"><a class="primary" href="#register">Register a school</a><a class="secondary" href="/preview.html">Explore the platform</a><a class="secondary" href="/login.html">School sign in</a></div><div class="trust">Built for schools. Designed for clarity. Protected by role-based access.</div></section><section class="features"><article><b>01</b><h2>One school. One space.</h2><p>Each school operates within its own isolated workspace and school URL.</p></article><article><b>02</b><h2>Clear academic workflows.</h2><p>Manage classes, subjects, teachers, sessions and result publication.</p></article><article><b>03</b><h2>Accountable access.</h2><p>Platform approval, school administration and teacher permissions.</p></article></section><section class="register" id="register"><div><div class="eyebrow">Get started</div><h2>Register your school</h2><p>Applications are reviewed by the SCOLIVRA platform team before activation.</p></div><p class="preview-note">Want to inspect the workspaces first? <a href="/preview.html">Open the interactive platform preview</a>, or <a href="/?preview=1#register">try a demo registration</a>. Demo submissions are not stored.</p><form id="registerForm"><label>School name<input name="schoolName" required maxlength="180"></label><label>Preferred school URL<input name="slug" required placeholder="e.g. bright-future-college" maxlength="60"></label><label>Administrator full name<input name="adminName" required maxlength="160"></label><label>Administrator email<input name="email" type="email" required></label><label>Password (minimum 10 characters)<input name="password" type="password" minlength="10" required></label><button class="primary" type="submit">Submit registration</button><p id="message" role="status"></p></form></section></main><footer>© <span id="year"></span> SCOLIVRA · Simplifying Academic Excellence</footer><script src="/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SCOLIVRA — Simplifying Academic Excellence. A secure, straightforward results platform for schools.">
+<meta name="theme-color" content="#142b52">
+<link rel="icon" type="image/svg+xml" href="/scolivra-official-logo.webp">
+<title>SCOLIVRA | Simplifying Academic Excellence</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="public-home">
+<header class="nav home-nav">
+  <a class="brand brand-lockup" href="/" aria-label="SCOLIVRA — Simplifying Academic Excellence"><img class="brand-symbol-only" src="/scolivra-official-logo.webp" alt=""><span><strong>SCOLIVRA</strong><small>SIMPLIFYING ACADEMIC EXCELLENCE</small></span></a>
+  <nav class="nav-actions" aria-label="Main navigation">
+    <a class="navlink" href="/student-login.html">Student result access</a>
+    <a class="nav-cta" href="/login.html">School / staff sign in</a>
+  </nav>
+</header>
+<main>
+  <section class="home-hero">
+    <div class="home-intro">
+      <p class="home-kicker">A SMARTER WAY TO MANAGE SCHOOL RESULTS</p>
+      <h1>Academic excellence,<br><em>made simpler.</em></h1>
+      <p class="home-lead">A clear, secure workspace for managing student records, teacher submissions and academic results — without unnecessary complexity.</p>
+      <div class="home-actions">
+        <a class="home-button home-button-gold" href="#register">Register your school</a>
+        <a class="home-text-link" href="/student-login.html">Access student results <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="home-assurance"><span aria-hidden="true">✓</span> Separate school workspaces <span aria-hidden="true">✓</span> Controlled access</div>
+    </div>
+    <form id="registerForm" class="home-register-card">
+      <div class="home-form-heading">
+        <p class="home-kicker">GET STARTED WITH SCOLIVRA</p>
+        <h2>Bring your school on board.</h2>
+        <p>Submit your school details. Our platform team will review your application before activation.</p>
+      </div>
+      <label>School name<input name="schoolName" required maxlength="180" placeholder="Enter your school's name"></label>
+      <label>Preferred school URL<input name="slug" required placeholder="e.g. bright-future-college" maxlength="60"></label>
+      <label>Administrator full name<input name="adminName" required maxlength="160" placeholder="Enter full name"></label>
+      <label>Administrator username<input name="adminUsername" autocomplete="username" required minlength="3" maxlength="80" placeholder="Choose a username"></label>
+      <label>Password <span class="home-label-note">(minimum 10 characters)</span><input name="password" type="password" minlength="10" required placeholder="Create a secure password"></label>
+      <button class="home-submit" type="submit">Submit school application <span aria-hidden="true">→</span></button>
+      <p id="message" role="status" class="home-form-message"></p>
+      <small class="home-form-footnote">Already have a school account? <a href="/login.html">Sign in here</a>.</small>
+    </form>
+  </section>
+  <section class="home-benefits" aria-label="Platform features">
+    <article><span>01</span><div><h2>One school. One workspace.</h2><p>Each school manages its records in a dedicated, separate environment.</p></div></article>
+    <article><span>02</span><div><h2>Academic workflows made clear.</h2><p>Manage classes, subjects, teachers, sessions and result publication.</p></div></article>
+    <article><span>03</span><div><h2>Access with accountability.</h2><p>School approval and role-based permissions help protect records.</p></div></article>
+  </section>
+</main>
+<footer class="home-footer"><span>© <span id="year"></span> SCOLIVRA</span><span>SIMPLIFYING ACADEMIC EXCELLENCE</span></footer>
+<script src="/app.js"></script>
+</body>
+</html>

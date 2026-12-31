@@ -1,0 +1,99 @@
+:root{--student-ink:#142b52;--student-muted:#657087;--student-line:#e3e8f0;--student-paper:#fff;--student-bg:#f7f8fc;--student-blue:#2457a6;--student-gold:#c9a34a}
+.student-access,.student-portal{margin:0;background:var(--student-bg);color:var(--student-ink);font-family:"Segoe UI",Arial,sans-serif;min-height:100vh}
+.student-access-nav,.student-topbar{min-height:68px;padding:0 clamp(16px,5vw,76px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--student-line)}
+.student-wordmark{font-weight:800;letter-spacing:.13em;font-size:20px;color:var(--student-ink);text-decoration:none}.student-wordmark span{color:var(--student-gold)}
+.student-topbar>div{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--student-muted)}
+.student-topbar button,.student-actions button{border:1px solid #d7deea;background:#fff;border-radius:6px;padding:9px 13px;color:var(--student-ink);cursor:pointer;font-weight:650;font-size:13px}
+.student-main{max-width:1050px;margin:0 auto;padding:28px 22px 48px}
+.student-actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.student-kicker{font-size:10px;letter-spacing:.15em;font-weight:800;color:#94732d;margin:0}
+.student-message{font-size:13px;color:var(--student-muted);margin:0 0 16px;min-height:18px}
+.student-report{background:#fff;border:1px solid var(--student-line);border-radius:9px;box-shadow:0 12px 38px #142b5209;padding:clamp(22px,4vw,42px)}
+.report-masthead{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:17px;padding-bottom:25px;border-bottom:2px solid var(--student-ink)}
+.report-brand-mark{width:50px;height:50px;border:2px solid var(--student-gold);border-radius:50%;display:grid;place-items:center;color:var(--student-ink);font-size:26px;font-weight:800}
+.report-school h1{font-size:clamp(20px,3vw,29px);line-height:1.2;margin:5px 0;color:var(--student-ink)}
+.report-school>p:last-child{font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--student-muted);margin:0}
+.report-session{background:#f0f3f9;border:1px solid #e2e8f2;border-radius:5px;padding:10px 12px;font-size:12px;font-weight:700;text-align:center}
+.report-student{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr;gap:16px;padding:22px 0;border-bottom:1px solid var(--student-line)}
+.report-student>div{min-width:0}.report-label{display:block;font-size:9px;letter-spacing:.12em;color:var(--student-muted);font-weight:800;margin-bottom:6px}
+.report-student strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.report-results{padding:23px 0 0}
+.report-section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.report-section-title h2{font-size:18px;margin:3px 0 0}
+.report-published{font-size:9px;letter-spacing:.12em;font-weight:800;color:#246044;background:#eaf4ee;padding:6px 9px;border-radius:3px}
+.student-table-wrap{overflow-x:auto}
+.student-result-table{width:100%;border-collapse:collapse;font-size:12px}
+.student-result-table th,.student-result-table td{padding:12px 11px;border-bottom:1px solid #e8edf3;text-align:left}
+.student-result-table th{font-size:9px;letter-spacing:.07em;color:#344968;font-weight:800;background:#f3f5f9}
+.student-result-table td:not(:first-child),.student-result-table th:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}
+.student-result-table td strong{font-weight:800;color:var(--student-ink)}
+.student-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.student-summary>div{border:1px solid var(--student-line);border-top:2px solid var(--student-gold);border-radius:5px;padding:13px 15px}
+.student-summary small{display:block;font-size:9px;letter-spacing:.08em;color:var(--student-muted);font-weight:800}
+.student-summary strong{display:block;font-size:22px;margin-top:5px;font-weight:750;font-variant-numeric:tabular-nums}
+.report-comment{margin-top:22px;padding:16px 17px;background:#f7f8fb;border-left:3px solid var(--student-gold)}
+.report-comment p{font-size:13px;line-height:1.7;margin:0;white-space:pre-wrap}
+.report-signatures{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin:42px 10px 25px}
+.report-signatures>div{display:grid;gap:7px}.report-signatures span{height:1px;background:#aeb8c8}
+.report-signatures small{font-size:9px;letter-spacing:.1em;font-weight:800;color:var(--student-muted)}
+.report-footer{border-top:1px solid var(--student-line);padding-top:13px;display:flex;justify-content:space-between;align-items:center;color:var(--student-muted);font-size:10px}
+.report-footer strong{letter-spacing:.14em;color:var(--student-ink)}
+.student-page-footer{text-align:center;color:#758198;font-size:10px;margin:24px 0 0}
+@media(max-width:680px){.student-main{padding:20px 12px 35px}.student-topbar{padding:0 14px}.student-topbar>div{gap:8px;font-size:11px}.student-topbar button{padding:8px}.report-masthead{grid-template-columns:42px 1fr;gap:12px}.report-brand-mark{width:40px;height:40px;font-size:21px}.report-session{grid-column:1/-1;justify-self:start}.report-student{grid-template-columns:1fr 1fr;gap:15px 12px}.student-summary{grid-template-columns:1fr}.student-summary>div{display:flex;justify-content:space-between;align-items:center;gap:12px}.student-summary strong{margin:0;font-size:19px}.student-result-table{min-width:530px}.report-signatures{gap:25px}.student-report{padding:20px 15px}}
+@media print{@page{size:A4 portrait;margin:13mm}html,body.student-portal{background:#fff!important;color:#142b52!important}.student-topbar,.student-actions,.student-message,.student-page-footer{display:none!important}.student-main{max-width:none;margin:0;padding:0}.student-report{display:block!important;border:0;border-radius:0;box-shadow:none;padding:0}.report-masthead{padding-bottom:16px}.report-student{padding:16px 0}.student-result-table{font-size:10px}.student-result-table th,.student-result-table td{padding:9px 7px}.student-summary>div{break-inside:avoid}.report-comment{break-inside:avoid}.report-signatures{margin-top:48px}.report-footer{margin-top:18px}}
+
+
+/* Student sign-in page */
+.student-access{background:#f4f6fa!important;color:var(--student-ink);min-height:100vh}
+.student-access-nav{height:72px;min-height:72px;padding:0 clamp(20px,6vw,88px);box-shadow:0 1px 0 #142b5208}
+.student-access-nav>a:last-child{font-size:13px;font-weight:650;color:#425574;text-decoration:none}
+.student-access-nav>a:last-child:hover{color:var(--student-blue)}
+.student-login-wrap{width:min(1120px,calc(100% - 48px));min-height:calc(100vh - 72px);margin:0 auto;padding:clamp(36px,7vh,78px) 0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.85fr);align-items:center;gap:clamp(38px,7vw,100px)}
+.student-login-intro{position:relative;isolation:isolate;min-height:440px;padding:clamp(34px,5vw,62px);display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:var(--student-ink);border-radius:10px;color:#fff}
+.student-login-intro:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-120px;bottom:-155px;border:1px solid #ffffff22;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
+.student-login-intro .student-kicker{color:#e2c77f}
+.student-login-intro h1{max-width:510px;margin:20px 0 16px;font-size:clamp(34px,4.2vw,54px);line-height:1.12!important;letter-spacing:-.035em;font-weight:700;color:#fff}
+.student-login-intro>p:last-child{max-width:440px;margin:0;color:#d5deed;font-size:15px;line-height:1.8!important}
+.student-login-card{width:100%;max-width:470px;justify-self:center;padding:clamp(26px,4vw,42px);display:grid;gap:22px;background:#fff;border:1px solid #e3e8f0;border-radius:9px;box-shadow:0 18px 55px #142b520d}
+.student-login-card>div h2{margin:8px 0 0;font-size:27px;line-height:1.25!important;color:var(--student-ink)}
+.student-login-card label{display:grid;gap:8px;font-size:12px;font-weight:700;color:#344968}
+.student-login-card input{width:100%;height:48px;padding:0 13px;border:1px solid #d8dfeb;border-radius:5px;background:#fff;color:var(--student-ink);font:400 14px "Segoe UI",Arial,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+.student-login-card input::placeholder{color:#98a2b3}
+.student-login-card input:focus{border-color:var(--student-blue);box-shadow:0 0 0 3px #2457a618}
+.student-login-card .student-primary{height:48px;width:100%;border:0;border-radius:5px;background:var(--student-ink);color:#fff;font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .15s,transform .15s}
+.student-login-card .student-primary:hover{background:var(--student-blue);transform:translateY(-1px)}
+.student-login-card .student-primary:disabled{opacity:.65;cursor:wait;transform:none}
+#studentLoginMessage{min-height:18px;margin:-10px 0 0;color:#a33b37;font-size:12px}
+.student-login-card>small{padding-top:15px;border-top:1px solid var(--student-line);color:var(--student-muted);font-size:11px;line-height:1.65!important}
+@media(max-width:760px){
+ .student-access-nav{height:64px;min-height:64px;padding:0 18px}
+ .student-login-wrap{width:min(100% - 32px,500px);min-height:calc(100vh - 64px);padding:28px 0 38px;grid-template-columns:1fr;gap:18px}
+ .student-login-intro{min-height:0;padding:27px 25px;border-radius:8px}
+ .student-login-intro h1{font-size:32px;margin:13px 0 10px}
+ .student-login-intro>p:last-child{font-size:13px;line-height:1.65!important}
+ .student-login-card{max-width:none;padding:26px 22px;gap:18px;box-shadow:0 8px 28px #142b520b}
+ .student-login-card>div h2{font-size:24px}
+}
+@media(max-width:380px){
+ .student-access-nav{padding:0 14px}
+ .student-access-nav>a:last-child{font-size:11px}
+ .student-login-wrap{width:calc(100% - 24px)}
+ .student-login-intro{padding:23px 20px}
+ .student-login-intro h1{font-size:29px}
+ .student-login-card{padding:23px 18px}
+}
+
+.report-school-contact{margin:6px 0 0!important;font-size:10px!important;line-height:1.45!important;color:#5c6d86!important;overflow-wrap:anywhere}.report-brand-mark img{width:100%;height:100%;object-fit:contain;border-radius:4px}.report-brand-mark:has(img[hidden]){display:grid;place-items:center}
+
+
+/* Standalone SCOLIVRA emblem */
+.student-wordmark{display:inline-flex;align-items:center;justify-content:center}
+.student-wordmark .brand-symbol-only{display:block;width:44px;height:44px;object-fit:contain}
+@media(max-width:650px){.student-wordmark .brand-symbol-only{width:39px;height:39px}}
+
+
+/* School identity replaces platform branding inside the student workspace. */
+.student-school-logo{width:44px;height:44px;object-fit:contain;display:block;flex:0 0 44px}.student-wordmark{display:inline-flex;align-items:center;gap:10px;max-width:min(58vw,420px);font-size:14px;letter-spacing:0;color:var(--student-ink)}.student-wordmark span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.report-brand-mark{overflow:hidden;background:#fff}.report-brand-mark:has(img:not([hidden])){border:0;border-radius:0}.report-brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
+@media(max-width:680px){.student-school-logo{width:36px;height:36px;flex-basis:36px}.student-wordmark{font-size:12px;gap:7px}}
+
+.report-footer strong{letter-spacing:0;color:var(--student-ink);font-size:12px}

@@ -1,1 +1,199 @@
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233c;background:#f7f8fc;font-synthesis:none;--blue:#172f70;--gold:#c9a34a;--muted:#657087}*{box-sizing:border-box}body{margin:0}.nav{height:76px;padding:0 max(calc((100% - 1120px)/2),6%);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e8ebf2}.brand{font-size:24px;font-weight:850;letter-spacing:.11em;color:var(--blue);text-decoration:none}.brand span{color:var(--gold)}.navlink{color:var(--blue);font-weight:650;text-decoration:none}.nav-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.preview-note{align-self:end;padding:18px;background:#fff;border:1px solid #e6e9f1;border-radius:6px}.preview-note a{color:var(--blue);font-weight:700}.hero{max-width:1120px;margin:auto;padding:104px 6% 96px}.eyebrow{color:#9a772c;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800}.hero h1{font-size:clamp(46px,7vw,76px);line-height:1.05;letter-spacing:-.055em;margin:22px 0;color:var(--blue)}.hero h1 em{font-style:normal;color:#b08a35}.hero>p{max-width:590px;font-size:18px;line-height:1.75;color:var(--muted)}.actions{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}.primary,.secondary{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:5px;padding:14px 21px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{border:1px solid #d9deea;color:var(--blue);background:#fff}.trust{margin-top:50px;color:#7b8497;font-size:12px}.features{background:#fff;border-top:1px solid #e9ecf3;border-bottom:1px solid #e9ecf3;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;padding:48px max(calc((100% - 1120px)/2),6%)}.features b{color:var(--gold);font-size:12px}.features h2{font-size:18px;color:var(--blue)}.features p,.register p{color:var(--muted);line-height:1.65;font-size:14px}.register{max-width:1120px;margin:0 auto;padding:80px 6%;display:grid;grid-template-columns:1fr 1fr;gap:70px}.register h2{font-size:36px;color:var(--blue);margin:15px 0}.register form{background:#fff;border:1px solid #e6e9f1;padding:28px;border-radius:8px;display:grid;gap:15px}.register label{font-size:12px;font-weight:700;color:#3a4660;display:grid;gap:7px}.register input{width:100%;padding:12px;border:1px solid #dce1eb;border-radius:4px;font:inherit}.register button{margin-top:6px}#message{min-height:20px;margin:0}footer{text-align:center;background:#13275b;color:#dce3f4;padding:25px;font-size:12px}@media(max-width:700px){.hero{padding-top:72px}.features,.register{grid-template-columns:1fr}.features{padding-top:35px;padding-bottom:35px}.register{gap:25px}.nav{padding:0 5%;height:auto;min-height:76px;gap:14px}.nav-actions{gap:12px}.navlink{font-size:12px}}
+:root{font-family:'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233c;background:#f7f8fc;font-synthesis:none;--blue:#172f70;--gold:#c9a34a;--muted:#657087}*{box-sizing:border-box}body{margin:0}.nav{height:76px;padding:0 max(calc((100% - 1120px)/2),6%);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e8ebf2}.brand{font-size:24px;font-weight:850;letter-spacing:.11em;color:var(--blue);text-decoration:none}.brand span{color:var(--gold)}.navlink{color:var(--blue);font-weight:650;text-decoration:none}.nav-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.preview-note{align-self:end;padding:18px;background:#fff;border:1px solid #e6e9f1;border-radius:6px}.preview-note a{color:var(--blue);font-weight:700}.hero{max-width:1120px;margin:auto;padding:104px 6% 96px}.eyebrow{color:#9a772c;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800}.hero h1{font-size:clamp(46px,7vw,76px);line-height:1.05;letter-spacing:-.055em;margin:22px 0;color:var(--blue)}.hero h1 em{font-style:normal;color:#b08a35}.hero>p{max-width:590px;font-size:18px;line-height:1.75;color:var(--muted)}.actions{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}.primary,.secondary{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:5px;padding:14px 21px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{border:1px solid #d9deea;color:var(--blue);background:#fff}.trust{margin-top:50px;color:#7b8497;font-size:12px}.features{background:#fff;border-top:1px solid #e9ecf3;border-bottom:1px solid #e9ecf3;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;padding:48px max(calc((100% - 1120px)/2),6%)}.features b{color:var(--gold);font-size:12px}.features h2{font-size:18px;color:var(--blue)}.features p,.register p{color:var(--muted);line-height:1.65;font-size:14px}.register{max-width:1120px;margin:0 auto;padding:80px 6%;display:grid;grid-template-columns:1fr 1fr;gap:70px}.register h2{font-size:36px;color:var(--blue);margin:15px 0}.register form{background:#fff;border:1px solid #e6e9f1;padding:28px;border-radius:8px;display:grid;gap:15px}.register label{font-size:12px;font-weight:700;color:#3a4660;display:grid;gap:7px}.register input{width:100%;padding:12px;border:1px solid #dce1eb;border-radius:4px;font:inherit}.register button{margin-top:6px}#message{min-height:20px;margin:0}footer{text-align:center;background:#13275b;color:#dce3f4;padding:25px;font-size:12px}@media(max-width:700px){.hero{padding-top:72px}.features,.register{grid-template-columns:1fr}.features{padding-top:35px;padding-bottom:35px}.register{gap:25px}.nav{padding:0 5%;height:auto;min-height:76px;gap:14px}.nav-actions{gap:12px}.navlink{font-size:12px}}
+/* Typography refinement — retain the existing colour identity; give the interface a clearer editorial hierarchy. */
+.hero h1,.register h2,.features h2{font-family:'Newsreader',Georgia,serif;letter-spacing:-.035em;font-weight:600}
+.hero>p,.features p,.register p{font-size:15px;line-height:1.75}
+.navlink,.primary,.secondary,.register label{font-family:'IBM Plex Sans',sans-serif}
+@media(max-width:700px){.nav{align-items:flex-start;padding:15px 5%;flex-direction:column}.nav-actions{width:100%;gap:10px 16px}.hero{padding:62px 6% 58px}.hero h1{font-size:clamp(42px,12vw,60px);line-height:1.02}.hero>p{font-size:16px}.actions{gap:9px}.actions a{flex:1 1 145px}.features{gap:24px}.register{padding:54px 6%}.register form{padding:20px}.register h2{font-size:32px}}
+
+/* SCOLIVRA identity system */
+:root{--scolivra-navy:#142b52;--scolivra-blue:#2457a6;--scolivra-gold:#c9a34a;--scolivra-paper:#f7f8fc;--scolivra-ink:#17233c;--scolivra-muted:#657087;--scolivra-line:#e6eaf1}
+.brand{display:inline-flex;align-items:center;gap:11px;letter-spacing:0;text-decoration:none;white-space:nowrap}
+.brand-symbol{display:block;width:39px;height:39px;flex:0 0 39px;border-radius:11px}
+.brand-name{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:20px;font-weight:700;letter-spacing:.105em;line-height:1.05;color:var(--scolivra-navy)}
+.brand-period{color:var(--scolivra-gold)}
+.brand-name small{display:block;margin-top:5px;font:600 8px 'IBM Plex Sans',sans-serif;letter-spacing:.13em;color:#758198}
+@media(max-width:650px){.brand{gap:8px}.brand-symbol{width:34px;height:34px;flex-basis:34px;border-radius:9px}.brand-name{font-size:18px}.brand-name small{font-size:7px}}
+
+/* Branded actions and interface details */
+.primary{background:var(--scolivra-navy);border-color:var(--scolivra-navy);transition:background .18s ease,transform .18s ease}
+.primary:hover{background:var(--scolivra-blue);transform:translateY(-1px)}
+.secondary{border-color:#d7deea;color:var(--scolivra-navy)}
+.eyebrow{color:#94732d}
+.nav{border-bottom-color:var(--scolivra-line)}
+
+
+/* KORECOME TYPOGRAPHY MATCH — Arial system, restrained hierarchy */
+
+html,body,button,input,select,textarea{font-family:'Segoe UI',Arial,sans-serif}body{font-size:15px;line-height:1.5}
+h1,h2,h3,h4,h5,h6{font-family:'Segoe UI',Arial,sans-serif;font-weight:700;letter-spacing:normal}
+.hero h1,.register h2,.features h2{font-family:'Segoe UI',Arial,sans-serif;letter-spacing:normal;font-weight:700}
+
+
+/* Unified public and authentication typography: Segoe UI, 15px base, 1.5 line-height. */
+html,html body,html body *{font-family:"Segoe UI",Arial,sans-serif!important;line-height:1.5!important}
+html body{font-size:15px!important}
+
+
+/* Homepage hero headline spacing: override the global line-height reset. */
+html body .hero .eyebrow{display:block;margin:0 0 10px!important;line-height:1.35!important}
+html body .hero h1{margin:0 0 18px!important;line-height:1.06!important;letter-spacing:-.025em!important}
+html body .hero h1 em{display:inline;line-height:inherit!important}
+@media(max-width:700px){
+  html body .hero .eyebrow{margin-bottom:9px!important}
+  html body .hero h1{line-height:1.04!important;margin-bottom:16px!important}
+}
+
+
+/* SCOLIVRA homepage — visual language aligned with the student access page */
+html body.public-home{min-height:100vh;background:#f4f6fa;color:#142b52}
+html body.public-home .home-nav{height:72px;min-height:72px;padding:0 clamp(20px,6vw,88px);background:#fff;border-bottom:1px solid #e3e8f0}
+html body.public-home .nav-cta{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid #d8dfeb;border-radius:5px;color:#142b52;text-decoration:none;font-size:13px;font-weight:700;transition:background .15s,border-color .15s}
+html body.public-home .nav-cta:hover{background:#f4f6fa;border-color:#b8c5d8}
+html body.public-home .home-hero{width:min(1120px,calc(100% - 48px));margin:0 auto;padding:clamp(34px,6vh,68px) 0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.85fr);align-items:stretch;gap:clamp(30px,5vw,64px)}
+html body.public-home .home-intro{position:relative;isolation:isolate;min-height:610px;padding:clamp(34px,5vw,62px);display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:#142b52;border-radius:10px;color:#fff}
+html body.public-home .home-intro:after{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:-145px;bottom:-170px;border:1px solid #ffffff22;border-radius:50%;box-shadow:0 0 0 38px #ffffff08,0 0 0 76px #ffffff06}
+html body.public-home .home-kicker{margin:0;color:#e2c77f;font-size:10px;font-weight:800;letter-spacing:.15em;line-height:1.4!important}
+html body.public-home .home-intro h1{margin:22px 0 17px;color:#fff;font-size:clamp(37px,4.3vw,55px);font-weight:700;letter-spacing:-.035em;line-height:1.12!important}
+html body.public-home .home-intro h1 em{color:#e2c77f;font-style:normal;line-height:inherit!important}
+html body.public-home .home-lead{max-width:470px;margin:0;color:#d5deed;font-size:15px;line-height:1.8!important}
+html body.public-home .home-actions{display:flex;flex-direction:column;align-items:flex-start;gap:19px;margin-top:32px}
+html body.public-home .home-button{min-height:46px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;text-decoration:none;font-size:13px;font-weight:750}
+html body.public-home .home-button-gold{background:#c9a34a;color:#142b52;transition:background .15s,transform .15s}
+html body.public-home .home-button-gold:hover{background:#dfbd69;transform:translateY(-1px)}
+html body.public-home .home-text-link{color:#fff;text-decoration:none;font-size:13px;font-weight:650}
+html body.public-home .home-text-link span{color:#e2c77f;margin-left:5px}
+html body.public-home .home-assurance{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:44px;color:#cbd6e7;font-size:11px}
+html body.public-home .home-assurance span{color:#e2c77f;margin-right:-13px;font-weight:800}
+html body.public-home .home-register-card{width:100%;align-self:center;padding:clamp(25px,3.5vw,38px);display:grid;gap:15px;background:#fff;border:1px solid #e3e8f0;border-radius:9px;box-shadow:0 18px 55px #142b520d;scroll-margin-top:20px}
+html body.public-home .home-form-heading{margin-bottom:3px}
+html body.public-home .home-form-heading .home-kicker{color:#94732d}
+html body.public-home .home-form-heading h2{margin:9px 0 7px;color:#142b52;font-size:26px;line-height:1.22!important;letter-spacing:-.02em}
+html body.public-home .home-form-heading>p:last-child{margin:0;color:#657087;font-size:12px;line-height:1.65!important}
+html body.public-home .home-register-card label{display:grid;gap:6px;color:#344968;font-size:11px;font-weight:700}
+html body.public-home .home-label-note{display:inline;color:#7d899d;font-weight:500}
+html body.public-home .home-register-card input{width:100%;height:43px;padding:0 12px;border:1px solid #d8dfeb;border-radius:5px;background:#fff;color:#142b52;font:400 13px "Segoe UI",Arial,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+html body.public-home .home-register-card input::placeholder{color:#9aa4b4}
+html body.public-home .home-register-card input:focus{border-color:#2457a6;box-shadow:0 0 0 3px #2457a618}
+html body.public-home .home-submit{height:46px;width:100%;margin-top:3px;padding:0 15px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:5px;background:#142b52;color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .15s,transform .15s}
+html body.public-home .home-submit:hover{background:#2457a6;transform:translateY(-1px)}
+html body.public-home .home-form-message{min-height:16px;margin:-8px 0 0;color:#a33b37;font-size:11px}
+html body.public-home .home-form-footnote{padding-top:12px;border-top:1px solid #e3e8f0;color:#657087;font-size:11px}
+html body.public-home .home-form-footnote a{color:#2457a6;font-weight:700;text-decoration:none}
+html body.public-home .home-benefits{width:min(1120px,calc(100% - 48px));margin:0 auto 42px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+html body.public-home .home-benefits article{min-height:132px;padding:22px 21px;display:flex;gap:14px;background:#fff;border:1px solid #e3e8f0;border-radius:7px}
+html body.public-home .home-benefits article>span{flex:0 0 auto;color:#b18b3c;font-size:11px;font-weight:800;letter-spacing:.08em}
+html body.public-home .home-benefits h2{margin:0 0 7px;color:#142b52;font-size:14px;font-weight:700;line-height:1.35!important}
+html body.public-home .home-benefits p{margin:0;color:#657087;font-size:12px;line-height:1.65!important}
+html body.public-home .home-footer{min-height:58px;padding:16px clamp(20px,6vw,88px);display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border-top:1px solid #e3e8f0;color:#758198;font-size:10px;letter-spacing:.06em}
+html body.public-home .home-footer span:last-child{font-weight:700;letter-spacing:.12em}
+@media(max-width:850px){
+ html body.public-home .home-hero{grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:22px}
+ html body.public-home .home-intro{min-height:590px;padding:30px}
+ html body.public-home .home-intro h1{font-size:clamp(34px,5vw,46px)}
+ html body.public-home .home-register-card{padding:24px 20px}
+}
+@media(max-width:700px){
+ html body.public-home .home-nav{height:auto;min-height:68px;padding:13px 18px;gap:12px;align-items:flex-start;flex-direction:column}
+ html body.public-home .home-nav .nav-actions{width:100%;gap:9px 16px;align-items:center}
+ html body.public-home .home-nav .navlink{font-size:12px}
+ html body.public-home .nav-cta{min-height:34px;padding:0 11px;font-size:11px}
+ html body.public-home .home-hero{width:min(100% - 28px,520px);padding:22px 0 30px;grid-template-columns:1fr;gap:15px}
+ html body.public-home .home-intro{min-height:0;padding:30px 25px;border-radius:8px}
+ html body.public-home .home-intro h1{margin:15px 0 12px;font-size:clamp(34px,9vw,43px);line-height:1.08!important}
+ html body.public-home .home-lead{font-size:13px;line-height:1.7!important}
+ html body.public-home .home-actions{margin-top:23px;gap:15px}
+ html body.public-home .home-assurance{margin-top:28px;font-size:10px}
+ html body.public-home .home-register-card{padding:25px 21px;gap:14px;box-shadow:0 8px 28px #142b520b}
+ html body.public-home .home-form-heading h2{font-size:24px}
+ html body.public-home .home-benefits{width:min(100% - 28px,520px);margin-bottom:25px;grid-template-columns:1fr;gap:9px}
+ html body.public-home .home-benefits article{min-height:0;padding:17px}
+ html body.public-home .home-footer{padding:15px 18px;flex-wrap:wrap;font-size:9px}
+}
+@media(max-width:380px){
+ html body.public-home .home-nav{padding-left:14px;padding-right:14px}
+ html body.public-home .home-hero{width:calc(100% - 24px)}
+ html body.public-home .home-intro{padding:25px 20px}
+ html body.public-home .home-intro h1{font-size:32px}
+ html body.public-home .home-register-card{padding:22px 17px}
+ html body.public-home .home-benefits{width:calc(100% - 24px)}
+}
+
+
+/* School and staff sign-in — matched to the student access experience */
+html body.staff-access{min-height:100vh;background:#f4f6fa;color:#142b52}
+html body.staff-access .staff-access-nav{height:72px;min-height:72px;padding:0 clamp(20px,6vw,88px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e3e8f0}
+html body.staff-access .staff-wordmark{font-size:20px;font-weight:800;letter-spacing:.13em;color:#142b52;text-decoration:none}
+html body.staff-access .staff-wordmark span{color:#c9a34a}
+html body.staff-access .staff-access-nav>a:last-child{font-size:13px;font-weight:650;color:#425574;text-decoration:none}
+html body.staff-access .staff-access-nav>a:last-child:hover{color:#2457a6}
+html body.staff-access .staff-login-wrap{width:min(1120px,calc(100% - 48px));min-height:calc(100vh - 72px);margin:0 auto;padding:clamp(36px,7vh,78px) 0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.85fr);align-items:center;gap:clamp(38px,7vw,100px)}
+html body.staff-access .staff-login-intro{position:relative;isolation:isolate;min-height:440px;padding:clamp(34px,5vw,62px);display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:#142b52;border-radius:10px;color:#fff}
+html body.staff-access .staff-login-intro:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-120px;bottom:-155px;border:1px solid #ffffff22;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
+html body.staff-access .staff-kicker{margin:0;color:#94732d;font-size:10px;letter-spacing:.15em;font-weight:800}
+html body.staff-access .staff-login-intro .staff-kicker{color:#e2c77f}
+html body.staff-access .staff-login-intro h1{max-width:510px;margin:20px 0 16px;color:#fff;font-size:clamp(34px,4.2vw,54px);line-height:1.12!important;letter-spacing:-.035em;font-weight:700}
+html body.staff-access .staff-login-intro>p:last-child{max-width:440px;margin:0;color:#d5deed;font-size:15px;line-height:1.8!important}
+html body.staff-access .staff-login-card{width:100%;max-width:470px;justify-self:center;padding:clamp(26px,4vw,42px);display:grid;gap:22px;background:#fff;border:1px solid #e3e8f0;border-radius:9px;box-shadow:0 18px 55px #142b520d}
+html body.staff-access .staff-login-card>div h2{margin:8px 0 0;color:#142b52;font-size:27px;line-height:1.25!important}
+html body.staff-access .staff-login-card>div>p:last-child{margin:7px 0 0;color:#657087;font-size:13px}
+html body.staff-access .staff-login-card label{display:grid;gap:8px;color:#344968;font-size:12px;font-weight:700}
+html body.staff-access .staff-login-card input{width:100%;height:48px;padding:0 13px;border:1px solid #d8dfeb;border-radius:5px;background:#fff;color:#142b52;font:400 14px "Segoe UI",Arial,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+html body.staff-access .staff-login-card input::placeholder{color:#98a2b3}
+html body.staff-access .staff-login-card input:focus{border-color:#2457a6;box-shadow:0 0 0 3px #2457a618}
+html body.staff-access .staff-login-card .staff-primary{height:48px;width:100%;border:0;border-radius:5px;background:#142b52;color:#fff;font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .15s,transform .15s}
+html body.staff-access .staff-login-card .staff-primary:hover{background:#2457a6;transform:translateY(-1px)}
+html body.staff-access .staff-login-card .staff-primary:disabled{opacity:.65;cursor:wait;transform:none}
+html body.staff-access #message{min-height:18px;margin:-10px 0 0;color:#a33b37;font-size:12px}
+html body.staff-access .staff-login-card>small{padding-top:15px;border-top:1px solid #e3e8f0;color:#657087;font-size:11px;line-height:1.65!important}
+@media(max-width:760px){
+ html body.staff-access .staff-access-nav{height:64px;min-height:64px;padding:0 18px}
+ html body.staff-access .staff-login-wrap{width:min(100% - 32px,500px);min-height:calc(100vh - 64px);padding:28px 0 38px;grid-template-columns:1fr;gap:18px}
+ html body.staff-access .staff-login-intro{min-height:0;padding:27px 25px;border-radius:8px}
+ html body.staff-access .staff-login-intro h1{font-size:32px;margin:13px 0 10px}
+ html body.staff-access .staff-login-intro>p:last-child{font-size:13px;line-height:1.65!important}
+ html body.staff-access .staff-login-card{max-width:none;padding:26px 22px;gap:18px;box-shadow:0 8px 28px #142b520b}
+ html body.staff-access .staff-login-card>div h2{font-size:24px}
+}
+@media(max-width:380px){
+ html body.staff-access .staff-access-nav{padding:0 14px}
+ html body.staff-access .staff-access-nav>a:last-child{font-size:11px}
+ html body.staff-access .staff-login-wrap{width:calc(100% - 24px)}
+ html body.staff-access .staff-login-intro{padding:23px 20px}
+ html body.staff-access .staff-login-intro h1{font-size:29px}
+ html body.staff-access .staff-login-card{padding:23px 18px}
+}
+
+
+/* Approved SCOLIVRA full logo */
+.brand-full-logo{display:block;width:clamp(154px,19vw,218px);height:auto;max-height:54px;object-fit:contain;object-position:left center}
+.staff-wordmark,.student-wordmark{display:inline-flex;align-items:center;text-decoration:none}
+.staff-wordmark .brand-full-logo,.student-wordmark .brand-full-logo{width:190px;max-height:52px}
+.workspace .brand-full-logo{width:190px;max-height:50px}
+@media(max-width:650px){
+ .brand-full-logo{width:176px;max-height:46px}
+ .staff-wordmark .brand-full-logo,.student-wordmark .brand-full-logo{width:164px;max-height:44px}
+ .workspace .brand-full-logo{width:160px;max-height:44px}
+}
+
+
+/* Standalone SCOLIVRA emblem — no wordmark lockup */
+.brand-symbol-only{display:block;width:46px;height:46px;max-width:46px;object-fit:contain;flex:0 0 46px}
+html body.staff-access .staff-wordmark .brand-symbol-only{width:44px;height:44px}
+@media(max-width:650px){.brand-symbol-only{width:40px;height:40px;flex-basis:40px}.staff-wordmark .brand-symbol-only{width:38px;height:38px}}
+
+.brand-lockup{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:#142b52;white-space:nowrap}.brand-lockup>span{display:grid;gap:3px}.brand-lockup strong{font:750 18px/1.1 'Segoe UI',Arial,sans-serif;letter-spacing:.12em;color:#142b52}.brand-lockup small{font:700 8px/1.2 'Segoe UI',Arial,sans-serif;letter-spacing:.11em;color:#7a8497}.workspace .brand-lockup .brand-symbol-only{width:48px;height:48px;flex-basis:48px}@media(max-width:650px){.brand-lockup{gap:8px}.brand-lockup strong{font-size:16px}.brand-lockup small{font-size:7px}.workspace .brand-lockup .brand-symbol-only{width:40px;height:40px;flex-basis:40px}}
+
+/* Consistent SCOLIVRA emblem + wordmark on public and access pages */
+.staff-wordmark .brand-lockup,.student-wordmark .brand-lockup{display:inline-flex;align-items:center;gap:9px}.staff-wordmark .brand-lockup strong,.student-wordmark .brand-lockup strong{font:750 17px/1.1 'Segoe UI',Arial,sans-serif;letter-spacing:.12em;color:#142b52}.staff-wordmark .brand-lockup small,.student-wordmark .brand-lockup small{display:block;font:700 7px/1.2 'Segoe UI',Arial,sans-serif;letter-spacing:.09em;color:#7a8497}.staff-wordmark .brand-symbol-only,.student-wordmark .brand-symbol-only{width:42px;height:42px;flex-basis:42px}
+
+
+/* SCOLIVRA signature wordmark: custom typographic lockup */
+.brand-lockup{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;text-decoration:none;color:var(--scolivra-navy,#142b52)}
+.brand-lockup>span{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.brand-lockup strong{display:block;font-family:"Avenir Next","Segoe UI",Arial,sans-serif;font-size:clamp(17px,1.55vw,21px);font-weight:850;line-height:.98;letter-spacing:.19em;color:#142b52;font-variant-ligatures:none;text-transform:uppercase}
+.brand-lockup small{display:block;font-family:"Segoe UI",Arial,sans-serif;font-size:7px;font-weight:750;line-height:1.2;letter-spacing:.145em;color:#9a762e;text-transform:uppercase}
+.brand-lockup .brand-symbol-only{display:block;width:45px;height:45px;flex:0 0 45px;object-fit:contain}
+.staff-wordmark.brand-lockup,.student-wordmark.brand-lockup{gap:10px}
+.staff-wordmark.brand-lockup strong,.student-wordmark.brand-lockup strong{font-size:18px;letter-spacing:.18em}
+.workspace .brand-lockup strong{font-size:17px}
+@media(max-width:650px){.brand-lockup{gap:8px}.brand-lockup .brand-symbol-only{width:39px;height:39px;flex-basis:39px}.brand-lockup strong,.staff-wordmark.brand-lockup strong,.student-wordmark.brand-lockup strong{font-size:15px;letter-spacing:.16em}.brand-lockup small{font-size:6px;letter-spacing:.11em}}

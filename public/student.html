@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b52"><title>Student Result | SCOLIVRA</title>
+<link rel="icon" type="image/svg+xml" href="/scolivra-mark.svg"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/student.css">
+</head>
+<body class="student-portal">
+<header class="student-topbar">
+ <a href="/" class="student-wordmark">SCOLIVRA<span>.</span></a>
+ <div><span id="studentSchool">Loading school…</span><button id="studentLogout" type="button">Sign out</button></div>
+</header>
+<main class="student-main">
+ <div class="student-actions"><span class="student-kicker">STUDENT RESULT PORTAL</span><button type="button" id="studentPrint">Print / Save PDF</button></div>
+ <p id="studentMessage" class="student-message" role="status" aria-live="polite"></p>
+ <article class="student-report" id="studentReport" hidden>
+  <header class="report-masthead">
+   <div class="report-brand-mark" aria-hidden="true"><img id="reportSchoolLogo" alt="" hidden></div>
+   <div class="report-school"><p class="student-kicker">OFFICIAL ACADEMIC RECORD</p><h1 id="reportSchoolName">School name</h1><p>STUDENT PERFORMANCE REPORT</p><p class="report-school-contact" id="reportSchoolContact"></p></div>
+   <div class="report-session" id="studentTerm">Academic session</div>
+  </header>
+  <section class="report-student">
+   <div><span class="report-label">STUDENT NAME</span><strong id="studentName">Student name</strong></div>
+   <div><span class="report-label">ADMISSION NUMBER</span><strong id="studentAdmission">—</strong></div>
+   <div><span class="report-label">CLASS</span><strong id="studentClass">—</strong></div>
+   <div><span class="report-label">DEPARTMENT</span><strong id="studentDepartment">—</strong></div>
+  </section>
+  <section class="report-results">
+   <div class="report-section-title"><div><span class="report-label">ACADEMIC PERFORMANCE</span><h2>Subject results</h2></div><span class="report-published">PUBLISHED</span></div>
+   <div id="studentResult"></div>
+   <section class="student-summary" aria-label="Result summary">
+    <div><small>SUBJECTS PUBLISHED</small><strong id="summarySubjects">0</strong></div>
+    <div><small>AGGREGATE SCORE</small><strong id="summaryTotal">—</strong></div>
+    <div><small>AVERAGE SCORE</small><strong id="summaryAverage">—</strong></div>
+   </section>
+  </section>
+  <section class="report-comment" id="studentComments" hidden>
+   <span class="report-label">CLASS TEACHER'S REMARK</span><p id="studentClassComment"></p>
+  </section>
+  <section class="report-comment" id="studentPrincipalComments" hidden><span class="report-label">PRINCIPAL'S COMMENT</span><p id="studentPrincipalComment"></p></section>
+  <section class="report-signatures">
+   <div><span></span><small>CLASS TEACHER</small></div>
+   <div><span></span><small>PRINCIPAL</small></div>
+  </section>
+  <footer class="report-footer"><strong id="reportFooterSchool">School name</strong><span>Official student report</span></footer>
+ </article>
+ <footer class="student-page-footer">SCOLIVRA · Simplifying Academic Excellence</footer>
+</main>
+<script src="/student.js"></script>
+</body></html>
