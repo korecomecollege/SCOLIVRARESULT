@@ -482,13 +482,7 @@ html body.workspace.workspace-role-teacher #teacherClassTeacherStudents button{b
 .owner-card-pin{font-size:26px;font-weight:900;letter-spacing:.18em;color:#142b52;margin:2px 0}
 .owner-card-footer{font-size:9px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:7px;margin-top:5px}
 @media(max-width:700px){.owner-bulk-pin-form{grid-template-columns:1fr}.owner-print-cards{grid-template-columns:1fr}.owner-print-toolbar{align-items:flex-start;flex-direction:column}}
-@media print{
- body.print-owner-pins *{visibility:hidden!important}
- body.print-owner-pins #ownerPrintablePinCards,body.print-owner-pins #ownerPrintablePinCards *{visibility:visible!important}
- body.print-owner-pins #ownerPrintablePinCards{position:absolute;left:0;top:0;width:100%;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7mm}
- body.print-owner-pins .owner-pin-card{border:1px dashed #777;border-radius:0;min-height:55mm;padding:5mm;box-shadow:none}
- @page{size:A4 portrait;margin:10mm}
-}
+
 /* Per-school identity tokens: only school workspaces consume these variables. */
 body.has-school-brand.workspace{background:var(--school-background)!important}
 body.has-school-brand .admin-sidebar{background:var(--school-primary)!important}
@@ -511,7 +505,7 @@ body.has-school-brand input:focus,body.has-school-brand select:focus,body.has-sc
 .owner-card-logo img{width:100%;height:100%;object-fit:contain}.owner-card-school-wrap{min-width:0;flex:1}.owner-card-school{font-size:8pt;font-weight:800;line-height:1.1;color:#fff;max-width:61mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.owner-card-subtitle{font-size:5.2pt;font-weight:800;letter-spacing:.12em;color:#f5d98c;margin-top:1mm}.owner-card-mark{font-size:17pt;font-weight:900;opacity:.14;color:#fff}
 .owner-card-main{padding:2mm 4mm 0;flex:1}.owner-card-name{font-size:9pt;line-height:1.1;font-weight:900;text-transform:uppercase;color:var(--card-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:1.5mm}.owner-card-meta{display:flex;gap:7mm}.owner-card-meta span{font-size:5pt;color:#65738a;letter-spacing:.08em}.owner-card-meta strong{display:block;font-size:6.5pt;color:#26364c;letter-spacing:0;margin-top:.3mm}.owner-card-session{margin-top:1mm}.owner-card-pin-row{display:flex;justify-content:space-between;align-items:center;margin-top:1.4mm;padding:1.2mm 2.2mm;border-radius:1.5mm;background:#fff;border-left:1.2mm solid var(--card-accent)}.owner-card-pin-row small{display:block;font-size:5pt;font-weight:800;letter-spacing:.12em;color:#65738a}.owner-card-pin-row strong{display:block;font-size:15pt;line-height:1.05;letter-spacing:.22em;color:var(--card-primary)}.owner-card-lock{font-size:5pt;line-height:1.2;font-weight:900;letter-spacing:.1em;text-align:right;color:var(--card-secondary)}.owner-card-footer{display:flex;justify-content:space-between;gap:2mm;padding:1.2mm 4mm;background:#e8edf4;color:#53647b;font-size:4.6pt;line-height:1.1}.owner-card-footer b{white-space:nowrap;color:var(--card-primary);font-size:4.4pt}
 @media(max-width:700px){.owner-print-cards{grid-template-columns:1fr}.owner-pin-card{width:89mm;max-width:100%}}
-@media print{body.print-owner-pins *{visibility:hidden!important}body.print-owner-pins #ownerPrintablePinCards,body.print-owner-pins #ownerPrintablePinCards *{visibility:visible!important}body.print-owner-pins #ownerPrintablePinCards{position:absolute;left:0;top:0;width:100%;padding:0;display:grid;grid-template-columns:repeat(2,89mm);grid-auto-rows:51mm;gap:4mm 5mm;justify-content:center}body.print-owner-pins .owner-pin-card{width:89mm;height:51mm;min-height:51mm;border:0;border-radius:2.5mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 portrait;margin:10mm}}
+
 
 /* Apply each school's palette to all school-facing workspaces. */
 body.has-school-brand .admin-portal{background:var(--school-background)!important}
@@ -534,17 +528,15 @@ body.has-school-brand .admin-portal .admin-content .eyebrow{color:var(--school-a
 @media(max-width:700px){.owner-print-cards{align-items:flex-start}.owner-print-page{transform-origin:top left}}
 @media print{
  @page{size:A4 portrait;margin:10mm}
- html,body{width:190mm!important;margin:0!important;padding:0!important;background:#fff!important}
- body.print-owner-pins *{visibility:hidden!important}
- body.print-owner-pins #ownerPrintablePinCards,
+ html,body{width:auto!important;min-width:0!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
+ body.print-owner-pins>*:not(#ownerPrintablePinCards){display:none!important}
+ body.print-owner-pins #ownerPrintablePinCards.owner-print-root{display:block!important;position:static!important;visibility:visible!important;width:190mm!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
  body.print-owner-pins #ownerPrintablePinCards *{visibility:visible!important}
- body.print-owner-pins #ownerPrintablePinCards{position:static!important;display:block!important;width:190mm!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
- body.print-owner-pins .owner-print-page{position:relative!important;display:grid!important;width:190mm!important;height:277mm!important;min-height:277mm!important;max-height:277mm!important;box-sizing:border-box!important;margin:0!important;padding:3mm!important;grid-template-columns:repeat(2,89mm)!important;grid-template-rows:repeat(5,51mm)!important;grid-auto-rows:51mm!important;gap:4mm 5mm!important;justify-content:center!important;align-content:start!important;overflow:hidden!important;box-shadow:none!important;break-after:page!important;page-break-after:always!important}
+ body.print-owner-pins .owner-print-page{position:relative!important;display:grid!important;width:190mm!important;height:277mm!important;min-height:277mm!important;max-height:277mm!important;box-sizing:border-box!important;margin:0!important;padding:3mm!important;grid-template-columns:repeat(2,89mm)!important;grid-template-rows:repeat(5,51mm)!important;grid-auto-rows:51mm!important;gap:4mm 5mm!important;justify-content:center!important;align-content:start!important;overflow:hidden!important;background:#fff!important;box-shadow:none!important;break-after:page!important;page-break-after:always!important}
  body.print-owner-pins .owner-print-page:last-child{break-after:auto!important;page-break-after:auto!important}
  body.print-owner-pins .owner-pin-card{display:flex!important;position:relative!important;width:89mm!important;height:51mm!important;min-width:89mm!important;max-width:89mm!important;min-height:51mm!important;max-height:51mm!important;margin:0!important;padding:0!important;border:0!important;border-radius:2.5mm!important;box-shadow:none!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  body.print-owner-pins .owner-print-toolbar{display:none!important}
 }
-
 
 /* Platform Owner: refined school student records and PIN management panel. */
 .owner-school-management{position:relative;overflow:hidden;padding:clamp(20px,3vw,30px);border:1px solid #e2e8f1;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#fbfcff 100%);box-shadow:0 10px 30px rgba(20,43,82,.055)}
