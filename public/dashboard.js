@@ -22,7 +22,7 @@ const approved=a.schools.filter(x=>x.status==='approved');
 setHTML('stats',[['Registered schools',a.schools.length],['Awaiting approval',pending.length],['Approved schools',approved.length]].map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join(''));
 setHTML('overviewContent','<div class="panel owner-approvals"><h3>School applications</h3><p class="muted">Review school registrations and approve schools to give them access to their workspace. Student card renewal is handled separately for each term.</p>'+table(['School','School URL','Registration status','Action'],a.schools.map(s=>'<tr><td>'+esc(s.name)+'</td><td>/'+esc(s.slug)+'</td><td>'+pill(s.status)+'</td><td>'+(s.status==='pending'?'<button class="action-btn" data-approve="'+s.id+'">Approve school</button>':s.status==='approved'?'<span class="muted">Approved</span>':'—')+'</td></tr>'))+'</div>');
 setHTML('resultsContent','');
-setHTML('overviewContent',($('overviewContent').innerHTML||'')+'<section class="panel owner-access-reset"><h3>Distinction Gate School — access reset</h3><p class="muted">Direct action; no school selection is required. Deactivates all active result PINs and standardises admission numbers from DGS00001 onwards.</p><button type="button" class="action-btn danger" id="ownerDirectDgsReset">Reset Distinction Gate student access</button></section>'+'<section class="panel owner-school-management"><h3>School student records &amp; result PINs</h3><p class="muted">Select a registered school to view its students and issue six-digit, term-specific result PINs.</p><div class="grid"><label>Registered school<select id="ownerSchoolSelect"><option value="">Select a school</option>'+a.schools.filter(s=>s.status==='approved').map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</select></label><div><button type="button" class="btn" id="ownerLoadStudents">Open student list</button></div></div><div id="ownerStudentManagement"></div></section>');
+setHTML('overviewContent',($('overviewContent').innerHTML||'')+'<section class="panel owner-school-management"><h3>School student records &amp; result PINs</h3><p class="muted">Select a registered school to view its students and issue six-digit, term-specific result PINs.</p><div class="grid"><label>Registered school<select id="ownerSchoolSelect"><option value="">Select a school</option>'+a.schools.filter(s=>s.status==='approved').map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</select></label><div><button type="button" class="btn" id="ownerLoadStudents">Open student list</button></div></div><div id="ownerStudentManagement"></div></section>');
 }
 async function loadOwnerStudents(){
  const schoolId=Number($('ownerSchoolSelect')?.value);
@@ -32,7 +32,7 @@ async function loadOwnerStudents(){
   const d=await api('platform/owner/schools/'+schoolId+'/students');
   state.ownerSchoolId=schoolId;state.ownerStudents=d.students||[];state.ownerSessions=d.sessions||[];
   state.ownerClasses=d.classes||[];
-  target.innerHTML='<h3>'+esc(d.school?.name||'School')+' — Student PIN management</h3>'+(String(d.school?.name||'').trim().toLowerCase()==='distinction gate school'?'<div class="owner-access-reset"><p><strong>Distinction Gate School access reset</strong><br>Deactivate every active result PIN across all sessions and terms, and standardise student admission numbers to DGS00001, DGS00002, and so on.</p><button type="button" class="action-btn danger" data-owner-reset-dgs="'+schoolId+'">Deactivate all PINs &amp; standardise admission numbers</button></div>':'')+
+  target.innerHTML='<h3>'+esc(d.school?.name||'School')+' — Student PIN management</h3>'+
   '<div class="owner-pin-stats"><div><span>Active students</span><strong>'+state.ownerStudents.filter(s=>s.status==='active').length+'</strong></div><div><span>Student records</span><strong>'+state.ownerStudents.length+'</strong></div><div><span>Available sessions</span><strong>'+state.ownerSessions.length+'</strong></div></div>'+
   '<p class="muted">Generate PINs for an entire school or one class. Students who already have an active PIN for the selected session and term are automatically skipped. Existing PINs are never replaced by bulk generation.</p>'+
   '<form class="owner-bulk-pin-form" data-owner-action="bulk-student-cards">'+
@@ -420,14 +420,12 @@ document.addEventListener('change',e=>{if(e.target?.id!=='adminSchoolLogoFile')r
 document.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b)return;
 try{
-if(b.id==='ownerDirectDgsReset'){if(!confirm('Deactivate every active Distinction Gate School result PIN and renumber every admission number from DGS00001?'))return;b.disabled=true;try{const result=await api('platform/owner/distinction-gate/reset-student-access',{method:'POST'});notice(result.message+' '+result.studentsUpdated+' admission numbers updated; '+result.pinsDeactivated+' PINs deactivated.');}finally{b.disabled=false;}return;}
 if(b.id==='ownerLoadStudents'){await loadOwnerStudents();return;}
 if(b.id==='ownerPrintPinCards'){const cards=$('ownerPrintablePinCards');if(!cards)return;document.body.classList.add('print-owner-pins');const cleanup=()=>{document.body.classList.remove('print-owner-pins');window.removeEventListener('afterprint',cleanup);};window.addEventListener('afterprint',cleanup);window.print();return;}
 if(b.id==='adminLogout'){sessionStorage.removeItem('scolivra_token');location.href='/login.html';return;}
 if(b.hasAttribute('data-admin-refresh')){await loadSchool();return;}
 if(b.dataset.adminSection){showAdminSection(b.dataset.adminSection);return;}
 if(b.dataset.adminGo){showAdminSection(b.dataset.adminGo);return;}
-if(b.dataset.ownerResetDgs){if(!confirm('This will deactivate ALL active Distinction Gate School result PINs across every academic session and term, and renumber all student admission numbers sequentially from DGS00001. This cannot be undone. Continue?'))return;const result=await api('platform/owner/schools/'+b.dataset.ownerResetDgs+'/reset-student-access',{method:'POST'});notice(result.message+' '+result.studentsUpdated+' admission numbers updated; '+result.pinsDeactivated+' PINs deactivated.');await loadOwnerStudents();return;}
 if(b.dataset.approve)await api('platform/owner/schools/'+b.dataset.approve+'/approve',{method:'PATCH'});
 if(b.hasAttribute('data-remove-rule')){b.closest('tr')?.remove();}
 if(b.dataset.saveClassComment){await saveTeacherClassComment(Number(b.dataset.saveClassComment),b);}
