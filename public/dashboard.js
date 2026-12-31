@@ -32,7 +32,7 @@ async function loadOwnerStudents(){
   const d=await api('platform/owner/schools/'+schoolId+'/students');
   state.ownerSchoolId=schoolId;state.ownerStudents=d.students||[];state.ownerSessions=d.sessions||[];
   state.ownerClasses=d.classes||[];
-  target.innerHTML='<h3>'+esc(d.school?.name||'School')+' — Student PIN management</h3>'+
+  target.innerHTML='<h3>'+esc(d.school?.name||'School')+' — Student PIN management</h3>'+(String(d.school?.name||'').trim().toLowerCase()==='distinction gate school'?'<div class="owner-access-reset"><p><strong>Distinction Gate School access reset</strong><br>Deactivate every active result PIN across all sessions and terms, and standardise student admission numbers to DGS00001, DGS00002, and so on.</p><button type="button" class="action-btn danger" data-owner-reset-dgs="'+schoolId+'">Deactivate all PINs &amp; standardise admission numbers</button></div>':'')+
   '<div class="owner-pin-stats"><div><span>Active students</span><strong>'+state.ownerStudents.filter(s=>s.status==='active').length+'</strong></div><div><span>Student records</span><strong>'+state.ownerStudents.length+'</strong></div><div><span>Available sessions</span><strong>'+state.ownerSessions.length+'</strong></div></div>'+
   '<p class="muted">Generate PINs for an entire school or one class. Students who already have an active PIN for the selected session and term are automatically skipped. Existing PINs are never replaced by bulk generation.</p>'+
   '<form class="owner-bulk-pin-form" data-owner-action="bulk-student-cards">'+
@@ -426,6 +426,7 @@ if(b.id==='adminLogout'){sessionStorage.removeItem('scolivra_token');location.hr
 if(b.hasAttribute('data-admin-refresh')){await loadSchool();return;}
 if(b.dataset.adminSection){showAdminSection(b.dataset.adminSection);return;}
 if(b.dataset.adminGo){showAdminSection(b.dataset.adminGo);return;}
+if(b.dataset.ownerResetDgs){if(!confirm('This will deactivate ALL active Distinction Gate School result PINs across every academic session and term, and renumber all student admission numbers sequentially from DGS00001. This cannot be undone. Continue?'))return;const result=await api('platform/owner/schools/'+b.dataset.ownerResetDgs+'/reset-student-access',{method:'POST'});notice(result.message+' '+result.studentsUpdated+' admission numbers updated; '+result.pinsDeactivated+' PINs deactivated.');await loadOwnerStudents();return;}
 if(b.dataset.approve)await api('platform/owner/schools/'+b.dataset.approve+'/approve',{method:'PATCH'});
 if(b.hasAttribute('data-remove-rule')){b.closest('tr')?.remove();}
 if(b.dataset.saveClassComment){await saveTeacherClassComment(Number(b.dataset.saveClassComment),b);}
