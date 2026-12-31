@@ -421,7 +421,7 @@ document.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b)return;
 try{
 if(b.id==='ownerLoadStudents'){await loadOwnerStudents();return;}
-if(b.id==='ownerPrintPinCards'){const cards=$('ownerPrintablePinCards');if(!cards)return;document.body.classList.add('print-owner-pins');const cleanup=()=>{document.body.classList.remove('print-owner-pins');window.removeEventListener('afterprint',cleanup);};window.addEventListener('afterprint',cleanup);window.print();return;}
+if(b.id==='ownerPrintPinCards'){const cards=$('ownerPrintablePinCards');if(!cards)return;const originalParent=cards.parentNode,originalNext=cards.nextSibling;document.body.classList.add('print-owner-pins');cards.classList.add('owner-print-root');document.body.appendChild(cards);let restored=false;const cleanup=()=>{if(restored)return;restored=true;document.body.classList.remove('print-owner-pins');cards.classList.remove('owner-print-root');if(originalParent){if(originalNext&&originalNext.parentNode===originalParent)originalParent.insertBefore(cards,originalNext);else originalParent.appendChild(cards);}window.removeEventListener('afterprint',cleanup);};window.addEventListener('afterprint',cleanup);requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()));return;}
 if(b.id==='adminLogout'){sessionStorage.removeItem('scolivra_token');location.href='/login.html';return;}
 if(b.hasAttribute('data-admin-refresh')){await loadSchool();return;}
 if(b.dataset.adminSection){showAdminSection(b.dataset.adminSection);return;}
